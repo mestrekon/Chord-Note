@@ -7,11 +7,47 @@ const SoloAudio = (() => {
     if (!Number.isInteger(bpm) || bpm < 40 || bpm > 200) throw new RangeError("tempo");
     return 30 / bpm;
   };
+  // Read the target pluck at a changing speed. Integrating pitch ratios keeps
+  // waveform phase continuous through slides, bends and finger vibrato.
+  function mixGesture(samples, offset, source, length, rate, note) {
+    const id = note.technique;
+    const legato = ["hammer", "pull", "slide"].includes(id);
+    const gain = note.gain * ({ hammer: .83, pull: .72, slide: .88, mute: .8 }[id] ?? 1);
+    const attack = rate * (id === "pull" ? .009 : legato ? .016 : .003);
+    const release = Math.min(rate * .025, length / 3);
+    const glide = Math.min(length * .55, rate * (id === "bend" ? .21 : .105));
+    let cursor = legato ? rate * .032 : 0;
+    let filtered = 0;
+    for (let i = 0; i < length && cursor < source.length - 1; i++) {
+      const j = Math.floor(cursor);
+      let value = source[j] + (source[j + 1] - source[j]) * (cursor - j);
+      let semitones = 0;
+      if ((id === "slide" || id === "bend") && i < glide) {
+        const t = i / glide;
+        semitones = (note.fromFret - note.fret) * (1 - t*t*(3 - 2*t));
+      } else if (id === "vibrato") {
+        const seconds = i / rate;
+        semitones = .24 * Math.min(1, seconds * 8) * Math.sin(2 * Math.PI * 5.6 * seconds);
+      } else if (id === "mute") {
+        filtered += .32 * (value - filtered);
+        value = filtered * Math.exp(-24 * i / rate);
+      }
+      samples[offset + i] += value * gain * Math.min(1, i / attack, (length - i - 1) / release);
+      cursor += 2 ** (semitones / 12);
+    }
+  }
   async function render(variant, { bpm, backing = true, sampleRate = 22050, synthesize, cancelled = () => false, yieldTask = () => new Promise(resolve => setTimeout(resolve, 0)) }) {
     const tickSeconds = secondsPerTick(bpm);
     if (!variant || ![32, 64].includes(variant.totalTicks) || !Array.isArray(variant.events) || !Array.isArray(variant.backing) || !Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 48000) throw new RangeError("timeline");
     const duration = variant.totalTicks * tickSeconds;
-    const notes = variant.events.filter(event => event.midi !== null).map(event => ({ midi: event.midi, start: event.tick * tickSeconds, gate: event.durationTicks * tickSeconds * .92, gain: .4 }));
+    const notes = [];
+    variant.events.forEach((event, index) => {
+      if (event.midi === null) return;
+      const connected = ["hammer", "pull", "slide"].includes(variant.events[index + 1]?.technique);
+      const full = event.durationTicks * tickSeconds;
+      const gate = event.technique === "mute" ? Math.min(.17, full * .68) : connected ? full + .018 : full * .92;
+      notes.push({ ...event, start: event.tick * tickSeconds, gate, gain: .4 });
+    });
     if (backing) variant.backing.forEach(step => [...step.notes].sort((a,b) => a.midi - b.midi).forEach((note, index) => notes.push({ midi: note.midi, start: step.tick * tickSeconds + index * .018, gate: step.durationTicks * tickSeconds - index * .018, gain: .13 / Math.sqrt(step.notes.length) })));
     const samples = new Float32Array(Math.ceil((duration + .08) * sampleRate));
     const cache = new Map();
@@ -27,7 +63,8 @@ const SoloAudio = (() => {
       const source = cache.get(note.midi), offset = Math.round(note.start * sampleRate);
       const length = Math.min(source.length, Math.ceil(note.gate * sampleRate), samples.length - offset);
       const release = Math.min(Math.round(sampleRate * .025), length);
-      for (let frame = 0; frame < length; frame++) samples[offset + frame] += source[frame] * note.gain * Math.min(1, (length - 1 - frame) / release);
+      if (note.technique) mixGesture(samples, offset, source, length, sampleRate, note);
+      else for (let frame = 0; frame < length; frame++) samples[offset + frame] += source[frame] * note.gain * Math.min(1, (length - 1 - frame) / release);
       if (index % 12 === 0) await yieldTask();
     }
     if (cancelled()) return null;

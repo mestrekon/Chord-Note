@@ -450,6 +450,18 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .solo-controls select, .solo-controls input { width: 100%; min-width: 0; min-height: 46px; border: 1px solid #455548; background-color: #121d16; color: var(--text); border-radius: 8px; padding: 10px 30px 10px 12px; font-size: 1rem; }
 .solo-controls input { padding-right: 8px; }
 .solo-controls [aria-invalid="true"] { border-color: #efbca4; }
+.solo-techniques { border: 0; padding: 0; min-width: 0; margin: 20px 0; }
+.solo-techniques legend { padding: 0; font-weight: 600; }
+.gesture-options, .gesture-key { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.gesture-options label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 9px; background: #121d16; border: 1px solid var(--line); font-size: .9375rem; cursor: pointer; }
+.gesture-options label:has(:checked) { background: #223424; border-color: #57704a; }
+.gesture-options input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+.gesture-options b, .gesture-key summary { color: var(--accent); }
+.gesture-key details { max-width: 230px; }
+.gesture-key summary { cursor: pointer; background: #223424; padding: 3px 9px; border-radius: 6px; }
+.solo-techniques p, .gesture-key { color: var(--muted); font-size: .875rem; margin-top: 10px; }
+.solo-tab-table .has-note.has-gesture:not(.is-sounding) { color: #ffd18c; }
+.solo-tab-bar:has(.has-gesture) table { min-width: 468px; }
 .solo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .solo-actions .checkbox-label { margin-left: auto; font-size: .875rem; }
 .solo-hint { color: var(--muted); margin-top: 14px; font-size: .875rem; line-height: 1.65; }

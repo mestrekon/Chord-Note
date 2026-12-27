@@ -119,3 +119,63 @@ test('cancelling rendering and obsolete failures cannot replace newer playback',
   assert.equal(await player.play(variants[1],90,false),true);rejectOld(new Error('old failure'));
   assert.equal(await first,false);assert.equal(player.status().variantId,'flowing');assert.equal(player.active(),true);assert.equal(ctx.sources.length,1);player.dispose();
 });
+
+test('technique toggles preserve the plain phrase, backing and timing', () => {
+  const data = Generator.generate(input());
+  const before = JSON.stringify(data);
+  for (const variant of data.variants) {
+    assert.deepEqual(Generator.articulate(variant, data.scale, []), variant);
+    for (const id of Generator.techniques) {
+      const result = Generator.articulate(variant, data.scale, [id]);
+      assert.deepEqual(result.backing, variant.backing);
+      result.events.forEach(({technique, fromFret, ...note}, i) => {
+        assert.deepEqual(note, variant.events[i]);
+        if (technique) assert.equal(technique, id);
+      });
+    }
+  }
+  assert.equal(JSON.stringify(data), before);
+});
+
+test('gestures respect strings, rests, fret distances and bend endpoints', () => {
+  const seen = new Set();
+  for (let seed = 0; seed < 64; seed++) {
+    const data = Generator.generate(input({seed}));
+    for (const variant of data.variants) {
+      const {events} = Generator.articulate(variant, data.scale, Generator.techniques);
+      events.forEach(({technique:id, fret, fromFret, stringNumber, bar, durationTicks}, i) => {
+        if (!id) return;
+        seen.add(id);
+        assert.ok(fret && fromFret >= 5);
+        const delta = fret - fromFret;
+        if (['hammer','pull','slide'].includes(id)) {
+          const prev = events[i-1];
+          assert.equal(prev.bar, bar);
+          assert.equal(prev.stringNumber, stringNumber);
+          assert.equal(prev.fret, fromFret);
+          assert.ok(!['bend','mute'].includes(prev.technique));
+          if (id === 'slide') assert.ok(Math.abs(delta)>=2 && Math.abs(delta)<=5);
+          else assert.ok(Math.abs(delta)<=3 && (id === 'hammer' ? delta>0 : delta<0));
+        } else if (id === 'bend') {
+          assert.ok(durationTicks>=2 && stringNumber<=3 && [1,2].includes(delta));
+          assert.ok(data.scale.includes((tuning[stringNumber-1]+fromFret)%12));
+        } else assert.equal(durationTicks===1, id==='mute');
+      });
+    }
+  }
+  assert.deepEqual(seen, new Set(Generator.techniques));
+});
+
+test('each technique changes actual PCM, preserving buffer length and bounded samples', async () => {
+  const data = Generator.generate(input());
+  const opts = {bpm:120, backing:false, sampleRate:8000, synthesize:require('../audio.js').synthesize, yieldTask:async()=>{}};
+  for (const id of Generator.techniques) {
+    const variant = data.variants.find(v=>Generator.articulate(v,data.scale,[id]).events.some(e=>e.technique===id));
+    assert.ok(variant, id);
+    const plain = await Audio.render(variant,opts);
+    const played = await Audio.render(Generator.articulate(variant,data.scale,[id]),opts);
+    assert.equal(played.samples.length,plain.samples.length);
+    assert.ok(played.samples.every(v=>Math.abs(v)<=.851));
+    assert.ok(played.samples.some((v,i)=>Math.abs(v-plain.samples[i])>.01),id);
+  }
+});

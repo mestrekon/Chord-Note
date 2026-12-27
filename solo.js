@@ -109,6 +109,42 @@ const SoloGenerator = (() => {
     });
     return { seed, bars, tuning: [...tuning], scale: [...scale], warnings, variants };
   }
-  return Object.freeze({ generate, validate, SoloError });
+  const techniques = Object.freeze(["hammer", "pull", "slide", "bend", "vibrato", "mute"]);
+
+  // Decorate a fresh copy so switching techniques never rerolls the phrase.
+  function articulate(variant, scale, enabled) {
+    const counts = Object.fromEntries(techniques.map(id => [id, 0]));
+    const events = [];
+    for (const original of variant.events) {
+      const event = { ...original };
+      const prev = events.at(-1);
+      events.push(event);
+      if (event.midi === null) continue;
+      const choices = [];
+      const add = (id, from = event.fret) => {
+        if (enabled.includes(id)) choices.push({ id, from });
+      };
+      if (prev?.bar === event.bar && prev.stringNumber === event.stringNumber &&
+          !["bend", "mute"].includes(prev.technique)) {
+        const delta = event.fret - prev.fret;
+        if (delta && Math.abs(delta) <= 3) add(delta > 0 ? "hammer" : "pull", prev.fret);
+        if (Math.abs(delta) >= 2 && Math.abs(delta) <= 5) add("slide", prev.fret);
+      }
+      if (event.durationTicks >= 2) {
+        const distance = [2, 1].find(n => event.fret - n >= 5 && scale.includes((event.midi - n) % 12));
+        if (event.stringNumber <= 3 && distance) add("bend", event.fret - distance);
+        add("vibrato");
+      } else add("mute");
+
+      // Prefer unused gestures, leaving space for ordinary picked notes.
+      const best = choices.sort((a,b) => counts[a.id] - counts[b.id])[0];
+      if (!best || (counts[best.id] && (prev?.technique || event.tick % 3 === 0))) continue;
+      event.technique = best.id;
+      event.fromFret = best.from;
+      counts[best.id]++;
+    }
+    return { ...variant, events };
+  }
+  return Object.freeze({ generate, validate, SoloError, techniques, articulate });
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = SoloGenerator;

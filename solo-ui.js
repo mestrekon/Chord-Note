@@ -3,7 +3,11 @@
 const SoloWorkspace = (() => {
   const copy = {
     tr: {
-      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "İlk prototip", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
+      techniques: "Çalım teknikleri", techniqueHint: "Seçtiğin teknikler uygun notalara uygulanır. Melodiyi değiştirmeden açıp kapatabilirsin.",
+      techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
+      techniqueHelp: {hammer:"Aynı telde üst perdeye parmağınla vur.", pull:"Parmağını çekerek alt perdeyi duyur.", slide:"Aynı telde hedef perdeye kay.", bend:"İlk perdedeki teli ikinci perdenin sesine kadar bük.", vibrato:"Notayı tutarken teli hafifçe titreştir.", mute:"Avuç kenarını köprüye yaslayarak sesi kısalt."},
+      plain: "Düz çalım",
+      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.6.2", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
       root: "Gamın toniği", scale: "Gam / mod", bars: "Uzunluk", tempo: "Tempo (BPM)", barOption: n=>`${n} ölçü`, backing: "Akor eşliğiyle dinle", generate: "Üç solo üret", again: "Yeni alternatifler üret", stop: "Soloyu durdur", mute: "Sesi kapat", unmute: "Sesi aç",
       hint: "4/4 · Her akor 1 ölçü. Kısa dizi baştan tekrarlanır. Solo, seçili gitar akordunda 5–12. perdeleri kullanır. Tempo ve ses düzeyi gitar çalışma alanıyla ortaktır.",
       empty: "Gitar çalışma alanında bir dizi oluştur veya bu sayfadan kaydedilmiş bir dizi seç.", ready: "Gamını ve uzunluğu seçip üç alternatif üretebilirsin.", changed: "Dizi, akort veya solo ayarları değişti. Güncel girişlerle yeniden üret.",
@@ -16,7 +20,11 @@ const SoloWorkspace = (() => {
       errors: { empty:"Önce diziye en az bir akor ekle.", length:"Seçilen ölçü sayısı en az akor sayısı kadar olmalı. Bu prototip en fazla 8 akor kullanır; daha uzun diziyi kısalt.", overlap:"En az bir akorun seçilen gamla ortak sesi yok. Başka bir gam seç.", register:"Seçilen gam ve akort için bu perde aralığında uygun nota bulunamadı.", tempo:"Tempo 40–200 arasında bir tam sayı olmalı.", blocked:"Ses başlatılamadı. Yeniden Dinle düğmesine basıp tarayıcının ses iznini kontrol et.", unsupported:"Bu tarayıcı ses çalmayı desteklemiyor.", generic:"Solo oluşturulamadı. Gamı ve diziyi kontrol et." }
     },
     en: {
-      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "First prototype", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
+      techniques: "Playing techniques", techniqueHint: "Techniques apply to suitable notes. Toggle them without changing the melody.",
+      techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
+      techniqueHelp: {hammer:"Tap a higher fret on the same string.", pull:"Pull off to a lower fret on the same string.", slide:"Glide along the string to the target fret.", bend:"Bend the first fret to the pitch of the second.", vibrato:"Gently vary the pitch of a held note.", mute:"Rest your palm near the bridge to shorten the note."},
+      plain: "Plain picking",
+      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.6.2", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
       root: "Scale tonic", scale: "Scale / mode", bars: "Length", tempo: "Tempo (BPM)", barOption: n=>`${n} bars`, backing: "Listen with chord backing", generate: "Generate three solos", again: "Generate new alternatives", stop: "Stop solo", mute: "Mute", unmute: "Unmute",
       hint: "4/4 · One chord per bar. Short sequences repeat. The solo uses frets 5–12 in the selected guitar tuning. Tempo and volume are shared with the guitar workspace.",
       empty: "Build a sequence in the guitar workspace, or select a saved sequence on this page.", ready: "Choose a scale and length, then generate three alternatives.", changed: "The sequence, tuning, or solo settings changed. Generate again with the current inputs.",
@@ -33,6 +41,9 @@ const SoloWorkspace = (() => {
     host.innerHTML = `<div class="result-heading"><div><p class="eyebrow" data-solo-copy="eyebrow"></p><h2 id="solo-title" data-solo-copy="title"></h2></div><span class="quiet-tag" data-solo-copy="prototype"></span></div>
       <p class="solo-intro" data-solo-copy="intro"></p>
       <div class="solo-controls"><label><span data-solo-copy="root"></span><select id="solo-root"></select></label><label><span data-solo-copy="scale"></span><select id="solo-scale"></select></label><label><span data-solo-copy="bars"></span><select id="solo-bars"><option value="4">4</option><option value="8">8</option></select></label><label><span data-solo-copy="tempo"></span><input id="solo-tempo" type="number" min="40" max="200" step="1" value="90" inputmode="numeric"></label></div>
+      <fieldset class="solo-techniques"><legend data-solo-copy="techniques"></legend>
+        <div class="gesture-options"></div><p data-solo-copy="techniqueHint"></p>
+      </fieldset>
       <div class="solo-actions"><button id="solo-generate" class="button button-primary" type="button"></button><button id="solo-stop" class="button button-secondary" type="button" disabled data-solo-copy="stop"></button><button id="solo-mute" class="button button-quiet" type="button" aria-pressed="false"></button><label class="checkbox-label"><input type="checkbox" id="solo-backing" checked><span data-solo-copy="backing"></span></label></div>
       <p class="solo-hint" data-solo-copy="hint"></p><p class="solo-source" id="solo-source"></p><p class="solo-warning" id="solo-warning" hidden></p><p id="solo-message" class="solo-message" role="status" aria-live="polite"></p><p id="solo-play-status" class="solo-play-status" role="status" aria-live="polite"></p><div id="solo-results" class="solo-results"></div>`;
     const ui = Object.fromEntries(["root","scale","bars","tempo","generate","stop","mute","backing","source","warning","message","play-status","results"].map(id => [id, host.querySelector(`#solo-${id}`)]));
@@ -40,11 +51,42 @@ const SoloWorkspace = (() => {
     let message = "ready", error = null, expanded = new Set(["melodic"]), lastSeed = null;
     const text = (key,...args) => typeof copy[snapshot.language][key] === "function" ? copy[snapshot.language][key](...args) : copy[snapshot.language][key];
     const node = (tag, className, value) => { const el = document.createElement(tag); if(className)el.className=className; if(value!==undefined)el.textContent=value; return el; };
+    const symbols = { hammer:"h", pull:"p", slide:"/ \\", bend:"b", vibrato:"~", mute:"PM" };
+    const options = host.querySelector(".gesture-options");
+    let originalVariants = [];
+    for (const id of SoloGenerator.techniques) {
+      const label = node("label");
+      const checkbox = node("input");
+      checkbox.type = "checkbox";
+      checkbox.value = id;
+      checkbox.checked = true;
+      label.append(checkbox, node("b", "", symbols[id]), node("span"));
+      options.append(label);
+    }
+    function applyTechniques() {
+      const enabled = [...options.querySelectorAll("input:checked")].map(input => input.value);
+      results.variants = originalVariants.map(variant => SoloGenerator.articulate(variant, results.scale, enabled));
+      renderResults();
+    }
+    options.addEventListener("change", () => {
+      if (!results) return;
+      player.stop("idle");
+      expanded = new Set([...ui.results.querySelectorAll(".solo-tab[open]")].map(el => el.closest("article").querySelector("button").dataset.soloPlay));
+      applyTechniques();
+    });
+    function fretLabel(event) {
+      const { fret, fromFret, technique } = event;
+      if (!technique) return String(fret);
+      if (technique === "bend") return fromFret + "b" + fret;
+      if (technique === "slide") return (fromFret < fret ? "/" : "\\") + fret;
+      if (technique === "vibrato") return fret + "~";
+      return symbols[technique] + fret;
+    }
     const pitchName = pitch => ChordAnalyzer.getPitchName(pitch, snapshot.accidental);
     const supported = typeof (window.AudioContext ?? window.webkitAudioContext) === "function";
     let wasActive = false;
     const player = SoloAudio.createPlayer({ onState() { updatePlayback(); if(wasActive!==player.active()){wasActive=player.active();onPlayback();} } });
-    function clear() { player.stop("idle"); results = captured = null; ui.results.replaceChildren(); ui.warning.hidden = true; message = "changed"; error = null; }
+    function clear() { player.stop("idle"); results = captured = null; originalVariants = []; ui.results.replaceChildren(); ui.warning.hidden = true; message = "changed"; error = null; }
     function updateMessage() { ui.message.classList.toggle("is-error", Boolean(error)); ui.message.textContent = error ? text("errors")[error] ?? text("errors").generic : text(message); }
     function updatePlayback() {
       const playback = player.status(), active = player.active();
@@ -80,9 +122,14 @@ const SoloWorkspace = (() => {
           const row=node("tr"), stringHead=node("th","",`${string+1} · ${pitchName(captured.tuning.midi[string]%12)}`); stringHead.scope="row";row.append(stringHead);
           for(let tick=0;tick<8;tick++) {
             const start=bar*8+tick, event=variant.events.find(event=>event.tick===start);
-            const cell=node("td","",event?.midi===null?"r":event?.stringNumber===string+1?String(event.fret):"—");
+            const cell=node("td","",event?.midi===null?"r":event?.stringNumber===string+1?fretLabel(event):"—");
             cell.dataset.soloCell=start;cell.dataset.soloVariant=variant.id;
             if(event?.stringNumber===string+1) {cell.classList.add("has-note");cell.title=`${pitchName(event.midi%12)}${Math.floor(event.midi/12)-1} · ${text("duration",event.durationTicks/2)}`;}
+            if (event?.technique && event.stringNumber === string + 1) {
+              cell.classList.add("has-gesture");
+              cell.title += " · " + text("techniqueNames")[event.technique] + " · " + text("techniqueHelp")[event.technique];
+              cell.setAttribute("aria-label", cell.textContent + " · " + cell.title);
+            }
             row.append(cell);
           }
           body.append(row);
@@ -100,6 +147,15 @@ const SoloWorkspace = (() => {
         const play=node("button","button button-primary",text("play"));play.type="button";play.dataset.soloPlay=variant.id;play.setAttribute("aria-label",`${text(variant.id)} · ${text("play")}`);heading.append(titles,play);
         const summary=node("p","solo-card-summary");summary.dataset.soloSummary=variant.id;
         const details=node("details","solo-tab");details.open=expanded.has(variant.id);details.append(node("summary","",`${text("tab")} · ${text("noteCount",variant.events.filter(event=>event.midi!==null).length)}`),node("p","solo-hint",text("legend")),renderTab(variant));
+        const used = new Set(variant.events.map(e => e.technique).filter(Boolean));
+        const key = node("div", "gesture-key");
+        if (!used.size) key.textContent = text("plain");
+        for (const id of used) {
+          const label = node("details");
+          label.append(node("summary", "", symbols[id] + " " + text("techniqueNames")[id]), node("p", "", text("techniqueHelp")[id]));
+          key.append(label);
+        }
+        details.querySelector("summary").after(key);
         details.addEventListener("toggle",()=>{if(details.open)expanded.add(variant.id);else expanded.delete(variant.id);});card.append(heading,summary,details);ui.results.append(card);
       }
       const names=results.warnings.map(warning=>`${captured.steps[warning.index].label} (${warning.outside.map(pitchName).join(", ")})`).join(" · ");
@@ -114,6 +170,10 @@ const SoloWorkspace = (() => {
       if(language!==snapshot.language||accidental!==snapshot.accidental) {
         language=snapshot.language;accidental=snapshot.accidental;
         host.querySelectorAll("[data-solo-copy]").forEach(el=>{el.textContent=text(el.dataset.soloCopy);});
+        options.querySelectorAll("input").forEach(input => {
+          input.parentElement.lastElementChild.textContent = text("techniqueNames")[input.value];
+          input.parentElement.title = text("techniqueHelp")[input.value];
+        });
         const root=ui.root.value,pattern=ui.scale.value;
         ui.root.replaceChildren(...Array.from({length:12},(_,pitch)=>{const option=node("option","",pitchName(pitch));option.value=pitch;return option;}));
         ui.scale.replaceChildren(...ScaleAnalyzer.patterns.map(pattern=>{const option=node("option","",pattern.names[language]);option.value=pattern.id;return option;}));
@@ -144,7 +204,7 @@ const SoloWorkspace = (() => {
         const scale=ScaleAnalyzer.scales.find(scale=>scale.root===Number(ui.root.value)&&scale.pattern.id===ui.scale.value);
         let seed=Math.floor(Math.random()*0x100000000);if(seed===lastSeed)seed=(seed+1)>>>0;
         results=SoloGenerator.generate({steps:snapshot.steps,scale:scale.pitchClasses,tuning:snapshot.tuning.midi,bars:Number(ui.bars.value),seed});lastSeed=seed;
-        captured=structuredClone(snapshot);message="generated";expanded=new Set(["melodic"]);renderResults();ui.generate.textContent=text("again");
+        captured=structuredClone(snapshot);message="generated";expanded=new Set(["melodic"]);originalVariants=results.variants;applyTechniques();ui.generate.textContent=text("again");
       } catch(problem) {error=problem.code??"generic";}
       updateMessage();
     });
