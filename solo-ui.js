@@ -17,8 +17,8 @@ const SoloWorkspace = (() => {
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Aynı telde üst perdeye parmağınla vur.", pull:"Parmağını çekerek alt perdeyi duyur.", slide:"Aynı telde hedef perdeye kay.", bend:"İlk perdedeki teli ikinci perdenin sesine kadar bük.", vibrato:"Notayı tutarken teli hafifçe titreştir.", mute:"Avuç kenarını köprüye yaslayarak sesi kısalt."},
       plain: "Düz çalım",
-      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.7.1", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
-      root: "Gamın toniği", scale: "Gam / mod", bars: "Uzunluk", tempo: "Tempo (BPM)", barOption: n=>`${n} ölçü`, backing: "Akor eşliğiyle dinle", generate: "Üç solo üret", again: "Yeni alternatifler üret", stop: "Soloyu durdur", mute: "Sesi kapat", unmute: "Sesi aç",
+      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.7.2", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
+      root: "Gamın toniği", scale: "Gam / mod", bars: "Uzunluk", tempo: "Tempo (BPM)", barOption: n=>`${n} ölçü`, jam: "GuitarJam modelini kullan", jamHint: "Gerçek doğaçlamalardan öğrenilen aralıklarla melodiyi yönlendir. Aynı fikri karşılaştırmak için açıp kapat.", backing: "Akor eşliğiyle dinle", generate: "Üç solo üret", again: "Yeni alternatifler üret", stop: "Soloyu durdur", mute: "Sesi kapat", unmute: "Sesi aç",
       hint: "4/4 · Her akor 1 ölçü. Kısa dizi baştan tekrarlanır. Solo, seçili gitar akordunda 2–19. perdeleri kullanır. Tempo ve ses düzeyi gitar çalışma alanıyla ortaktır.",
       empty: "Gitar çalışma alanında bir dizi oluştur veya bu sayfadan kaydedilmiş bir dizi seç.", ready: "Gamını ve uzunluğu seçip üç alternatif üretebilirsin.", changed: "Dizi, akort veya solo ayarları değişti. Güncel girişlerle yeniden üret.",
       melodic: "Melodik", flowing: "Akıcı", rhythmic: "Ritmik", melodicHint: "Daha uzun notalar ve sakin hareketler.", flowingHint: "Daha sık notalar ve küçük melodik hareketler.", rhythmicHint: "Kısa cümleler, suslar ve değişen süreler.",
@@ -44,8 +44,8 @@ const SoloWorkspace = (() => {
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Tap a higher fret on the same string.", pull:"Pull off to a lower fret on the same string.", slide:"Glide along the string to the target fret.", bend:"Bend the first fret to the pitch of the second.", vibrato:"Gently vary the pitch of a held note.", mute:"Rest your palm near the bridge to shorten the note."},
       plain: "Plain picking",
-      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.7.1", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
-      root: "Scale tonic", scale: "Scale / mode", bars: "Length", tempo: "Tempo (BPM)", barOption: n=>`${n} bars`, backing: "Listen with chord backing", generate: "Generate three solos", again: "Generate new alternatives", stop: "Stop solo", mute: "Mute", unmute: "Unmute",
+      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.7.2", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
+      root: "Scale tonic", scale: "Scale / mode", bars: "Length", tempo: "Tempo (BPM)", barOption: n=>`${n} bars`, jam: "Use the GuitarJam model", jamHint: "Guide pitch changes with intervals learned from improvisations. Toggle to compare the same idea.", backing: "Listen with chord backing", generate: "Generate three solos", again: "Generate new alternatives", stop: "Stop solo", mute: "Mute", unmute: "Unmute",
       hint: "4/4 · One chord per bar. Short sequences repeat. The solo uses frets 2–19 in the selected guitar tuning. Tempo and volume are shared with the guitar workspace.",
       empty: "Build a sequence in the guitar workspace, or select a saved sequence on this page.", ready: "Choose a scale and length, then generate three alternatives.", changed: "The sequence, tuning, or solo settings changed. Generate again with the current inputs.",
       melodic: "Melodic", flowing: "Flowing", rhythmic: "Rhythmic", melodicHint: "Longer notes and calmer movement.", flowingHint: "More notes and small melodic movements.", rhythmicHint: "Short phrases, rests, and varied durations.",
@@ -87,6 +87,10 @@ const SoloWorkspace = (() => {
       <fieldset class="solo-techniques"><legend data-solo-copy="techniques"></legend>
         <div class="gesture-options"></div><p data-solo-copy="techniqueHint"></p>
       </fieldset>
+      <div class="solo-techniques">
+        <label class="checkbox-label"><input type="checkbox" id="solo-jam"><span data-solo-copy="jam"></span></label>
+        <p class="solo-hint" data-solo-copy="jamHint"></p>
+      </div>
       <div class="solo-actions"><button id="solo-generate" class="button button-primary" type="button"></button><button id="solo-stop" class="button button-secondary" type="button" disabled data-solo-copy="stop"></button><button id="solo-mute" class="button button-quiet" type="button" aria-pressed="false"></button><label class="checkbox-label"><input type="checkbox" id="solo-backing" checked><span data-solo-copy="backing"></span></label></div>
       <p class="solo-hint" data-solo-copy="hint"></p><p class="solo-source" id="solo-source"></p><p class="solo-warning" id="solo-warning" hidden></p><p id="solo-message" class="solo-message" role="status" aria-live="polite"></p><p id="solo-play-status" class="solo-play-status" role="status" aria-live="polite"></p><div class="rating-export"><div><strong id="rating-count"></strong><label class="rating-goal"><span id="rating-target"></span><progress max="150" value="0"></progress></label><p data-solo-copy="local"></p></div>
         <button class="button button-secondary" type="button" id="rating-download" disabled data-solo-copy="exportData"></button>
@@ -98,6 +102,7 @@ const SoloWorkspace = (() => {
     const text = (key,...args) => typeof copy[snapshot.language][key] === "function" ? copy[snapshot.language][key](...args) : copy[snapshot.language][key];
     const node = (tag, className, value) => { const el = document.createElement(tag); if(className)el.className=className; if(value!==undefined)el.textContent=value; return el; };
     const symbols = { hammer:"h", pull:"p", slide:"/ \\", bend:"b", vibrato:"~", mute:"PM" };
+    const jamPicker = host.querySelector("#solo-jam");
     const moodPicker = host.querySelector("#solo-mood");
     const recent = [];
     let comparison = [];
@@ -374,7 +379,7 @@ const SoloWorkspace = (() => {
         const mood = moodPicker.querySelector(":checked").value;
         if (!reuseSeed) comparison = recent.slice();
         results=SoloGenerator.generate({steps:snapshot.steps,scale:scale.pitchClasses,tuning:snapshot.tuning.midi,
-          bars:Number(ui.bars.value),genres,speed,mood,seed,recent:comparison});
+          bars:Number(ui.bars.value),genres,speed,mood,seed,recent:comparison, guitarJam:jamPicker.checked});
         results.scaleId = scale.id;
         lastSeed=seed;
         recent.push(...results.variants.map(SoloGenerator.fingerprint));
@@ -384,7 +389,7 @@ const SoloWorkspace = (() => {
       updateMessage();
     }
     ui.generate.addEventListener("click", () => generate());
-    for (const picker of [genrePicker, speedPicker, moodPicker]) {
+    for (const picker of [genrePicker, speedPicker, moodPicker, jamPicker]) {
       picker.addEventListener("change", () => {
         if (results) generate(true);
       });

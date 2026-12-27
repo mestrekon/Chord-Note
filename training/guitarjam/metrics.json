@@ -1,0 +1,23 @@
+{
+  "train": {
+    "clips": 466,
+    "seconds": 7208.29,
+    "usable": 466,
+    "transitions": 15638
+  },
+  "val": {
+    "clips": 59,
+    "seconds": 902.69,
+    "usable": 59,
+    "transitions": 1955
+  },
+  "test": {
+    "clips": 54,
+    "seconds": 897.61,
+    "usable": 54,
+    "transitions": 2022
+  },
+  "smoothing": 1,
+  "baselineBits": 2.1316275552759176,
+  "modelBits": 1.9568816835950764
+}

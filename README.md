@@ -6,13 +6,13 @@
 
 Chord Note is a personal learning and portfolio project built with HTML, CSS, and vanilla JavaScript. It brings together an interest in music and a background in Data Science and Analytics. The long-term goal is an integrated music analysis tool; this release connects explainable chord recognition, scale and mode exploration, and ordered chord progressions.
 
-**Current release — Chord Note v0.7.1**
+**Current release — Chord Note v0.7.2**
 
 The opening animation shortens Chord Note to CNote in the header. It skips internal navigation and respects reduced motion preferences. Existing saved items and settings keep their original storage keys.
 
 **Local recording analysis.** The music-note icon beside the brand opens a separate song-analysis page. Choose an audio file, inspect experimental time-stamped chord estimates, correct them, and save individual chords or selected sections to the existing library. Spotify/YouTube Music/YouTube URLs are optional reference metadata; audio is never fetched from them.
 
-This release also includes the first **Solo workshop** prototype on a separate page (`solo.html`): three rule-based solo ideas from the working progression, with scale selection, local playback, optional captured chord backing, and synchronized guitar TAB. It does not use a trained model.
+This release also includes the first **Solo workshop** prototype on a separate page (`solo.html`): three rule-based solo ideas from the working progression, with scale selection, local playback, optional captured chord backing, and synchronized guitar TAB. Enable **Use the GuitarJam model** to compare pitch choices with the same seed. The switch starts off.
 
 ## Features
 
@@ -111,7 +111,9 @@ Each phrase starts with a seeded contour and a set of weighted attack positions.
 
 Rock favors strong phrase endings, Blues highlights available blue notes, Metal favors a returning pedal tone and Jazz favors offbeat approaches. These are heuristics. Within a workshop session the generator compares each candidate against up to 12 recent phrases and the other current suggestions. It scores attack spacing, duration and pitch direction independently of key. At 76% similarity it tries alternatives, keeping the least similar of up to five attempts. This is a diversity heuristic, not a guarantee of uniqueness.
 
-**Feedback dataset.** Rate each generated solo with a thumb, one to five stars, or both. Select the same rating again to clear it. Up to 2,000 rated takes stay in this browser's IndexedDB, separate from the playback library. Only starred takes count toward the initial 150-solo experiment. This target is a planning estimate. No model is trained and no ratings are uploaded.
+**Optional GuitarJam model.** A first-order Markov model adjusts the ranking of playable notes using the previous pitch change. The selected scale, chord constraints, rhythm engine and TAB renderer remain active. The browser loads a small probability table. Training audio stays outside the published site. See [training and evaluation](training/guitarjam/README.md) for reproduction steps, data checks and limitations.
+
+**Feedback dataset.** Rate each generated solo with a thumb, one to five stars, or both. Select the same rating again to clear it. Up to 2,000 rated takes stay in this browser's IndexedDB, separate from the playback library. Only starred takes count toward the initial 150-solo experiment. This target is a planning estimate. No ratings are uploaded or used to train the GuitarJam model. New exports label each take as `rules` or `guitarjam-v1`.
 
 On first database creation, the app copies existing ratings from `chordnote.feedback.v1` without deleting the original. Download JSON again in the same browser to refresh older exports. Back up the file before clearing site data. Export version 1 includes the generator version, events, settings, chord pitches, rating time and recalculated features (`featureVersion` 0.7.1). It excludes audio, filenames and library titles.
 
@@ -421,7 +423,7 @@ With Node.js installed, run the automated regression suite from the project fold
 node --test tests/*.test.cjs
 ```
 
-The 148 tests retain the original 150-position and 40-template regressions, and cover scale families, parent relationships, all 336 rooted collections, known-chord precedence, contextual naming, the exact screenshot fingering, and bilingual name search with exact and enharmonic tonics. Tuning tests cover 1,200 playable positions across eight profiles, independent open-note fixtures, Drop D isolation, open-tuning recognition, pitch-preserving example adaptation, invalid inputs, and saved tuning preferences. Progression tests cover all 12 transpositions of ii–V–I, natural/harmonic minor, relative-key alternatives, ordering, slash basses, chromatic roots, and every chord template in all 24 key comparisons. Exhaustive sweeps over all 4,096 pitch-class sets check strict-candidate coverage, complete scale containment/outside reporting, and that every derived candidate explains all selected pitches without silently inventing tones. This verifies consistency of the supported model, not universal correctness of every musical interpretation.
+The 150 JavaScript tests retain the original 150-position and 40-template regressions, and cover scale families, parent relationships, all 336 rooted collections, known-chord precedence, contextual naming, the exact screenshot fingering, and bilingual name search with exact and enharmonic tonics. Tuning tests cover 1,200 playable positions across eight profiles, independent open-note fixtures, Drop D isolation, open-tuning recognition, pitch-preserving example adaptation, invalid inputs, and saved tuning preferences. Progression tests cover all 12 transpositions of ii–V–I, natural/harmonic minor, relative-key alternatives, ordering, slash basses, chromatic roots, and every chord template in all 24 key comparisons. Exhaustive sweeps over all 4,096 pitch-class sets check strict-candidate coverage, complete scale containment/outside reporting, and that every derived candidate explains all selected pitches without silently inventing tones. This verifies consistency of the supported model, not universal correctness of every musical interpretation.
 
 Library tests cover named chord/mixed-tuning progression round trips, exact alternative and composed interpretation recall across all eight tunings and both spellings, duplicate names, rename/delete/undo, stale-tab mutations, malformed/future schema preservation, blocked reads, failed writes, input bounds, and the 100-item / 16-step limits.
 
@@ -511,6 +513,7 @@ The site map lives under this project URL. No project-level `robots.txt` is prov
 | v0.6.5 | Sampled guitars and fretboard sequence shortcut | Implemented |
 | v0.7.0 | Variable solo phrasing, moods, similarity checks and feedback export | Implemented |
 | v0.7.1 | Solo features, rating migration and starred progress | Implemented |
+| v0.7.2 | Optional GuitarJam interval model and reproducible evaluation | Implemented |
 | v0.6U | Local recording analysis, review, and shared-library saving | Experimental baseline implemented |
 | v0.7 | Microphone / connected guitar input | Research |
 | v0.8 | Audio-to-MIDI conversion | Research |

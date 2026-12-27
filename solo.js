@@ -140,7 +140,17 @@ const SoloGenerator = (() => {
     }
     return score / Math.max(1,a.length,b.length);
   }
+  // Match the six signed motion classes in training/guitarjam/train.py.
+  function motionClass(delta) {
+    const distance = Math.abs(delta);
+    if (!distance || distance > 12) return null;
+    return (delta > 0 ? 3 : 0) + (distance <= 2 ? 0 : distance <= 5 ? 1 : 2);
+  }
+
   function generate(input) {
+    const model = input.guitarJam
+      ? (typeof module !== "undefined" ? require("./guitarjam-model.js") : GuitarJamModel)
+      : null;
     validate(input);
     const { steps, scale, tuning, bars, seed } = input;
     const speed = input.speed ?? "medium";
@@ -159,7 +169,7 @@ const SoloGenerator = (() => {
     function compose(profile, variantIndex, attempt) {
       const rng = random((seed + Math.imul(attempt, 2246822519) + Math.imul(variantIndex + 1, 2654435761)) >>> 0);
       const events = [];
-      let previous = null;
+      let previous = null, lastMotion = null;
       // Start phrases in different registers. A soft contour nudges later
       // notes across the neck without imposing any string quota.
       const startString = Math.floor(rng() * 6);
@@ -187,7 +197,7 @@ const SoloGenerator = (() => {
         let attack = 0;
         plan.forEach(event => {
           const tick = bar * 8 + event.tick;
-          if (event.rest) { events.push({ tick, durationTicks: event.durationTicks, midi: null, stringNumber: null, fret: null, bar }); return; }
+          if (event.rest) { lastMotion = null; events.push({ tick, durationTicks: event.durationTicks, midi: null, stringNumber: null, fret: null, bar }); return; }
           const cadence = finalBar && event===lastAttack;
           const strong = event.tick % 2 === 0;
           const fragment = motif[attack++ % motif.length];
@@ -207,7 +217,17 @@ const SoloGenerator = (() => {
             const contour = Math.abs(position.midi - anchor) * (event.tick === 0 ? .95 : .38);
             const reach = Math.max(0,Math.abs(position.fret-hand-2)-2)*2.2;
             const resolve = common.includes(position.midi%12) ? (tension ? 3 : answer && event===lastAttack ? -3 : 0) : 0;
-            const cost = Math.abs(position.midi - desired) + contour + repeat + reach + resolve - style.bonus[interval]
+            // A bounded log likelihood ratio keeps the scale, chord and
+            // cadence constraints intact. Repeated notes get no model bonus.
+            let bonus = 0;
+            if (model && lastMotion !== null) {
+              const next = motionClass(position.midi - previous.midi);
+              if (next !== null) {
+                const ratio = model.next[lastMotion][next] / model.base[next];
+                bonus = Math.max(-2, Math.min(2, 1.5 * Math.log2(ratio)));
+              }
+            }
+            const cost = Math.abs(position.midi - desired) - bonus + contour + repeat + reach + resolve - style.bonus[interval]
               - style.phrasing(interval,jump,event.tick,event===lastAttack)
               + travel + Math.max(0, jump - 5) * 2 + (jump === 0 ? 3 : 0) + rng() * 2.4;
             return { ...position, cost };
@@ -219,6 +239,9 @@ const SoloGenerator = (() => {
           events.at(-1).accent = accent * mood.energy * (.87 + rng()*.23);
           events.at(-1).delayMs = event.tick===0 ? 0 : Math.floor(rng()*12);
           sameString = previous?.stringNumber === chosen.stringNumber ? sameString + 1 : 1;
+          if (previous && chosen.midi !== previous.midi) {
+            lastMotion = motionClass(chosen.midi - previous.midi);
+          }
           previous = chosen;
         });
       }
@@ -237,7 +260,7 @@ const SoloGenerator = (() => {
       history.push(fingerprint(best));
       return best;
     });
-    return { seed, bars, speed, mood:input.mood ?? "neutral", genres: genres.filter(id => input.genres?.includes(id)), tuning: [...tuning], scale: [...scale], warnings, variants };
+    return { seed, bars, speed, guitarJam:Boolean(model), mood:input.mood ?? "neutral", genres: genres.filter(id => input.genres?.includes(id)), tuning: [...tuning], scale: [...scale], warnings, variants };
   }
   const techniques = Object.freeze(["hammer", "pull", "slide", "bend", "vibrato", "mute"]);
 

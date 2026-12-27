@@ -20,7 +20,7 @@ const SoloFeedback = (() => {
   }
   function take(variant, results, snapshot, backing, tone) {
     const data = {
-      engine:"0.7.1", seed:results.seed, profile:variant.id, mood:results.mood,
+      engine:"0.7.2", model:results.guitarJam ? "guitarjam-v1" : "rules", seed:results.seed, profile:variant.id, mood:results.mood,
       genres:results.genres, speed:results.speed, scale:results.scaleId, bars:variant.bars,
       bpm:snapshot.bpm, tuning:snapshot.tuning.id, tone, backing,
       chords:snapshot.steps.map(step=>({root:step.root, midi:step.notes.map(note=>note.midi)})),
@@ -31,7 +31,7 @@ const SoloFeedback = (() => {
   // Feature revisions do not turn the same performance into a second rating.
   function identity(t) {
     return JSON.stringify([t.seed,t.profile,t.mood,t.genres,t.speed,t.scale,t.bars,t.bpm,
-      t.tuning,t.tone,t.backing,t.chords,t.events]);
+      t.tuning,t.tone,t.backing,t.chords,t.events,t.model ?? "rules"]);
   }
   function find(rows,take) {
     const signature = identity(take);

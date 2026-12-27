@@ -392,3 +392,37 @@ test('all speeds and profiles export finite distributions and preserve chord con
     }
   }
 });
+
+test('GuitarJam probabilities are normalized and held-out loss beats the independent baseline',()=>{
+  const model=require('../guitarjam-model.js');
+  const stats=require('../training/guitarjam/metrics.json');
+  assert.equal(stats.train.clips+stats.val.clips+stats.test.clips,579);
+  assert.ok(stats.modelBits < stats.baselineBits);
+  assert.equal(model.next.length,6);
+  for(const row of [model.base,...model.next]){
+    assert.equal(row.length,6);
+    assert.ok(row.every(p=>p>0 && p<1));
+    assert.ok(Math.abs(row.reduce((s,p)=>s+p,0)-1)<1e-6);
+  }
+});
+
+test('GuitarJam can change pitches reproducibly without bypassing harmony or fretboard rules',()=>{
+  const settings=input({steps:[chord(),chord([2,5,9])],bars:8});
+  const rules=Generator.generate(settings);
+  const assisted=Generator.generate({...settings,guitarJam:true});
+  assert.deepEqual(assisted,Generator.generate({...settings,guitarJam:true}));
+  assert.deepEqual(rules,Generator.generate({...settings,guitarJam:false}));
+  const pitches=r=>r.variants.map(v=>v.events.map(e=>e.midi));
+  assert.notDeepEqual(pitches(rules),pitches(assisted));
+  for(const variant of assisted.variants){
+    for(const e of variant.events){
+      if(e.midi===null)continue;
+      assert.ok(settings.scale.includes(e.midi%12));
+      assert.equal(tuning[e.stringNumber-1]+e.fret,e.midi);
+      if(e.tick%2===0) assert.ok(settings.steps[e.bar%2].pitchClasses.includes(e.midi%12));
+    }
+    const take=Feedback.take(variant,assisted,{...settings,tuning:{id:'standard'},bpm:90},true,'steel');
+    assert.equal(take.model,'guitarjam-v1');
+    assert.equal(Feedback.find([{take}],{...take,model:'rules'}),undefined);
+  }
+});
