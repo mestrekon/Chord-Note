@@ -2,7 +2,7 @@
 
 **An interactive guitar workspace for exploring notes, shapes, and music theory.**
 
-**Website:** [mestrekon.github.io/BFGchord](https://mestrekon.github.io/BFGchord/)
+**Website:** [mestrekon.github.io/Chord-Note](https://mestrekon.github.io/Chord-Note/)
 
 Chord Note is a personal learning and portfolio project built with HTML, CSS, and vanilla JavaScript. It brings together an interest in music and a background in Data Science and Analytics. The long-term goal is an integrated music analysis tool; this release connects explainable chord recognition, scale and mode exploration, and ordered chord progressions.
 
@@ -213,7 +213,7 @@ The note-name switch hides unselected fret labels. Selected notes remain visible
 ## Project structure
 
 ```text
-BFGchord/
+Chord-Note/
 ├── index.html     # Semantic layout and initial Turkish content
 ├── intro.js       # Shared opening wordmark animation
 ├── style.css      # Design tokens, fretboard, responsive layout
@@ -434,14 +434,14 @@ Recording tests cover known FFT bins, all ten template/root combinations, isolat
 
 ## Publish with GitHub Pages
 
-1. Create a public GitHub repository named `BFGchord`. If pushing this existing local repository, leave GitHub's initial README, license, and `.gitignore` options empty.
+1. Create a public GitHub repository named `Chord-Note`. If pushing this existing local repository, leave GitHub's initial README, license, and `.gitignore` options empty.
 2. Push the project files to its `main` branch. `index.html` must be at the repository root.
 3. In **Settings → Pages**, choose **Deploy from a branch**, then **main** and **/ (root)**, and save.
-4. After deployment, this project's site will be at `https://mestrekon.github.io/BFGchord/`.
+4. After deployment, this project's site will be at `https://mestrekon.github.io/Chord-Note/`.
 
 All asset paths are relative, so the repository subpath works without configuration. See GitHub's official guides for [creating a Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) and [configuring a publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
-For the existing repository, push the new commits to `https://github.com/mestrekon/BFGchord.git`. A configured Pages source can then publish the updated static files. The local development workflow does not push changes automatically.
+For the existing repository, push the new commits to `https://github.com/mestrekon/Chord-Note.git`. A configured Pages source can then publish the updated static files. The local development workflow does not push changes automatically.
 
 When changing CSS or JavaScript, bump the shared `?v=` value across `index.html`, `songs.html`, `solo.html`, the worker URL in `songs.js`, and its import in `song-worker.js`. This prevents cached scripts or styles from being combined with a newer page. Keep visible release labels and this README's current release in sync.
 
@@ -449,9 +449,9 @@ When changing CSS or JavaScript, bump the shared `?v=` value across `index.html`
 
 The page includes a descriptive title, description, canonical URL, social metadata, and WebApplication structured data. `sitemap.xml` lists the public application URL, and `.nojekyll` keeps this buildless application as plain static files.
 
-Public availability and search indexing are separate steps. Google can discover a public site without Search Console; inclusion and timing are not guaranteed. To request discovery and monitor indexing, add the URL-prefix property `https://mestrekon.github.io/BFGchord/` to Google Search Console, verify ownership using its supplied HTML file or tag, submit `sitemap.xml`, and inspect the homepage URL. See [Google's Search Console guide](https://developers.google.com/search/docs/monitor-debug/search-console-start).
+Public availability and search indexing are separate steps. Google can discover a public site without Search Console; inclusion and timing are not guaranteed. To request discovery and monitor indexing, add the URL-prefix property `https://mestrekon.github.io/Chord-Note/` to Google Search Console, verify ownership using its supplied HTML file or tag, submit `sitemap.xml`, and inspect the homepage URL. See [Google's Search Console guide](https://developers.google.com/search/docs/monitor-debug/search-console-start).
 
-The site map lives under this project URL. No project-level `robots.txt` is provided because crawlers read that file at the origin root (`https://mestrekon.github.io/robots.txt`), not from `/BFGchord/robots.txt`.
+The site map lives under this project URL. No project-level `robots.txt` is provided because crawlers read that file at the origin root (`https://mestrekon.github.io/robots.txt`), not from `/Chord-Note/robots.txt`.
 
 ## Roadmap
 
