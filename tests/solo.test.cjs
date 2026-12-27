@@ -32,9 +32,9 @@ test('all 336 scales keep pitches in the chosen scale and strong beats in actual
       if(event.midi===null){assert.equal(event.fret,null);continue;}
       assert.ok(scale.pitchClasses.includes(event.midi%12));
       assert.equal(event.midi,tuning[event.stringNumber-1]+event.fret);
-      assert.ok(event.fret>=5&&event.fret<=12);assert.ok(event.stringNumber>=1&&event.stringNumber<=6);
+      assert.ok(event.fret>=2&&event.fret<=19);assert.ok(event.stringNumber>=1&&event.stringNumber<=6);
       if(event.tick%2===0)assert.ok(pitches.includes(event.midi%12));
-      if(event.tick%8===6)assert.equal(event.midi%12,scale.root);
+      if(event===variant.events.filter(e=>e.midi!==null).at(-1))assert.equal(event.midi%12,scale.root);
     }
   }
 });
@@ -72,7 +72,9 @@ test('playback rendering mixes only captured notes, preserves rests and tempo, a
   const result=await Audio.render(variant,{bpm:200,backing:false,sampleRate:8000,synthesize,yieldTask:async()=>{}});
   assert.equal(result.duration,4.8);assert.equal(result.samples.length,Math.ceil(4.88*8000));
   assert.deepEqual(new Set(calls),new Set(variant.events.filter(event=>event.midi!==null).map(event=>event.midi)));assert.equal(calls.length,new Set(calls).size);
-  const restStart=Math.round(.15*8000),restEnd=Math.round(.3*8000);
+  const rest=variant.events.find(e=>e.midi===null);
+  assert.ok(rest);
+  const restStart=Math.round(rest.tick*.15*8000),restEnd=Math.round((rest.tick+rest.durationTicks)*.15*8000);
   assert.ok(result.samples.slice(restStart,restEnd).every(value=>value===0));
   assert.ok(result.samples.some(value=>value!==0));assert.ok(result.samples.every(value=>Number.isFinite(value)&&Math.abs(value)<=.850001));
   const backingCalls=[];
@@ -146,7 +148,7 @@ test('gestures respect strings, rests, fret distances and bend endpoints', () =>
       events.forEach(({technique:id, fret, fromFret, stringNumber, bar, durationTicks}, i) => {
         if (!id) return;
         seen.add(id);
-        assert.ok(fret && fromFret >= 5);
+        assert.ok(fret && fromFret >= 2);
         const delta = fret - fromFret;
         if (['hammer','pull','slide'].includes(id)) {
           const prev = events[i-1];
@@ -242,4 +244,79 @@ test('all six strings are available without a per-phrase quota', () => {
   assert.deepEqual(strings, new Set([1,2,3,4,5,6]));
   assert.ok(sizes.some(n=>n<6));
   assert.ok(sizes.some(n=>n>=4));
+});
+
+test('transposition does not defeat contour matching and a recent duplicate is rerolled',()=>{
+  const v=Generator.generate(input()).variants[0];
+  const shifted={events:v.events.map(e=>({...e,midi:e.midi===null?null:e.midi+3}))};
+  const sig=Generator.fingerprint(v);
+  assert.equal(Generator.similarity(sig,Generator.fingerprint(shifted)),1);
+  const replacement=Generator.generate(input({recent:[sig]})).variants[0];
+  assert.ok(Generator.similarity(sig,Generator.fingerprint(replacement))<.9);
+});
+
+test('slow, medium and fast phrases vary attacks and internal resolutions',()=>{
+  const frets=new Set();
+  for(const speed of ['slow','medium','fast']) {
+    const rhythms=[new Set(),new Set(),new Set()];
+    let openEndings=0;
+    for(let i=1;i<=24;i++){
+      const data=Generator.generate(input({seed:i*155777,speed}));
+      data.variants.forEach((v,index)=>{
+        const notes=v.events.filter(e=>e.midi!==null);
+        rhythms[index].add(notes.map(e=>e.tick).join(','));
+        if(notes.filter(e=>e.bar===0).at(-1).midi%12!==0)openEndings++;
+        assert.equal(notes.at(-1).midi%12,0);
+        for(const n of notes)frets.add(n.fret);
+      });
+    }
+    assert.ok(rhythms.every(set=>set.size>=20));
+    assert.ok(openEndings>0);
+  }
+  assert.ok(Math.min(...frets)<5 && Math.max(...frets)>12);
+});
+
+test('moods change note choices and expression without moving the backing',()=>{
+  const pitches=new Set();
+  for(const mood of ['neutral','aggressive','romantic','energetic','melancholy']){
+    const v=Generator.generate(input({mood})).variants[1];
+    pitches.add(v.events.map(e=>e.midi).join(','));
+    assert.deepEqual(v.backing.map(b=>b.tick),[0,8,16,24]);
+    for(const e of v.events.filter(e=>e.midi!==null)){
+      assert.ok(e.delayMs>=0 && e.delayMs<=11);
+      assert.ok(e.accent>0 && e.accent<2);
+    }
+  }
+  assert.equal(pitches.size,5);
+  expectCode(()=>Generator.generate(input({mood:'invalid'})),'mood');
+});
+
+const Feedback=require('../solo-feedback.js');
+test('ratings update one take, persist independently and clear on a second click',()=>{
+  let raw=null;
+  const store={getItem:()=>raw,setItem:(k,v)=>{raw=v;}};
+  const data=Generator.generate(input());
+  const take=Feedback.take(data.variants[0],data,{bpm:90,tuning:{id:'standard'},steps:input().steps},true,'steel');
+  assert.ok(take.features.notesPerBar>0);
+  assert.ok(!JSON.stringify(take).includes('Fixture'));
+  Feedback.toggle(store,take,'vote',1);
+  Feedback.toggle(store,take,'stars',4);
+  Feedback.toggle(store,take,'vote',-1);
+  const rows=Feedback.read(store);
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].stars,4);
+  assert.equal(rows[0].vote,-1);
+  Feedback.toggle(store,take,'stars',4);
+  Feedback.toggle(store,take,'vote',-1);
+  assert.deepEqual(Feedback.read(store),[]);
+  assert.throws(()=>Feedback.toggle(store,take,'stars',6));
+});
+
+test('broken and future feedback stores are never overwritten',()=>{
+  for(const raw of ['{','{"version":2,"rows":[]}']){
+    let writes=0;
+    const storage={getItem:()=>raw,setItem:()=>writes++};
+    assert.throws(()=>Feedback.toggle(storage,{},'stars',2));
+    assert.equal(writes,0);
+  }
 });

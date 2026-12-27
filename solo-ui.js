@@ -3,6 +3,10 @@
 const SoloWorkspace = (() => {
   const copy = {
     tr: {
+      mood:"Duygu", neutral:"Dengeli", melancholy:"Melankolik", aggressive:"Agresif", romantic:"Romantik", energetic:"Enerjik",
+      like:"Beğendim", dislike:"Beğenmedim", stars:n=>n+" yıldız", rate:"Soloyu değerlendir",
+      exportData:"JSON indir", ratings:n=>n+" / 300 değerlendirme", local:"Puanladığın soloların notaları ve ayarları bu tarayıcıda kalır. Seçimini kaldırmak için tekrar tıkla.",
+      ratingError:"Değerlendirmelere erişilemedi. Tarayıcı depolama alanını kontrol et.", full:"300 değerlendirmeye ulaştın. Mevcut verilerini JSON olarak indirebilirsin.",
       genres: "Müzik türü", genreHint: "Birden fazla tür seçebilirsin. Boş bırakırsan tür kısıtlaması olmaz.",
       speed: "Solo hızı", slow: "Yavaş", medium: "Orta", fast: "Hızlı",
       speedHint: "Nota sıklığını değiştirir. Eşliğin temposu aynı kalır.",
@@ -11,9 +15,9 @@ const SoloWorkspace = (() => {
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Aynı telde üst perdeye parmağınla vur.", pull:"Parmağını çekerek alt perdeyi duyur.", slide:"Aynı telde hedef perdeye kay.", bend:"İlk perdedeki teli ikinci perdenin sesine kadar bük.", vibrato:"Notayı tutarken teli hafifçe titreştir.", mute:"Avuç kenarını köprüye yaslayarak sesi kısalt."},
       plain: "Düz çalım",
-      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.6.5", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
+      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.7.0", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
       root: "Gamın toniği", scale: "Gam / mod", bars: "Uzunluk", tempo: "Tempo (BPM)", barOption: n=>`${n} ölçü`, backing: "Akor eşliğiyle dinle", generate: "Üç solo üret", again: "Yeni alternatifler üret", stop: "Soloyu durdur", mute: "Sesi kapat", unmute: "Sesi aç",
-      hint: "4/4 · Her akor 1 ölçü. Kısa dizi baştan tekrarlanır. Solo, seçili gitar akordunda 5–12. perdeleri kullanır. Tempo ve ses düzeyi gitar çalışma alanıyla ortaktır.",
+      hint: "4/4 · Her akor 1 ölçü. Kısa dizi baştan tekrarlanır. Solo, seçili gitar akordunda 2–19. perdeleri kullanır. Tempo ve ses düzeyi gitar çalışma alanıyla ortaktır.",
       empty: "Gitar çalışma alanında bir dizi oluştur veya bu sayfadan kaydedilmiş bir dizi seç.", ready: "Gamını ve uzunluğu seçip üç alternatif üretebilirsin.", changed: "Dizi, akort veya solo ayarları değişti. Güncel girişlerle yeniden üret.",
       melodic: "Melodik", flowing: "Akıcı", rhythmic: "Ritmik", melodicHint: "Daha uzun notalar ve sakin hareketler.", flowingHint: "Daha sık notalar ve küçük melodik hareketler.", rhythmicHint: "Kısa cümleler, suslar ve değişen süreler.",
       saveSolo: "Soloyu kaydet", play: "Dinle", tab: "Gitar TAB", legend: "Sayı = perde, r = sus, çizgi = yeni nota yok. Notalar bir sonraki olaya kadar kendi süreleriyle çalar. İlk satır 1. tel; yanındaki adlar açık tel sesleridir.",
@@ -24,6 +28,10 @@ const SoloWorkspace = (() => {
       errors: { empty:"Önce diziye en az bir akor ekle.", length:"Seçilen ölçü sayısı en az akor sayısı kadar olmalı. Bu prototip en fazla 8 akor kullanır; daha uzun diziyi kısalt.", overlap:"En az bir akorun seçilen gamla ortak sesi yok. Başka bir gam seç.", register:"Seçilen gam ve akort için bu perde aralığında uygun nota bulunamadı.", tempo:"Tempo 40–200 arasında bir tam sayı olmalı.", blocked:"Ses başlatılamadı. Yeniden Dinle düğmesine basıp tarayıcının ses iznini kontrol et.", unsupported:"Bu tarayıcı ses çalmayı desteklemiyor.", generic:"Solo oluşturulamadı. Gamı ve diziyi kontrol et." }
     },
     en: {
+      mood:"Mood", neutral:"Balanced", melancholy:"Melancholic", aggressive:"Aggressive", romantic:"Romantic", energetic:"Energetic",
+      like:"Like", dislike:"Dislike", stars:n=>n+" stars", rate:"Rate this solo",
+      exportData:"Download JSON", ratings:n=>n+" / 300 ratings", local:"Notes and settings of rated solos stay in this browser. Click a selection again to remove it.",
+      ratingError:"Could not access ratings. Check browser storage.", full:"The 300-rating limit has been reached. Download your existing data as JSON.",
       genres: "Genre", genreHint: "Mix multiple genres or leave all unchecked for a free style.",
       speed: "Solo speed", slow: "Slow", medium: "Medium", fast: "Fast",
       speedHint: "Changes note density while the backing tempo stays the same.",
@@ -32,9 +40,9 @@ const SoloWorkspace = (() => {
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Tap a higher fret on the same string.", pull:"Pull off to a lower fret on the same string.", slide:"Glide along the string to the target fret.", bend:"Bend the first fret to the pitch of the second.", vibrato:"Gently vary the pitch of a held note.", mute:"Rest your palm near the bridge to shorten the note."},
       plain: "Plain picking",
-      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.6.5", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
+      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.7.0", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
       root: "Scale tonic", scale: "Scale / mode", bars: "Length", tempo: "Tempo (BPM)", barOption: n=>`${n} bars`, backing: "Listen with chord backing", generate: "Generate three solos", again: "Generate new alternatives", stop: "Stop solo", mute: "Mute", unmute: "Unmute",
-      hint: "4/4 · One chord per bar. Short sequences repeat. The solo uses frets 5–12 in the selected guitar tuning. Tempo and volume are shared with the guitar workspace.",
+      hint: "4/4 · One chord per bar. Short sequences repeat. The solo uses frets 2–19 in the selected guitar tuning. Tempo and volume are shared with the guitar workspace.",
       empty: "Build a sequence in the guitar workspace, or select a saved sequence on this page.", ready: "Choose a scale and length, then generate three alternatives.", changed: "The sequence, tuning, or solo settings changed. Generate again with the current inputs.",
       melodic: "Melodic", flowing: "Flowing", rhythmic: "Rhythmic", melodicHint: "Longer notes and calmer movement.", flowingHint: "More notes and small melodic movements.", rhythmicHint: "Short phrases, rests, and varied durations.",
       saveSolo: "Save solo", play: "Listen", tab: "Guitar TAB", legend: "Number = fret, r = rest, dash = no new note. Notes follow their event durations until the next event. String 1 is the top row; labels show open-string pitches.",
@@ -63,17 +71,32 @@ const SoloWorkspace = (() => {
           <p data-solo-copy="speedHint"></p>
         </fieldset>
       </div>
+      <fieldset class="solo-mood"><legend data-solo-copy="mood"></legend>
+        <div id="solo-mood" class="style-choices">
+          <label><input type="radio" name="mood" value="neutral" checked><span data-solo-copy="neutral"></span></label>
+          <label><input type="radio" name="mood" value="melancholy"><span data-solo-copy="melancholy"></span></label>
+          <label><input type="radio" name="mood" value="aggressive"><span data-solo-copy="aggressive"></span></label>
+          <label><input type="radio" name="mood" value="romantic"><span data-solo-copy="romantic"></span></label>
+          <label><input type="radio" name="mood" value="energetic"><span data-solo-copy="energetic"></span></label>
+        </div>
+      </fieldset>
       <fieldset class="solo-techniques"><legend data-solo-copy="techniques"></legend>
         <div class="gesture-options"></div><p data-solo-copy="techniqueHint"></p>
       </fieldset>
       <div class="solo-actions"><button id="solo-generate" class="button button-primary" type="button"></button><button id="solo-stop" class="button button-secondary" type="button" disabled data-solo-copy="stop"></button><button id="solo-mute" class="button button-quiet" type="button" aria-pressed="false"></button><label class="checkbox-label"><input type="checkbox" id="solo-backing" checked><span data-solo-copy="backing"></span></label></div>
-      <p class="solo-hint" data-solo-copy="hint"></p><p class="solo-source" id="solo-source"></p><p class="solo-warning" id="solo-warning" hidden></p><p id="solo-message" class="solo-message" role="status" aria-live="polite"></p><p id="solo-play-status" class="solo-play-status" role="status" aria-live="polite"></p><div id="solo-results" class="solo-results"></div>`;
+      <p class="solo-hint" data-solo-copy="hint"></p><p class="solo-source" id="solo-source"></p><p class="solo-warning" id="solo-warning" hidden></p><p id="solo-message" class="solo-message" role="status" aria-live="polite"></p><p id="solo-play-status" class="solo-play-status" role="status" aria-live="polite"></p><div class="rating-export"><div><strong id="rating-count"></strong><p data-solo-copy="local"></p></div>
+        <button class="button button-secondary" type="button" id="rating-download" data-solo-copy="exportData"></button>
+        <p role="status" id="rating-error"></p>
+      </div><div id="solo-results" class="solo-results"></div>`;
     const ui = Object.fromEntries(["root","scale","bars","tempo","generate","stop","mute","backing","source","warning","message","play-status","results"].map(id => [id, host.querySelector(`#solo-${id}`)]));
     let snapshot = getSnapshot(), signature = null, results = null, captured = null, manualScale = false, manualBars = false, language = null, accidental = null, lastBpm = null;
     let message = "ready", error = null, expanded = new Set(["melodic"]), lastSeed = null;
     const text = (key,...args) => typeof copy[snapshot.language][key] === "function" ? copy[snapshot.language][key](...args) : copy[snapshot.language][key];
     const node = (tag, className, value) => { const el = document.createElement(tag); if(className)el.className=className; if(value!==undefined)el.textContent=value; return el; };
     const symbols = { hammer:"h", pull:"p", slide:"/ \\", bend:"b", vibrato:"~", mute:"PM" };
+    const moodPicker = host.querySelector("#solo-mood");
+    const recent = [];
+    let comparison = [];
     const genrePicker = host.querySelector("#solo-genres");
     const speedPicker = host.querySelector("#solo-speed");
     for (const name of SoloGenerator.genres) {
@@ -117,7 +140,7 @@ const SoloWorkspace = (() => {
     const pitchName = pitch => ChordAnalyzer.getPitchName(pitch, snapshot.accidental);
     const supported = typeof (window.AudioContext ?? window.webkitAudioContext) === "function";
     let wasActive = false;
-    const player = SoloAudio.createPlayer({ prepare, onState() { updatePlayback(); if(wasActive!==player.active()){wasActive=player.active();onPlayback();} } });
+    const player = SoloAudio.createPlayer({ prepare, onState() { updatePlayback(); if(wasActive!==player.active()){wasActive=player.active();onPlayback(); if (!wasActive) ratings();} } });
     function clear() { player.stop("idle"); results = captured = null; originalVariants = []; ui.results.replaceChildren(); ui.warning.hidden = true; message = "changed"; error = null; }
     function updateMessage() { ui.message.classList.toggle("is-error", Boolean(error)); ui.message.textContent = error ? text("errors")[error] ?? text("errors").generic : text(message); }
     function updatePlayback() {
@@ -132,7 +155,7 @@ const SoloWorkspace = (() => {
       else if (!status && ["complete","stopped"].includes(playback.state)) status = text(playback.state);
       if (ui["play-status"].textContent !== status) ui["play-status"].textContent = status;
       ui.results.querySelectorAll("[data-solo-play]").forEach(button => { button.disabled = !supported || snapshot.muted || !snapshot.volume || active && button.dataset.soloPlay === playback.variantId; });
-      ui.results.querySelectorAll("[data-solo-summary]").forEach(summary => { summary.textContent = [text("summary", results.bars, snapshot.bpm, captured.tuning.names[snapshot.language]), text(results.speed), ...results.genres].join(" · "); });
+      ui.results.querySelectorAll("[data-solo-summary]").forEach(summary => { summary.textContent = [text("summary", results.bars, snapshot.bpm, captured.tuning.names[snapshot.language]), text(results.speed), ...(results.mood ? [text(results.mood)] : []), ...results.genres].join(" · "); });
       const subdivisions = results?.speed === "fast" ? 2 : 1;
       ui.results.querySelectorAll("[data-solo-cell]").forEach(cell => {
         const playing = playback.state === "playing" && cell.dataset.soloVariant === playback.variantId && Math.floor(playback.tick * subdivisions) / subdivisions === Number(cell.dataset.soloCell);
@@ -184,6 +207,56 @@ const SoloWorkspace = (() => {
       }
       return grid;
     }
+    function describeTake(variant) {
+      return SoloFeedback.take(variant,results,snapshot,ui.backing.checked,document.querySelector("#guitar-tone").value);
+    }
+    function feedbackControls(variant) {
+      const group = node("div","solo-rating");
+      group.dataset.rating = variant.id;
+      group.setAttribute("role","group");
+      group.setAttribute("aria-label",text("rate")+" · "+text(variant.id));
+      for (const [field,value] of [["vote",1],["vote",-1],...[1,2,3,4,5].map(n=>["stars",n])]) {
+        const star = field==="stars";
+        const button = node("button",star?"rating-star":"rating-vote",star?"★":value===1?"👍":"👎");
+        button.type = "button";
+        button.title = star ? text("stars",value) : text(value===1?"like":"dislike");
+        button.setAttribute("aria-label",button.title);
+        button.dataset.field = field;
+        button.dataset.value = value;
+        button.addEventListener("click",()=>ratings(()=>SoloFeedback.toggle(localStorage,describeTake(variant),button.dataset.field,value)));
+        group.append(button);
+      }
+      return group;
+    }
+    function ratings(action) {
+      if (saved) return;
+      const issue = host.querySelector("#rating-error");
+      const download = host.querySelector("#rating-download");
+      try {
+        action?.();
+        const rows = SoloFeedback.read(localStorage);
+        issue.textContent = "";
+        download.disabled = !rows.length;
+        host.querySelector("#rating-count").textContent = text("ratings",rows.length);
+        ui.results.querySelectorAll("[data-rating]").forEach(group=>{
+          const variant = results.variants.find(v=>v.id===group.dataset.rating);
+          const row = SoloFeedback.find(rows,describeTake(variant));
+          for (const button of group.children) {
+            const field = button.dataset.field;
+            const value = Number(button.dataset.value);
+            button.setAttribute("aria-pressed",String(row?.[field]===value));
+            button.classList.toggle("filled",field==="stars" && value<=row?.stars);
+          }
+        });
+      } catch (error) {
+        issue.textContent = text(error.message==="limit"?"full":"ratingError");
+      }
+    }
+    if (!saved) {
+      host.querySelector("#rating-download").addEventListener("click",()=>ratings(()=>SoloFeedback.download(localStorage)));
+      document.querySelector("#guitar-tone").addEventListener("change",()=>ratings());
+      window.addEventListener("storage",e=>{if(e.key===SoloFeedback.key || e.key===null) ratings();});
+    }
     function renderResults() {
       ui.results.replaceChildren();
       if(!results)return;
@@ -200,7 +273,7 @@ const SoloWorkspace = (() => {
             if (ui.tempo.getAttribute("aria-invalid") === "true") { ui.tempo.focus(); return; }
             player.stop("idle");
             onSave({ id:variant.id, bars:variant.bars, events:variant.events, genres:results.genres,
-              speed:results.speed, bpm:snapshot.bpm, tuningId:captured.tuning.id,
+              speed:results.speed, mood:results.mood, bpm:snapshot.bpm, tuningId:captured.tuning.id,
               accidental:captured.accidental, backing:ui.backing.checked }, text(variant.id));
           });
           actions.append(save);
@@ -217,8 +290,12 @@ const SoloWorkspace = (() => {
           key.append(label);
         }
         details.querySelector("summary").after(key);
-        details.addEventListener("toggle",()=>{if(details.open)expanded.add(variant.id);else expanded.delete(variant.id);});card.append(heading,summary,details);ui.results.append(card);
+        details.addEventListener("toggle",()=>{if(details.open)expanded.add(variant.id);else expanded.delete(variant.id);});card.append(heading,summary);
+        if (!saved) card.append(feedbackControls(variant));
+        card.append(details);
+        ui.results.append(card);
       }
+      ratings();
       const names=results.warnings.map(warning=>`${captured.steps[warning.index].label} (${warning.outside.map(pitchName).join(", ")})`).join(" · ");
       ui.warning.hidden=!names;ui.warning.textContent=names?text("warnings",names):"";
       updatePlayback();
@@ -251,7 +328,7 @@ const SoloWorkspace = (() => {
       if(!snapshot.steps.length)message="empty";else if(!results&&message==="empty")message="ready";
       if(snapshot.steps.length>8)error="length";
       ui.mute.textContent=text(snapshot.muted?"unmute":"mute");ui.mute.setAttribute("aria-pressed",String(snapshot.muted));ui.mute.disabled=!supported;
-      syncAudio();updateMessage();updatePlayback();
+      syncAudio();updateMessage();updatePlayback();ratings();
     }
     function syncAudio() {
       const current=getSnapshot();snapshot.volume=current.volume;snapshot.muted=current.muted;
@@ -260,6 +337,7 @@ const SoloWorkspace = (() => {
       updatePlayback();
     }
     function generate(reuseSeed = false) {
+      if (ui.tempo.getAttribute("aria-invalid")==="true") {ui.tempo.focus();return;}
       const openCards = reuseSeed ? new Set(expanded) : new Set(["melodic"]);
       clear();snapshot=getSnapshot();
       try {
@@ -268,20 +346,27 @@ const SoloWorkspace = (() => {
         if (!reuseSeed && seed===lastSeed) seed=(seed+1)>>>0;
         const genres = [...genrePicker.querySelectorAll(":checked")].map(input => input.value);
         const speed = speedPicker.querySelector(":checked").value;
-        results=SoloGenerator.generate({steps:snapshot.steps,scale:scale.pitchClasses,tuning:snapshot.tuning.midi,bars:Number(ui.bars.value),genres,speed,seed});lastSeed=seed;
+        const mood = moodPicker.querySelector(":checked").value;
+        if (!reuseSeed) comparison = recent.slice();
+        results=SoloGenerator.generate({steps:snapshot.steps,scale:scale.pitchClasses,tuning:snapshot.tuning.midi,
+          bars:Number(ui.bars.value),genres,speed,mood,seed,recent:comparison});
+        results.scaleId = scale.id;
+        lastSeed=seed;
+        recent.push(...results.variants.map(SoloGenerator.fingerprint));
+        if (recent.length>12) recent.splice(0,recent.length-12);
         captured=structuredClone(snapshot);message="generated";expanded=openCards;originalVariants=results.variants;applyTechniques();ui.generate.textContent=text("again");
       } catch(problem) {error=problem.code??"generic";}
       updateMessage();
     }
     ui.generate.addEventListener("click", () => generate());
-    for (const picker of [genrePicker, speedPicker]) {
+    for (const picker of [genrePicker, speedPicker, moodPicker]) {
       picker.addEventListener("change", () => {
         if (results) generate(true);
       });
     }
     [ui.root,ui.scale].forEach(select=>select.addEventListener("change",()=>{manualScale=true;clear();refresh();}));
     ui.bars.addEventListener("change",()=>{manualBars=true;clear();refresh();});
-    ui.backing.addEventListener("change",()=>player.stop());
+    ui.backing.addEventListener("change",()=>{player.stop();ratings();});
     ui.tempo.addEventListener("change",()=>{const bpm=Number(ui.tempo.value);if(!Number.isInteger(bpm)||bpm<40||bpm>200){ui.tempo.setAttribute("aria-invalid","true");error="tempo";updateMessage();player.stop();return;}ui.tempo.removeAttribute("aria-invalid");error=null;onTempo(bpm);refresh();});
     ui.mute.addEventListener("click",()=>{onMute();refresh();});
     ui.stop.addEventListener("click",()=>player.stop());
@@ -301,7 +386,7 @@ const SoloWorkspace = (() => {
       ui.backing.checked = saved.withBacking;
       expanded = new Set([saved.id]);
       captured = snapshot;
-      results = { bars:saved.bars, speed:saved.speed, genres:saved.genres, warnings:[], variants:[saved] };
+      results = { bars:saved.bars, mood:saved.mood, speed:saved.speed, genres:saved.genres, warnings:[], variants:[saved] };
     }
     refresh();
     return Object.freeze({refresh,syncAudio,stop:()=>player.stop(),active:player.active,dispose:player.dispose});

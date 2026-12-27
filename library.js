@@ -52,6 +52,10 @@ const SavedLibrary = (() => {
           event.technique = technique;
           event.fromFret = fromFret;
         }
+        if (entry.delayMs !== undefined) {
+          if (!Number.isInteger(entry.delayMs) || entry.delayMs<0 || entry.delayMs>11) fail("format");
+          event.delayMs = entry.delayMs;
+        }
         if (accent !== undefined) {
           if (!Number.isFinite(accent) || accent <= 0 || accent > 2) fail("format");
           event.accent = accent;
@@ -61,7 +65,8 @@ const SavedLibrary = (() => {
       tick += durationTicks;
     }
     if (tick !== solo.bars * 8 || !events.some(e => e.fret !== null)) fail("format");
-    return { id:solo.id, bars:solo.bars, bpm:solo.bpm, tuningId:solo.tuningId, accidental:solo.accidental,
+    if (solo.mood !== undefined && !["neutral","melancholy","aggressive","romantic","energetic"].includes(solo.mood)) fail("format");
+    return { ...(solo.mood ? {mood:solo.mood} : {}), id:solo.id, bars:solo.bars, bpm:solo.bpm, tuningId:solo.tuningId, accidental:solo.accidental,
       speed:solo.speed, genres:[...solo.genres], backing:solo.backing, events };
   }
 

@@ -479,6 +479,20 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 #solo-speed label:has(:checked) { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 @media (max-width: 900px) { .solo-style { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 480px) { #solo-genres { display: grid; grid-template-columns: repeat(2,1fr); } }
+.solo-mood { margin: 0; padding: 0; border: 0; min-width: 0; }
+.solo-mood legend { font-weight: 600; padding: 0; }
+.solo-rating, .rating-export { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+.rating-export { gap: 10px 20px; border-top: 1px solid var(--line); padding-top: 16px; }
+.rating-export div { flex: 1 1 280px; }
+.rating-export p { color: var(--muted); font-size: .875rem; margin-top: 4px; }
+#rating-error { color: #efbca4; }
+#rating-error:empty { display: none; }
+.solo-rating button { color: #829285; font-size: 1.1rem; background: transparent; border: 1px solid transparent; border-radius: 8px; min-height: 38px; min-width: 34px; padding: 2px; cursor: pointer; }
+.solo-rating .rating-vote { border-color: var(--line); min-width: 42px; }
+.solo-rating .rating-vote[aria-pressed=true] { background: #33482a; border-color: var(--accent); }
+.solo-rating .rating-star { font-size: 1.45rem; }
+.solo-rating .filled, .solo-rating .rating-star:hover { color: #ffcf7b; }
+@media (max-width:420px) { .solo-rating {gap: 1px;} .solo-rating button { min-width: 28px; } .solo-rating .rating-vote {min-width: 34px;} }
 .solo-techniques { border: 0; padding: 0; min-width: 0; margin: 20px 0; }
 .solo-techniques legend { padding: 0; font-weight: 600; }
 .gesture-options, .gesture-key { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

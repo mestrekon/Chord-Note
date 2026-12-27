@@ -6,11 +6,18 @@ const SoloGenerator = (() => {
   class SoloError extends Error {
     constructor(code) { super(code); this.code = code; }
   }
-  const profiles = Object.freeze([
-    { id: "melodic", lengths: [2, 3, 4], restChance: .13, motion: 1 },
-    { id: "flowing", lengths: [1, 1, 2], restChance: 0, motion: 1.5 },
-    { id: "rhythmic", lengths: [1, 2, 3], restChance: .24, motion: 2 }
-  ]);
+  const profiles = [
+    { id:"melodic", slow:[2,3], medium:[4,5], fast:[6,9], motion:1.15, pause:.35 },
+    { id:"flowing", slow:[3,4], medium:[5,7], fast:[10,14], motion:.9, pause:.08 },
+    { id:"rhythmic", slow:[2,3], medium:[4,5], fast:[6,10], motion:1.5, pause:1 }
+  ];
+  const moods = {
+    neutral:    { motion:1,    space:1,   energy:1,    drift:0 },
+    melancholy: { motion:.8,   space:1.7, energy:.86,  drift:-2 },
+    aggressive: { motion:1.55, space:.5,  energy:1.19, drift:-1 },
+    romantic:   { motion:.72,  space:1.3, energy:.91,  drift:1 },
+    energetic:  { motion:1.3,  space:.65, energy:1.1,  drift:2 }
+  };
   // Each style votes for scale-compatible candidates. Offsets are relative
   // to the current chord root. Equal weights make blends order independent.
   const styles = {
@@ -25,6 +32,16 @@ const SoloGenerator = (() => {
     const mean = (score, fallback) => active.length
       ? active.reduce((sum, name) => sum + score(styles[name]), 0) / active.length : fallback;
     return {
+      // Extra preferences operate only on candidates that already passed
+      // the scale and strong-beat rules.
+      phrasing(interval, jump, tick, last) {
+        return mean(style => {
+          if (style===styles.Rock) return last && [0,7].includes(interval) ? 4 : 0;
+          if (style===styles.Blues) return tick%2 && [3,6,10].includes(interval) ? 4 : 0;
+          if (style===styles.Metal) return tick%2===0 && interval===0 ? 5 : 0;
+          return tick%2 && jump>0 && jump<=2 ? 3 : 0;
+        },0);
+      },
       motion: mean(style => style.motion, 1),
       rests: mean(style => style.rests, 1),
       bonus: Array.from({length:12}, (_,i) => mean(style => style.tones.includes(i) ? 3 : 0, 0)),
@@ -32,7 +49,8 @@ const SoloGenerator = (() => {
     };
   }
   const validPitch = value => Number.isInteger(value) && value >= 0 && value < 12;
-  function validate({ steps, scale, tuning, bars, seed, speed = "medium", genres: selected = [] }) {
+  function validate({ steps, scale, tuning, bars, seed, speed = "medium", genres: selected = [], mood = "neutral" }) {
+    if (!Object.hasOwn(moods,mood)) throw new SoloError("mood");
     if (!["slow", "medium", "fast"].includes(speed)) throw new SoloError("speed");
     if (!Array.isArray(selected) || selected.some(id => !genres.includes(id))) throw new SoloError("genre");
     if (!Array.isArray(steps) || !steps.length) throw new SoloError("empty");
@@ -61,51 +79,73 @@ const SoloGenerator = (() => {
     // A bounded lead register on all six strings, frets 5–12. These are suggestions,
     // not an assertion that every transition suits every player's technique.
     tuning.forEach((open, index) => {
-      for (let fret = 5; fret <= 12; fret++) if (scale.includes((open + fret) % 12)) result.push({ midi: open + fret, stringNumber: index + 1, fret });
+      for (let fret = 2; fret <= 19; fret++) if (scale.includes((open + fret) % 12)) result.push({ midi: open + fret, stringNumber: index + 1, fret });
     });
     return result;
   }
-  function rhythm(profile, rng) {
-    const events = [];
-    let tick = 0;
-    while (tick < 6) {
-      if (profile.id === "rhythmic" && tick < 2) {
-        events.push({ tick, durationTicks: 1, rest: tick === 1 }); tick++; continue;
+  // Sample distinct attacks on the beat grid, then fill the space between
+  // attacks with sustain or silence. Response bars echo part of the call.
+  function phraseRhythm(profile, speed, style, mood, rng, call, finalBar) {
+    const unit = speed === "fast" ? 2 : 1;
+    const size = 8 * unit;
+    const [min,max] = profile[speed];
+    const count = min + Math.floor(rng() * (max-min+1));
+    const attacks = new Set();
+    if (rng() > .23 || profile.id === "flowing") attacks.add(0);
+    if (finalBar) attacks.add(size - unit * (1 + Math.floor(rng()*3)));
+    const slots = Array.from({length:size}, (_,i) => {
+      const beat = i / unit;
+      const weight = Number.isInteger(beat) ? style.accents[beat] : .94;
+      const echo = call?.some(e=>!e.rest && e.tick===beat) ? .38 : 0;
+      const pulse = profile.id==="rhythmic" ? (beat%2 ? .24 : 0) : (beat%2 ? 0 : .19);
+      return {i, score:rng()+echo+pulse+1.7*(weight-1)};
+    }).sort((a,b)=>b.score-a.score);
+    for (const {i} of slots) {
+      if (attacks.size===count) break;
+      attacks.add(i);
+    }
+    const onsets = [...attacks].sort((a,b)=>a-b);
+    const plan = [];
+    const push = (start,end,rest) => {
+      if (end>start) plan.push({tick:start/unit,durationTicks:(end-start)/unit,rest});
+    };
+    push(0,onsets[0],true);
+    let breathed = onsets[0]>0;
+    onsets.forEach((start,i)=>{
+      const end = onsets[i+1] ?? size;
+      let cut = Math.min(end,start+4*unit);
+      if (end-start>1 && (!finalBar || end<size) &&
+          ((!breathed && profile.id==="rhythmic") || rng()<profile.pause*style.rests*mood.space*.6)) {
+        cut = Math.min(cut,end-1);
       }
-      const choices = profile.lengths.filter(length => length <= 6 - tick);
-      const length = choices.length ? choices[Math.floor(rng() * choices.length)] : 1;
-      const rest = tick > 0 && rng() < profile.restChance && !events.at(-1).rest;
-      events.push({ tick, durationTicks: length, rest });
-      tick += length;
-    }
-    events.push({ tick: 6, durationTicks: 2, rest: false });
-    return events;
-  }
-  // Keep the backing clock in eighth notes. Half a tick is a sixteenth.
-  function phraseRhythm(profile, speed, rng) {
-    if (speed === "medium") return rhythm(profile, rng);
-    const lengths = speed === "slow"
-      ? { melodic:[4, 2], flowing:[3, 3], rhythmic:[2, 1, 3] }
-      : { melodic:[1, 1, 1.5, .5, 1, 1], flowing:[.5, .5, 1, .5, .5, .5, .5, 1, .5, .5],
-          rhythmic:[.5, .5, 1, .5, 1, .5, .5, .5, 1] };
-    const pattern = [...lengths[profile.id]];
-    if (speed === "fast") {
-      if (rng() < .5) pattern.reverse();
-      if (rng() < profile.restChance) pattern.splice(1, 0, pattern.pop());
-    }
-    let tick = 0;
-    return [...pattern, 2].map((durationTicks, i) => {
-      const rest = i === 1 && (profile.id === "rhythmic" || (profile.id === "melodic" && speed === "slow"));
-      const group = { tick, durationTicks, rest };
-      tick += durationTicks;
-      return group;
+      push(start,cut,false);
+      push(cut,end,true);
+      breathed ||= cut<end;
     });
+    return plan;
+  }
+
+  // Compare interval directions and rhythmic spacing, ignoring transposition.
+  function fingerprint(variant) {
+    const notes = variant.events.filter(e=>e.midi!==null);
+    return notes.map((e,i)=>[e.tick-(notes[i-1]?.tick??0),e.durationTicks,
+      Math.sign(e.midi-(notes[i-1]?.midi??e.midi))]);
+  }
+  function similarity(a,b) {
+    let score = 0;
+    for(let i=0;i<Math.min(a.length,b.length);i++) {
+      if (a[i][0]===b[i][0]) score+=.35;
+      if (a[i][1]===b[i][1]) score+=.25;
+      if (a[i][2]===b[i][2]) score+=.4;
+    }
+    return score / Math.max(1,a.length,b.length);
   }
   function generate(input) {
     validate(input);
     const { steps, scale, tuning, bars, seed } = input;
     const speed = input.speed ?? "medium";
     const style = blend(input.genres ?? []);
+    const mood = moods[input.mood ?? "neutral"];
     const pool = positions(scale, tuning);
     if (!pool.length) throw new SoloError("register");
     const warnings = steps.flatMap((step, index) => {
@@ -116,57 +156,88 @@ const SoloGenerator = (() => {
       tick: index * 8, durationTicks: 8, stepIndex: index % steps.length,
       notes: steps[index % steps.length].notes.map(note => ({ midi: note.midi, stringNumber: note.stringNumber }))
     }));
-    const variants = profiles.map((profile, variantIndex) => {
-      const rng = random((seed + Math.imul(variantIndex + 1, 2654435761)) >>> 0);
+    function compose(profile, variantIndex, attempt) {
+      const rng = random((seed + Math.imul(attempt, 2246822519) + Math.imul(variantIndex + 1, 2654435761)) >>> 0);
       const events = [];
       let previous = null;
       // Start phrases in different registers. A soft contour nudges later
       // notes across the neck without imposing any string quota.
       const startString = Math.floor(rng() * 6);
-      let anchor = tuning[startString] + 8;
+      let hand = 3 + Math.floor(rng()*12);
+      let anchor = tuning[startString] + hand + 2;
       let sameString = 0;
-      const motif = Array.from({ length: 4 }, () => rng() < .5 ? -1 : 1);
+      let motif, call;
+      const direction = rng()<.5 ? -1 : 1;
       for (let bar = 0; bar < bars; bar++) {
         const step = steps[bar % steps.length];
+        const answer = bar % 2 === 1;
+        const finalBar = bar === bars-1;
+        if (!answer) {
+          motif = Array.from({length:3+Math.floor(rng()*4)},()=> (rng()<.5?-1:1)*(1+Math.floor(rng()*4)));
+        }
         if (bar > 0) {
+          hand = Math.max(2, Math.min(14, hand + Math.round(rng()*8-4)));
           const shift = (rng() < .5 ? -1 : 1) * (5 + rng() * 6);
           anchor = Math.max(tuning[5] + 6, Math.min(tuning[0] + 10, previous.midi + shift));
         }
         const common = step.pitchClasses.filter(pitch => scale.includes(pitch));
-        const plan = phraseRhythm({ ...profile, restChance: profile.restChance * style.rests }, speed, rng);
-        plan.forEach((event, eventIndex) => {
+        const plan = phraseRhythm(profile,speed,style,mood,rng,answer ? call : null,finalBar);
+        if (!answer) call = plan;
+        const lastAttack = plan.filter(e=>!e.rest).at(-1);
+        let attack = 0;
+        plan.forEach(event => {
           const tick = bar * 8 + event.tick;
           if (event.rest) { events.push({ tick, durationTicks: event.durationTicks, midi: null, stringNumber: null, fret: null, bar }); return; }
-          const cadence = event.tick === 6;
+          const cadence = finalBar && event===lastAttack;
           const strong = event.tick % 2 === 0;
-          const direction = motif[eventIndex % motif.length] * (bar % 4 < 2 ? 1 : -1);
-          let candidates = pool.filter(position => !strong || common.includes(position.midi % 12));
+          const fragment = motif[attack++ % motif.length];
+          const gesture = (answer ? -fragment : fragment) * direction;
+          const tension = !strong && !answer && event.tick>=4;
+          let candidates = pool.filter(position => (!strong && !cadence) || common.includes(position.midi % 12));
           if (cadence) {
             const target = common.includes(step.root) ? step.root : common[0];
             candidates = candidates.filter(position => position.midi % 12 === target);
           }
-          const desired = previous ? previous.midi + direction * profile.motion * style.motion * (strong ? 1 : 2) : anchor;
+          const desired = previous ? previous.midi + gesture * profile.motion * style.motion * mood.motion + mood.drift * .55 : anchor;
           const ranked = candidates.map(position => {
             const jump = previous ? Math.abs(position.midi - previous.midi) : 0;
             const travel = previous ? Math.abs(position.fret - previous.fret) * .45 + Math.abs(position.stringNumber - previous.stringNumber) * 1.1 : 0;
             const interval = (position.midi - step.root + 12) % 12;
             const repeat = previous?.stringNumber === position.stringNumber ? Math.min(6, sameString * 1.35) : 0;
             const contour = Math.abs(position.midi - anchor) * (event.tick === 0 ? .95 : .38);
-            const cost = Math.abs(position.midi - desired) + contour + repeat - style.bonus[interval]
+            const reach = Math.max(0,Math.abs(position.fret-hand-2)-2)*2.2;
+            const resolve = common.includes(position.midi%12) ? (tension ? 3 : answer && event===lastAttack ? -3 : 0) : 0;
+            const cost = Math.abs(position.midi - desired) + contour + repeat + reach + resolve - style.bonus[interval]
+              - style.phrasing(interval,jump,event.tick,event===lastAttack)
               + travel + Math.max(0, jump - 5) * 2 + (jump === 0 ? 3 : 0) + rng() * 2.4;
             return { ...position, cost };
           }).sort((a, b) => a.cost - b.cost);
           const chosen = ranked[0];
           if (!chosen) throw new SoloError("register");
           events.push({ tick, durationTicks: event.durationTicks, midi: chosen.midi, stringNumber: chosen.stringNumber, fret: chosen.fret, bar });
-          if (input.genres?.length) events.at(-1).accent = Number.isInteger(event.tick) ? style.accents[event.tick] : .9;
+          const accent = Number.isInteger(event.tick) ? style.accents[event.tick] : .9;
+          events.at(-1).accent = accent * mood.energy * (.87 + rng()*.23);
+          events.at(-1).delayMs = event.tick===0 ? 0 : Math.floor(rng()*12);
           sameString = previous?.stringNumber === chosen.stringNumber ? sameString + 1 : 1;
           previous = chosen;
         });
       }
       return { id: profile.id, bars, totalTicks: bars * 8, events, backing: backing.map(step => ({ ...step, notes: step.notes.map(note => ({ ...note })) })) };
+    }
+    const history = [...(input.recent ?? []).slice(-12)];
+    const variants = profiles.map((profile,index)=>{
+      let best, lowest = Infinity;
+      for(let attempt=0;attempt<5;attempt++) {
+        const candidate = compose(profile,index,attempt);
+        const signature = fingerprint(candidate);
+        const score = Math.max(0,...history.map(old=>similarity(signature,old)));
+        if (score<lowest) { best=candidate; lowest=score; }
+        if (score<.76) break;
+      }
+      history.push(fingerprint(best));
+      return best;
     });
-    return { seed, bars, speed, genres: genres.filter(id => input.genres?.includes(id)), tuning: [...tuning], scale: [...scale], warnings, variants };
+    return { seed, bars, speed, mood:input.mood ?? "neutral", genres: genres.filter(id => input.genres?.includes(id)), tuning: [...tuning], scale: [...scale], warnings, variants };
   }
   const techniques = Object.freeze(["hammer", "pull", "slide", "bend", "vibrato", "mute"]);
 
@@ -190,7 +261,7 @@ const SoloGenerator = (() => {
         if (Math.abs(delta) >= 2 && Math.abs(delta) <= 5) add("slide", prev.fret);
       }
       if (event.durationTicks >= 2) {
-        const distance = [2, 1].find(n => event.fret - n >= 5 && scale.includes((event.midi - n) % 12));
+        const distance = [2, 1].find(n => event.fret - n >= 2 && scale.includes((event.midi - n) % 12));
         if (event.stringNumber <= 3 && distance) add("bend", event.fret - distance);
         add("vibrato");
       } else add("mute");
@@ -204,6 +275,6 @@ const SoloGenerator = (() => {
     }
     return { ...variant, events };
   }
-  return Object.freeze({ generate, validate, SoloError, genres, techniques, articulate });
+  return Object.freeze({ generate, validate, SoloError, genres, techniques, articulate, fingerprint, similarity });
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = SoloGenerator;

@@ -87,7 +87,7 @@ function analyzePCM(samples,rate,token) {
   const fallback=()=>SongAnalyzer.analyze(samples,rate,progress=>{if(token!==songState.generation)throw new Error("cancelled");notice("analyzing",progress);songUI.progress.value=progress;});
   if(!window.Worker) return fallback();
   let worker;
-  try {worker=new Worker("./song-worker.js?v=0.6.5");} catch {return fallback();}
+  try {worker=new Worker("./song-worker.js?v=0.7.0");} catch {return fallback();}
   return new Promise((resolve,reject)=>{
     songState.worker=worker;let settled=false;
     function finish(error,result){if(settled)return;settled=true;worker.terminate();if(songState.worker===worker){songState.worker=null;songState.analysisCancel=null;}if(error)reject(error);else resolve(result);}
