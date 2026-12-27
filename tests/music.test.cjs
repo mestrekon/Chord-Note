@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 // Exercise the exact production domain code without loading or mocking its UI.
-const source = readFileSync(join(__dirname, '../script.js'), 'utf8');
+const source = readFileSync(join(__dirname, '../guitar.js'), 'utf8') + '\n' + readFileSync(join(__dirname, '../script.js'), 'utf8');
 const context = vm.createContext({});
 vm.runInContext(source.split('// TRANSLATIONS')[0], context);
 const domain = vm.runInContext('({ Guitar, Tunings, getTuning, adaptStandardShape, getNote, createSelection, withStringFret, getSelectedNotes, getSelectionSummary })', context);

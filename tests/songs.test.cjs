@@ -78,6 +78,7 @@ test('only canonical music references are accepted; no remote audio is accessed'
 });
 test('all 120 supported guitar snapshots restore through the production chord engine',()=>{
   const context=vm.createContext({ChordAnalyzer:Chords,ScaleAnalyzer:require('../scales.js')});
+  vm.runInContext(readFileSync(join(__dirname,'../guitar.js'),'utf8'),context);
   vm.runInContext(readFileSync(join(__dirname,'../script.js'),'utf8').split('// TRANSLATIONS')[0],context);
   const restore=vm.runInContext('restoreChordSnapshot',context),open=[64,59,55,50,45,40];
   for(let root=0;root<12;root++)for(const pattern of Analyzer.patterns){

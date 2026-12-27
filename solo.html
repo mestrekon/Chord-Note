@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101714">
+  <meta name="description" content="BFGchord Solo atölyesi: akor dizinden üç solo önerisi üret, dinle ve gitar TAB üzerinde çalış.">
+  <link rel="canonical" href="https://mestrekon.github.io/BFGchord/solo.html">
+  <title>BFGchord | Solo atölyesi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23c5ef8a'/%3E%3Cpath d='M13 28c-8 5-8 12-2 14s13-3 14-9l-5-7zM21 27l11-12M37 4v14M30 11h14' fill='none' stroke='%23101714' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css?v=0.6U-solo2">
+  <script src="./chords.js?v=0.6U-solo2" defer></script>
+  <script src="./scales.js?v=0.6U-solo2" defer></script>
+  <script src="./progressions.js?v=0.6U-solo2" defer></script>
+  <script src="./library.js?v=0.6U-solo2" defer></script>
+  <script src="./guitar.js?v=0.6U-solo2" defer></script>
+  <script src="./workspace-transfer.js?v=0.6U-solo2" defer></script>
+  <script src="./audio.js?v=0.6U-solo2" defer></script>
+  <script src="./solo.js?v=0.6U-solo2" defer></script>
+  <script src="./solo-audio.js?v=0.6U-solo2" defer></script>
+  <script src="./solo-ui.js?v=0.6U-solo2" defer></script>
+  <script src="./solo-page.js?v=0.6U-solo2" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#solo-workshop" data-page-copy="skip">Solo üretimine geç</a>
+  <header class="site-header shell">
+    <a class="brand" href="./?from=solo#progression" aria-label="BFGchord">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M13 8v24m7-24v24m7-24v24M8 15h24M8 25h24" stroke="#101714" stroke-width="1.5"/><circle cx="20" cy="20" r="4" fill="#101714"/></svg>
+      <span>BFG<span class="brand-light">chord</span><span class="brand-period">.</span></span>
+    </a>
+    <a class="page-switch" id="song-page-link" href="./songs.html" title="Şarkı analizi" aria-label="Şarkı analizi"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 17V5l10-2v12M10 9l10-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.5" cy="17.5" rx="3.5" ry="2.5" stroke="currentColor" stroke-width="1.7"/><ellipse cx="16.5" cy="15.5" rx="3.5" ry="2.5" stroke="currentColor" stroke-width="1.7"/></svg></a>
+    <a class="page-switch solo-switch" id="solo-page-link" href="#solo-workshop" aria-current="page" title="Solo atölyesi" aria-label="Solo atölyesi"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 29c-4 4-4 9 0 12s10 2 14-2c3-3 3-6 6-7l-7-8c-2 3-6 2-9 3l-4 2Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="15" cy="33" r="3.4" fill="currentColor" opacity=".55"/><path d="m10 38 17-18 5-6 4 4-6 5-17 18M28 18l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M37 2v18M28 11h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
+    <nav class="library-nav"><a class="button button-secondary" href="./?from=solo#saved-library"><span data-page-copy="saved">Kaydedilenler</span><span class="library-count" id="solo-library-count">0</span></a></nav>
+    <div class="header-meta"><span class="version">v0.6U <span data-page-copy="version">Solo atölyesi</span></span>
+      <div class="segmented language-switch" role="group" aria-label="Dil / Language">
+        <button type="button" data-language="tr" aria-pressed="true" lang="tr">TR</button>
+        <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell solo-page">
+    <section class="song-intro" aria-labelledby="solo-page-title"><p class="eyebrow" data-page-copy="eyebrow">AKORLARINA YENİ BİR SES</p><h1 id="solo-page-title" data-page-copy="title">Kendi solo atölyen.</h1><p class="intro-copy" data-page-copy="intro">Akor dizini yanında getir. Üç farklı fikri dinle, TAB üzerinde incele ve gitarda dene.</p></section>
+    <section class="panel solo-library-picker" aria-labelledby="solo-source-title">
+      <div class="result-heading"><h2 id="solo-source-title" data-page-copy="source">Akor dizisi</h2><a class="song-back" href="./?from=solo#progression" data-page-copy="back">Gitar çalışma alanına dön</a></div>
+      <p class="solo-hint" id="solo-draft-summary"></p>
+      <label class="solo-volume-control"><span data-page-copy="volume">Ses düzeyi</span><input type="range" id="solo-volume" min="0" max="100" step="1" value="50"><output id="solo-volume-value" for="solo-volume">50%</output></label>
+      <div class="solo-source-controls"><label><span data-page-copy="savedSequence">Kaydedilmiş bir dizi seç</span><select id="solo-library-select"></select></label><button id="solo-library-load" class="button button-secondary" type="button" disabled data-page-copy="load">Diziyi kullan</button><label><span data-page-copy="tuning">Solo gitarının akordu</span><select id="solo-tuning"></select></label></div>
+      <p class="solo-hint" data-page-copy="sourceHint">Ana sayfadan aktardığın dizi veya burada seçtiğin kayıt kullanılır. Eşlik, her akorun kendi kayıtlı seslerini korur. Kayıtlı kitaplığın değiştirilmez.</p>
+      <p class="solo-message" id="solo-page-notice" role="status" aria-live="polite"></p>
+    </section>
+    <section class="solo-panel panel" id="solo-workshop" aria-labelledby="solo-title"><h2 id="solo-title">Solo atölyesi</h2></section>
+  </main>
+  <footer class="site-footer shell"><span class="footer-brand">BFGchord · v0.6U</span><p data-page-copy="footer">Merakla tasarlandı. Müzikle gelişiyor.</p></footer>
+  <noscript><p class="noscript">Solo üretimi için JavaScript gerekiyor.</p></noscript>
+</body>
+</html>

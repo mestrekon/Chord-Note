@@ -53,6 +53,7 @@ function renderLanguage() {
   document.querySelectorAll("[data-language]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.language===songLanguage)));
   document.querySelector("#guitar-link").setAttribute("aria-label",st("back")); document.querySelector("#guitar-link").title=st("back");
   songUI.progress.setAttribute("aria-label",st("analyze")); document.querySelector(".song-table-scroll").setAttribute("aria-label",st("resultsTitle"));
+  document.querySelector("#solo-page-link").title=songLanguage==="tr"?"Solo atölyesi":"Solo workshop"; document.querySelector("#solo-page-link").setAttribute("aria-label",document.querySelector("#solo-page-link").title);
   renderMessage(); renderResults(); libraryCount();
 }
 function setBusy(busy) { songState.busy=busy; songUI.file.disabled=busy; songUI.url.disabled=busy; songUI.analyze.disabled=busy||!songState.file; songUI.cancel.disabled=!busy; songUI.progress.hidden=!busy; }
@@ -86,7 +87,7 @@ function analyzePCM(samples,rate,token) {
   const fallback=()=>SongAnalyzer.analyze(samples,rate,progress=>{if(token!==songState.generation)throw new Error("cancelled");notice("analyzing",progress);songUI.progress.value=progress;});
   if(!window.Worker) return fallback();
   let worker;
-  try {worker=new Worker("./song-worker.js?v=0.6U");} catch {return fallback();}
+  try {worker=new Worker("./song-worker.js?v=0.6U-solo2");} catch {return fallback();}
   return new Promise((resolve,reject)=>{
     songState.worker=worker;let settled=false;
     function finish(error,result){if(settled)return;settled=true;worker.terminate();if(songState.worker===worker){songState.worker=null;songState.analysisCancel=null;}if(error)reject(error);else resolve(result);}

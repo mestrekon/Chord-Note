@@ -1,0 +1,168 @@
+"use strict";
+
+const SoloWorkspace = (() => {
+  const copy = {
+    tr: {
+      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "İlk prototip", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
+      root: "Gamın toniği", scale: "Gam / mod", bars: "Uzunluk", tempo: "Tempo (BPM)", barOption: n=>`${n} ölçü`, backing: "Akor eşliğiyle dinle", generate: "Üç solo üret", again: "Yeni alternatifler üret", stop: "Soloyu durdur", mute: "Sesi kapat", unmute: "Sesi aç",
+      hint: "4/4 · Her akor 1 ölçü. Kısa dizi baştan tekrarlanır. Solo, seçili gitar akordunda 5–12. perdeleri kullanır. Tempo ve ses düzeyi gitar çalışma alanıyla ortaktır.",
+      empty: "Gitar çalışma alanında bir dizi oluştur veya bu sayfadan kaydedilmiş bir dizi seç.", ready: "Gamını ve uzunluğu seçip üç alternatif üretebilirsin.", changed: "Dizi, akort veya solo ayarları değişti. Güncel girişlerle yeniden üret.",
+      melodic: "Melodik", flowing: "Akıcı", rhythmic: "Ritmik", melodicHint: "Daha uzun notalar ve sakin hareketler.", flowingHint: "Daha sık notalar ve küçük melodik hareketler.", rhythmicHint: "Kısa cümleler, suslar ve değişen süreler.",
+      play: "Dinle", tab: "Gitar TAB", legend: "Her sütun yarım vuruş. Sayı = perde, r = sus, çizgi = yeni nota yok. Notalar bir sonraki olaya kadar kendi süreleriyle çalar. İlk satır 1. tel; yanındaki adlar açık tel sesleridir.",
+      note: "Nota", rest: "Sus", beat: "Vuruş", duration: n=>`${n} vuruş`, barLabel: (n,name)=>`${n}. ölçü · ${name}`, summary: (n,bpm,tuning)=>`${n} ölçü · ${bpm} BPM · ${tuning}`, noteCount: n=>`${n} nota`,
+      generated: "Üç alternatif hazır. Bunlar düzenlenebilir çalışma fikirleridir; çalınabilirlik ve müzikal tercihlerini kontrol et. Bu prototip soloları saklamaz; sayfa yenilenince sıfırlanır.",
+      warnings: names=>`Gamın dışında akor sesleri var: ${names}. Solo seçilen gamda kalır; güçlü vuruşlarda ortak sesleri hedefler.`,
+      preparing: "Solo sesi hazırlanıyor…", playing: (name,n,total)=>`Çalınıyor: ${name} · ${n} / ${total}. ölçü`, complete: "Solo tamamlandı.", stopped: "Solo durduruldu.", muted: "Ses kapalı. Dinlemek için sesi aç.", zero: "Ses düzeyi sıfır. Ses ayarını yükselt.",
+      errors: { empty:"Önce diziye en az bir akor ekle.", length:"Seçilen ölçü sayısı en az akor sayısı kadar olmalı. Bu prototip en fazla 8 akor kullanır; daha uzun diziyi kısalt.", overlap:"En az bir akorun seçilen gamla ortak sesi yok. Başka bir gam seç.", register:"Seçilen gam ve akort için bu perde aralığında uygun nota bulunamadı.", tempo:"Tempo 40–200 arasında bir tam sayı olmalı.", blocked:"Ses başlatılamadı. Yeniden Dinle düğmesine basıp tarayıcının ses iznini kontrol et.", unsupported:"Bu tarayıcı ses çalmayı desteklemiyor.", generic:"Solo oluşturulamadı. Gamı ve diziyi kontrol et." }
+    },
+    en: {
+      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "First prototype", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
+      root: "Scale tonic", scale: "Scale / mode", bars: "Length", tempo: "Tempo (BPM)", barOption: n=>`${n} bars`, backing: "Listen with chord backing", generate: "Generate three solos", again: "Generate new alternatives", stop: "Stop solo", mute: "Mute", unmute: "Unmute",
+      hint: "4/4 · One chord per bar. Short sequences repeat. The solo uses frets 5–12 in the selected guitar tuning. Tempo and volume are shared with the guitar workspace.",
+      empty: "Build a sequence in the guitar workspace, or select a saved sequence on this page.", ready: "Choose a scale and length, then generate three alternatives.", changed: "The sequence, tuning, or solo settings changed. Generate again with the current inputs.",
+      melodic: "Melodic", flowing: "Flowing", rhythmic: "Rhythmic", melodicHint: "Longer notes and calmer movement.", flowingHint: "More notes and small melodic movements.", rhythmicHint: "Short phrases, rests, and varied durations.",
+      play: "Listen", tab: "Guitar TAB", legend: "Each column is half a beat. Number = fret, r = rest, dash = no new note. Notes follow their event durations until the next event. String 1 is the top row; labels show open-string pitches.",
+      note: "Note", rest: "Rest", beat: "Beat", duration: n=>`${n} beats`, barLabel: (n,name)=>`Bar ${n} · ${name}`, summary: (n,bpm,tuning)=>`${n} bars · ${bpm} BPM · ${tuning}`, noteCount: n=>`${n} notes`,
+      generated: "Three alternatives are ready. These are practice ideas; review their playability and musical fit. This prototype does not save solos; reloading clears them.",
+      warnings: names=>`Some chord tones are outside the scale: ${names}. The solo stays in the chosen scale and targets shared tones on strong beats.`,
+      preparing: "Preparing solo audio…", playing: (name,n,total)=>`Playing: ${name} · bar ${n} / ${total}`, complete: "Solo complete.", stopped: "Solo stopped.", muted: "Sound is muted. Unmute to listen.", zero: "Volume is zero. Raise the volume in the audio controls.",
+      errors: { empty:"Add at least one chord to the sequence first.", length:"Choose at least as many bars as there are chords. This prototype supports up to 8 chords; shorten a longer sequence.", overlap:"At least one chord has no shared tones with this scale. Choose another scale.", register:"No suitable notes were found in this fret range for the selected scale and tuning.", tempo:"Tempo must be an integer from 40 to 200.", blocked:"Could not start sound. Press Listen again and check the browser's audio permission.", unsupported:"Audio playback is unavailable in this browser.", generic:"Could not generate solos. Check the scale and sequence." }
+    }
+  };
+  function create({ host, getSnapshot, beforePlay, onTempo, onMute, onPlayback = () => {} }) {
+    host.innerHTML = `<div class="result-heading"><div><p class="eyebrow" data-solo-copy="eyebrow"></p><h2 id="solo-title" data-solo-copy="title"></h2></div><span class="quiet-tag" data-solo-copy="prototype"></span></div>
+      <p class="solo-intro" data-solo-copy="intro"></p>
+      <div class="solo-controls"><label><span data-solo-copy="root"></span><select id="solo-root"></select></label><label><span data-solo-copy="scale"></span><select id="solo-scale"></select></label><label><span data-solo-copy="bars"></span><select id="solo-bars"><option value="4">4</option><option value="8">8</option></select></label><label><span data-solo-copy="tempo"></span><input id="solo-tempo" type="number" min="40" max="200" step="1" value="90" inputmode="numeric"></label></div>
+      <div class="solo-actions"><button id="solo-generate" class="button button-primary" type="button"></button><button id="solo-stop" class="button button-secondary" type="button" disabled data-solo-copy="stop"></button><button id="solo-mute" class="button button-quiet" type="button" aria-pressed="false"></button><label class="checkbox-label"><input type="checkbox" id="solo-backing" checked><span data-solo-copy="backing"></span></label></div>
+      <p class="solo-hint" data-solo-copy="hint"></p><p class="solo-source" id="solo-source"></p><p class="solo-warning" id="solo-warning" hidden></p><p id="solo-message" class="solo-message" role="status" aria-live="polite"></p><p id="solo-play-status" class="solo-play-status" role="status" aria-live="polite"></p><div id="solo-results" class="solo-results"></div>`;
+    const ui = Object.fromEntries(["root","scale","bars","tempo","generate","stop","mute","backing","source","warning","message","play-status","results"].map(id => [id, host.querySelector(`#solo-${id}`)]));
+    let snapshot = getSnapshot(), signature = null, results = null, captured = null, manualScale = false, manualBars = false, language = null, accidental = null, lastBpm = null;
+    let message = "ready", error = null, expanded = new Set(["melodic"]), lastSeed = null;
+    const text = (key,...args) => typeof copy[snapshot.language][key] === "function" ? copy[snapshot.language][key](...args) : copy[snapshot.language][key];
+    const node = (tag, className, value) => { const el = document.createElement(tag); if(className)el.className=className; if(value!==undefined)el.textContent=value; return el; };
+    const pitchName = pitch => ChordAnalyzer.getPitchName(pitch, snapshot.accidental);
+    const supported = typeof (window.AudioContext ?? window.webkitAudioContext) === "function";
+    let wasActive = false;
+    const player = SoloAudio.createPlayer({ onState() { updatePlayback(); if(wasActive!==player.active()){wasActive=player.active();onPlayback();} } });
+    function clear() { player.stop("idle"); results = captured = null; ui.results.replaceChildren(); ui.warning.hidden = true; message = "changed"; error = null; }
+    function updateMessage() { ui.message.classList.toggle("is-error", Boolean(error)); ui.message.textContent = error ? text("errors")[error] ?? text("errors").generic : text(message); }
+    function updatePlayback() {
+      const playback = player.status(), active = player.active();
+      const variant = results?.variants.find(variant => variant.id === playback.variantId);
+      const sounding = playback.state === "playing" ? variant?.events.find(event => event.tick <= playback.tick && event.tick + event.durationTicks > playback.tick) : null;
+      ui.stop.disabled = !active;
+      let status = !supported ? text("errors").unsupported : snapshot.muted ? text("muted") : !snapshot.volume ? text("zero") : "";
+      if (playback.state === "error") status = text("errors")[playback.error] ?? text("errors").blocked;
+      else if (playback.state === "preparing") status = text("preparing");
+      else if (playback.state === "playing" && results) status = text("playing", text(playback.variantId), Math.min(results.bars, Math.floor(playback.tick / 8) + 1), results.bars);
+      else if (!status && ["complete","stopped"].includes(playback.state)) status = text(playback.state);
+      if (ui["play-status"].textContent !== status) ui["play-status"].textContent = status;
+      ui.results.querySelectorAll("[data-solo-play]").forEach(button => { button.disabled = !supported || snapshot.muted || !snapshot.volume || active && button.dataset.soloPlay === playback.variantId; });
+      ui.results.querySelectorAll("[data-solo-summary]").forEach(summary => { summary.textContent = text("summary", results.bars, snapshot.bpm, captured.tuning.names[snapshot.language]); });
+      ui.results.querySelectorAll("[data-solo-cell]").forEach(cell => {
+        const playing = playback.state === "playing" && cell.dataset.soloVariant === playback.variantId && Math.floor(playback.tick) === Number(cell.dataset.soloCell);
+        cell.classList.toggle("is-current", playing);
+        cell.classList.toggle("is-sounding", Boolean(sounding && sounding.midi !== null && cell.classList.contains("has-note") && cell.dataset.soloVariant === playback.variantId && Number(cell.dataset.soloCell) === sounding.tick));
+        if (playing) cell.setAttribute("aria-current","true"); else cell.removeAttribute("aria-current");
+      });
+    }
+    function renderTab(variant) {
+      const grid = node("div","solo-tab-bars");
+      for (let bar = 0; bar < variant.bars; bar++) {
+        const group = node("section","solo-tab-bar"), label = text("barLabel",bar+1,captured.steps[bar%captured.steps.length].label);
+        group.append(node("h4","",label));
+        const scroll = node("div","solo-tab-scroll"), table = node("table","solo-tab-table");
+        table.setAttribute("aria-label",label); scroll.tabIndex=0; scroll.setAttribute("role","region"); scroll.setAttribute("aria-label",`${text("tab")} · ${label}`);
+        const thead=node("thead"), head=node("tr");head.append(node("th","",text("beat")));
+        for(let tick=0;tick<8;tick++)head.append(node("th","",tick%2===0?String(tick/2+1):"&"));
+        thead.append(head);table.append(thead);const body=node("tbody");
+        for(let string=0;string<6;string++) {
+          const row=node("tr"), stringHead=node("th","",`${string+1} · ${pitchName(captured.tuning.midi[string]%12)}`); stringHead.scope="row";row.append(stringHead);
+          for(let tick=0;tick<8;tick++) {
+            const start=bar*8+tick, event=variant.events.find(event=>event.tick===start);
+            const cell=node("td","",event?.midi===null?"r":event?.stringNumber===string+1?String(event.fret):"—");
+            cell.dataset.soloCell=start;cell.dataset.soloVariant=variant.id;
+            if(event?.stringNumber===string+1) {cell.classList.add("has-note");cell.title=`${pitchName(event.midi%12)}${Math.floor(event.midi/12)-1} · ${text("duration",event.durationTicks/2)}`;}
+            row.append(cell);
+          }
+          body.append(row);
+        }
+        table.append(body);scroll.append(table);group.append(scroll);grid.append(group);
+      }
+      return grid;
+    }
+    function renderResults() {
+      ui.results.replaceChildren();
+      if(!results)return;
+      for(const variant of results.variants) {
+        const card=node("article","solo-card"), heading=node("div","solo-card-heading"), titles=node("div");
+        titles.append(node("h3","",text(variant.id)),node("p","",text(`${variant.id}Hint`)));
+        const play=node("button","button button-primary",text("play"));play.type="button";play.dataset.soloPlay=variant.id;play.setAttribute("aria-label",`${text(variant.id)} · ${text("play")}`);heading.append(titles,play);
+        const summary=node("p","solo-card-summary");summary.dataset.soloSummary=variant.id;
+        const details=node("details","solo-tab");details.open=expanded.has(variant.id);details.append(node("summary","",`${text("tab")} · ${text("noteCount",variant.events.filter(event=>event.midi!==null).length)}`),node("p","solo-hint",text("legend")),renderTab(variant));
+        details.addEventListener("toggle",()=>{if(details.open)expanded.add(variant.id);else expanded.delete(variant.id);});card.append(heading,summary,details);ui.results.append(card);
+      }
+      const names=results.warnings.map(warning=>`${captured.steps[warning.index].label} (${warning.outside.map(pitchName).join(", ")})`).join(" · ");
+      ui.warning.hidden=!names;ui.warning.textContent=names?text("warnings",names):"";
+      updatePlayback();
+    }
+    function refresh() {
+      snapshot=getSnapshot();
+      const next=JSON.stringify({steps:snapshot.steps.map(step=>({root:step.root,pitchClasses:step.pitchClasses,notes:step.notes})),tuning:snapshot.tuning.midi});
+      if(signature!==null&&signature!==next)clear();signature=next;
+      if(!manualBars&&snapshot.steps.length>4&&snapshot.steps.length<=8)ui.bars.value="8";
+      if(language!==snapshot.language||accidental!==snapshot.accidental) {
+        language=snapshot.language;accidental=snapshot.accidental;
+        host.querySelectorAll("[data-solo-copy]").forEach(el=>{el.textContent=text(el.dataset.soloCopy);});
+        const root=ui.root.value,pattern=ui.scale.value;
+        ui.root.replaceChildren(...Array.from({length:12},(_,pitch)=>{const option=node("option","",pitchName(pitch));option.value=pitch;return option;}));
+        ui.scale.replaceChildren(...ScaleAnalyzer.patterns.map(pattern=>{const option=node("option","",pattern.names[language]);option.value=pattern.id;return option;}));
+        ui.root.value=root;ui.scale.value=pattern;
+        [...ui.bars.options].forEach(option=>{option.textContent=text("barOption",Number(option.value));});
+        renderResults();
+      }
+      if(!manualScale&&!results) { const scale=ScaleAnalyzer.scales.find(scale=>scale.id===snapshot.suggestedScaleId)??ScaleAnalyzer.scales[0];ui.root.value=scale.root;ui.scale.value=scale.pattern.id; }
+      if(lastBpm!==null&&lastBpm!==snapshot.bpm){player.stop();ui.tempo.removeAttribute("aria-invalid");if(error==="tempo")error=null;}lastBpm=snapshot.bpm;
+      if(document.activeElement!==ui.tempo)ui.tempo.value=snapshot.bpm;
+      ui.source.textContent=snapshot.steps.map(step=>step.label).join(" · ");
+      ui.generate.disabled=!snapshot.steps.length||snapshot.steps.length>8;
+      ui.generate.textContent=text(results?"again":"generate");
+      if(!snapshot.steps.length)message="empty";else if(!results&&message==="empty")message="ready";
+      if(snapshot.steps.length>8)error="length";
+      ui.mute.textContent=text(snapshot.muted?"unmute":"mute");ui.mute.setAttribute("aria-pressed",String(snapshot.muted));ui.mute.disabled=!supported;
+      syncAudio();updateMessage();updatePlayback();
+    }
+    function syncAudio() {
+      const current=getSnapshot();snapshot.volume=current.volume;snapshot.muted=current.muted;
+      player.setVolume(current.volume);player.setMuted(current.muted);
+      ui.mute.textContent=text(snapshot.muted?"unmute":"mute");ui.mute.setAttribute("aria-pressed",String(snapshot.muted));
+      updatePlayback();
+    }
+    ui.generate.addEventListener("click",()=>{
+      clear();snapshot=getSnapshot();
+      try {
+        const scale=ScaleAnalyzer.scales.find(scale=>scale.root===Number(ui.root.value)&&scale.pattern.id===ui.scale.value);
+        let seed=Math.floor(Math.random()*0x100000000);if(seed===lastSeed)seed=(seed+1)>>>0;
+        results=SoloGenerator.generate({steps:snapshot.steps,scale:scale.pitchClasses,tuning:snapshot.tuning.midi,bars:Number(ui.bars.value),seed});lastSeed=seed;
+        captured=structuredClone(snapshot);message="generated";expanded=new Set(["melodic"]);renderResults();ui.generate.textContent=text("again");
+      } catch(problem) {error=problem.code??"generic";}
+      updateMessage();
+    });
+    [ui.root,ui.scale].forEach(select=>select.addEventListener("change",()=>{manualScale=true;clear();refresh();}));
+    ui.bars.addEventListener("change",()=>{manualBars=true;clear();refresh();});
+    ui.backing.addEventListener("change",()=>player.stop());
+    ui.tempo.addEventListener("change",()=>{const bpm=Number(ui.tempo.value);if(!Number.isInteger(bpm)||bpm<40||bpm>200){ui.tempo.setAttribute("aria-invalid","true");error="tempo";updateMessage();player.stop();return;}ui.tempo.removeAttribute("aria-invalid");error=null;onTempo(bpm);refresh();});
+    ui.mute.addEventListener("click",()=>{onMute();refresh();});
+    ui.stop.addEventListener("click",()=>player.stop());
+    ui.results.addEventListener("click",async event=>{
+      const button=event.target.closest("[data-solo-play]");if(!button||!results)return;
+      if(ui.tempo.getAttribute("aria-invalid")==="true"){error="tempo";updateMessage();return;}
+      const variant=results.variants.find(item=>item.id===button.dataset.soloPlay);if(!variant)return;
+      beforePlay();syncAudio();const details=button.closest("article").querySelector("details");details.open=true;
+      await player.play(variant,getSnapshot().bpm,ui.backing.checked);
+    });
+    refresh();
+    return Object.freeze({refresh,syncAudio,stop:()=>player.stop(),active:player.active,dispose:player.dispose});
+  }
+  return Object.freeze({create});
+})();

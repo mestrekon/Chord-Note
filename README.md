@@ -8,8 +8,12 @@ BFGchord is a personal learning and portfolio project built with HTML, CSS, and 
 
 **Current release: v0.6U — Local recording analysis.** The music-note icon beside the brand opens a separate song-analysis page. Choose an audio file, inspect experimental time-stamped chord estimates, correct them, and save individual chords or selected sections to the existing library. Spotify/YouTube Music/YouTube URLs are optional reference metadata; audio is never fetched from them.
 
+This release also includes the first **Solo workshop** prototype on a separate page (`solo.html`): three rule-based solo ideas from the working progression, with scale selection, local playback, optional captured chord backing, and synchronized guitar TAB. It does not use a trained model.
+
 ## Features
 
+- Three contrasting solo alternatives (Melodic, Flowing, Rhythmic), 4/8-bar 4/4 phrases, all existing scale/mode choices, and accurate guitar positions for the selected tuning.
+- Solo-only or chord-backed listening, shared tempo/mute/volume, current-beat and sustained-note TAB highlighting, and explicit incompatible-scale errors.
 - A separate recording-analysis page with a header navigation icon, Turkish/English interface, and shared saved library.
 - Local file decoding and worker-based FFT/chroma analysis for ten basic chord types in all 12 roots, with approximate segment times and explicit silence/uncertain states.
 - Editable roots and chord types, paginated results, single-chord saving, and selected progressions of up to 16 steps.
@@ -66,7 +70,28 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Then visit `http://127.0.0.1:8000`. Python is only an optional development server; it is not used by the application.
 
-The recording page is `songs.html`. Use an HTTP preview for worker-based analysis; browsers that block local-file workers fall back to chunked analysis on the main thread. Decoding support depends on the browser's audio codecs.
+The recording page is `songs.html`, and the separate solo workshop is `solo.html`. Use an HTTP preview for page handoff and worker-based analysis; browsers that block local-file workers fall back to chunked analysis on the main thread. Decoding support depends on the browser's audio codecs.
+
+## Generate solo ideas (first prototype)
+
+1. Build a working progression, or append one from Saved library. Click the **guitar-plus icon** between the music-note icon and Saved library, or follow **Generate solo** in the progression section. This opens the separate `solo.html` page and transfers a working copy in this tab. You can also select a saved progression directly on that page; the saved entry is never overwritten.
+2. Choose one tonic and one scale/mode. The initial suggestion follows the pinned fretboard collection or the inspected progression key; you can override it independently.
+3. Choose 4 or 8 bars. Each captured chord takes one bar (four beats); short sequences repeat in order. Every input chord must fit, so a five-chord sequence needs eight bars. This prototype supports at most eight input chords and reports an error rather than truncating them.
+4. Set 40–200 BPM, shared with sequence playback. Press **Generate three solos** for Melodic, Flowing, and Rhythmic alternatives. Generate again for new candidates.
+5. Press **Listen** on a card. Enable/disable **Listen with chord backing** to compare the solo alone and over the captured progression. Backing preserves each step's actual selected notes and tuning, including omissions, doublings, slash basses, and mixed tunings. It never completes an inferred chord.
+6. Expand **Guitar TAB**. The top row is string 1; labels show captured open-string pitches. Each column is an eighth note. Fret numbers mark note attacks, `r` marks a rest, and dashes have no new attack. The beat cursor follows the audio clock; the sounding fret stays highlighted for its event duration.
+
+Solo fingerings use strings 1–4 and frets 5–12 in the currently selected guitar tuning. Each alternative has its own notes, durations, and rests. These are practice suggestions, not an ergonomic or aesthetic guarantee. The prototype has no genre selector, bends/slides, MIDI export, or saved-solo format. Generated solos stay in memory and disappear on reload. The explicitly transferred input sequence stays in session storage for this tab. Return links restore that working sequence atomically; an ordinary main-page reload still resets unsaved work. Existing saved chords/progressions retain their format.
+
+Changing the progression, guitar tuning, scale, or length invalidates the proposals. Changing BPM stops playback and retains the tick-based TAB for replay at the new tempo. Stop, mute, zero volume, page hide, and navigation cancel pending preparation or playback. The solo page has a shared volume slider and mute control. Language changes preserve proposals. Selecting a saved sequence explicitly replaces only the tab-session working copy.
+
+### How the solo generator works
+
+`solo.js` accepts plain captured chord pitches, a scale, tuning, bar count, and seed. It creates three distinct rhythm profiles on an eighth-note grid, with a two-tick cadence at each bar's end. A small seeded generator varies durations and melodic direction; recurring direction motifs provide limited phrase continuity. It does not read a song/lick catalog or download model weights.
+
+Candidate positions come from the selected scale on the bounded fretboard region. Sounded notes on strong beats belong to the actual chord/scale intersection. Weak beats can use other scale notes. Cadences target the chord root when it is a shared tone, otherwise another shared tone. Candidate costs favor nearby pitches and manageable fret/string movement, penalize larger leaps and excessive repetitions, and add bounded variation. If a chord has no shared tone, generation stops explicitly. Partial conflicts remain visible, and no out-of-scale tones are silently inserted.
+
+`solo-audio.js` mixes the generated events and optional captured chord notes using the existing plucked-string renderer. Each attempt builds a bounded mono buffer locally at 22,050 Hz, applies note gates/releases and peak limiting, then starts a single Web Audio source. Audio timing is independent of UI timers. Preparation yields between pitch renders, and generation tokens prevent cancelled activation/render promises from later starting sound. No audio files, sample packs, external providers, training, or backend are needed. `solo-ui.js` owns translations, controls, TAB, and the playback lifecycle. `solo-page.js` restores the transferred or selected saved sequence and manages the separate page. `workspace-transfer.js` validates a bounded versioned session document, while shared `guitar.js` keeps tunings, fret-to-pitch math, and snapshot reconstruction identical on both pages. The guitar-plus icon is an inline SVG inspired by the user-provided sketch.
 
 ## Analyze a recording (v0.6U)
 
@@ -193,12 +218,19 @@ BFGchord/
 ├── library.js     # Versioned local storage, validation, library mutations
 ├── audio.js       # Pure plucked-string renderer and lazy Web Audio player
 ├── sequencer.js   # Ordered playback, absolute deadlines, cancellation, tempo
+├── solo.js        # Pure seeded phrase generation, scale/chord rules, fingerings
+├── solo-audio.js  # Local timeline mixing, audio-clock playback, cancellation
+├── solo-ui.js     # Solo controls, bilingual feedback, synchronized guitar TAB
 ├── songs.html     # Local recording analysis page
 ├── songs.js       # File lifecycle, review/correction UI, shared-library saving
 ├── song-analyzer.js # Pure FFT, chroma, templates, and segmentation
 ├── song-worker.js # Background PCM analysis, progress messages
 ├── song-tools.js  # Reference validation and guitar snapshot construction
-├── script.js      # Music domain, translations, state, rendering, events
+├── guitar.js      # Shared tunings, fret math, exact snapshot capture/restore
+├── workspace-transfer.js # Validated tab-session handoff between workspace and solo page
+├── solo.html      # Separate guitar-plus solo workshop page
+├── solo-page.js   # Draft/library source selection, preferences, page lifecycle
+├── script.js      # Main workspace translations, state, rendering, events
 ├── README.md
 ├── .gitignore
 └── tests/
@@ -211,10 +243,12 @@ BFGchord/
     ├── library.test.cjs # Persistence, exact recall, bounds, and storage failures
     ├── audio.test.cjs # Pitch/rendering, lazy resources, voices, cancellation, cache
     ├── sequencer.test.cjs # Order, timing, cancellation, failures, mixed tunings
-    └── songs.test.cjs # DSP fixtures, voicings, safe references, source persistence
+    ├── songs.test.cjs # DSP fixtures, voicings, safe references, source persistence
+    ├── solo.test.cjs # Phrase invariants, all scales/tunings, mixing, cancellation
+    └── transfer.test.cjs # Session round trips, preservation, bounds, blocked storage
 ```
 
-`chords.js`, `scales.js`, and `progressions.js` separate the music engines from the interface and export the same implementations to Node tests. `scales.js` is independent of the chord engine; compatible collections are passed as data into contextual chord analysis. `progressions.js` accepts plain root, declared chord-tone, and sounded pitch-class data; it does not read the DOM or reinterpret the selected chord. Browser files use classic scripts so no bundler or server is required. `script.js` retains sections for the smaller fretboard domain and UI.
+`chords.js`, `scales.js`, and `progressions.js` separate the music engines from the interface and export the same implementations to Node tests. `scales.js` is independent of the chord engine; compatible collections are passed as data into contextual chord analysis. `progressions.js` accepts plain root, declared chord-tone, and sounded pitch-class data; it does not read the DOM or reinterpret the selected chord. Browser files use classic scripts so no bundler or server is required. `guitar.js` shares the fretboard domain between the main UI and the separate solo page; its production code is evaluated in Node tests without browser UI. `script.js` retains the main workspace UI.
 
 ## How the note calculation works
 
@@ -341,7 +375,7 @@ With Node.js installed, run the automated regression suite from the project fold
 node --test tests/*.test.cjs
 ```
 
-The 112 tests retain the original 150-position and 40-template regressions, and cover scale families, parent relationships, all 336 rooted collections, known-chord precedence, contextual naming, the exact screenshot fingering, and bilingual name search with exact and enharmonic tonics. Tuning tests cover 1,200 playable positions across eight profiles, independent open-note fixtures, Drop D isolation, open-tuning recognition, pitch-preserving example adaptation, invalid inputs, and saved tuning preferences. Progression tests cover all 12 transpositions of ii–V–I, natural/harmonic minor, relative-key alternatives, ordering, slash basses, chromatic roots, and every chord template in all 24 key comparisons. Exhaustive sweeps over all 4,096 pitch-class sets check strict-candidate coverage, complete scale containment/outside reporting, and that every derived candidate explains all selected pitches without silently inventing tones. This verifies consistency of the supported model, not universal correctness of every musical interpretation.
+The 124 tests retain the original 150-position and 40-template regressions, and cover scale families, parent relationships, all 336 rooted collections, known-chord precedence, contextual naming, the exact screenshot fingering, and bilingual name search with exact and enharmonic tonics. Tuning tests cover 1,200 playable positions across eight profiles, independent open-note fixtures, Drop D isolation, open-tuning recognition, pitch-preserving example adaptation, invalid inputs, and saved tuning preferences. Progression tests cover all 12 transpositions of ii–V–I, natural/harmonic minor, relative-key alternatives, ordering, slash basses, chromatic roots, and every chord template in all 24 key comparisons. Exhaustive sweeps over all 4,096 pitch-class sets check strict-candidate coverage, complete scale containment/outside reporting, and that every derived candidate explains all selected pitches without silently inventing tones. This verifies consistency of the supported model, not universal correctness of every musical interpretation.
 
 Library tests cover named chord/mixed-tuning progression round trips, exact alternative and composed interpretation recall across all eight tunings and both spellings, duplicate names, rename/delete/undo, stale-tab mutations, malformed/future schema preservation, blocked reads, failed writes, input bounds, and the 100-item / 16-step limits.
 
@@ -353,7 +387,7 @@ Loop regressions cover repeated full passes at absolute deadlines, a single-chor
 
 The interpretation suite additionally checks all 2,431 sets with three to six distinct pitch classes. Every tested set receives at least one explicit name with exact sounded-pitch coverage, unique interval-role signatures, and no duplicate compact names. The audit establishes coverage for the supported naming model; it does not prove that every generated name is the most useful musical interpretation. Short-name ordering, retained primary readings, sparse states, and repeated-bass constraints are tested separately.
 
-The tests use Node's built-in runner; the application itself does not require Node. The recognition suite loads the production engine directly. The fretboard suite evaluates its production domain code before the DOM layer.
+The tests use Node's built-in runner; the application itself does not require Node. The recognition suite loads the production engine directly. The fretboard suite evaluates the shared `guitar.js` production domain and the main preference prefix before the DOM layer.
 
 Browser regression checks cover the screenshot example, known-chord precedence, mode selection without changing notes, scale filters, nearby/outside reporting, browsing without notes, fretboard overlays, result expansion, TR / EN switching, preferences, keyboard navigation, and responsive layouts at 1440, 390, and 320 pixels. Mode-ring checks also cover pinned modes during note changes and clearing, click-through selection, synchronized visibility switches, rings with hidden note labels, and returning to automatic suggestions. These checks use a local HTTP preview. Direct `file://` navigation cannot be automated because the browser tool permits only HTTP(S) URLs; direct-file launch remains a manual verification step. No browser automation framework is installed in the project.
 
@@ -404,7 +438,7 @@ All asset paths are relative, so the repository subpath works without configurat
 
 For the existing repository, push the new commits to `https://github.com/mestrekon/BFGchord.git`. A configured Pages source can then publish the updated static files. The local development workflow does not push changes automatically.
 
-When changing CSS or JavaScript, bump the shared `?v=` value across `index.html`, `songs.html`, the worker URL in `songs.js`, and its import in `song-worker.js`. This prevents cached scripts or styles from being combined with a newer page. Keep visible release labels and this README's current release in sync.
+When changing CSS or JavaScript, bump the shared `?v=` value across `index.html`, `songs.html`, `solo.html`, the worker URL in `songs.js`, and its import in `song-worker.js`. This prevents cached scripts or styles from being combined with a newer page. Keep visible release labels and this README's current release in sync.
 
 ### Search visibility
 
@@ -445,3 +479,7 @@ Use your own GitHub-provided no-reply address if you prefer not to publish a per
 This project is developed with AI assistance for scaffolding, implementation, explanations, and review. The project owner is responsible for reading and understanding the code, validating musical behavior, and deciding what to ship. AI assistance is part of the workflow, not a claim that the project was written entirely unaided.
 
 The focus is incremental learning, readable algorithms, small meaningful commits, and honest documentation of implemented and planned features. The idea is inspired by guitar-theory tools such as Oolimo; this implementation and visual design are independently developed.
+
+Solo tests cover seeded reproducibility and three distinct alternatives, all 336 rooted scales, strong-beat intersections, exact 4/4 coverage, all eight guitar tunings, 4/8-bar boundaries, captured backing preservation, explicit conflicts, invalid inputs, finite bounded mixing, rests, tempo, lazy context creation, cancellation during activation/rendering, and stale failures. Browser QA covers generation/TAB, local playback state, Stop, 4/8-bar changes, scale conflicts, shared tempo/mute, language changes, alternate tuning, sequence invalidation, and mobile overflow. These checks establish musical/data consistency, not human-rated solo quality.
+
+Separate-page checks cover the guitar-plus navigation icon, main-to-solo sequence transfer, return-to-workspace restoration, existing saved progression selection without library writes, independent solo tuning, local volume, and 320-pixel layout. Session tests check bounded snapshots, malformed/future data preservation, and explicit blocked-storage failures. System-output recording was unavailable in the QA environment; browser playback state/audio-clock highlighting and generated PCM were checked, rather than claiming a physical-speaker listening test.

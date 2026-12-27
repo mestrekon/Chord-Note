@@ -1,0 +1,127 @@
+"use strict";
+
+const soloPageCopy = {
+  tr: {
+    title:"Kendi solo atölyen.", eyebrow:"AKORLARINA YENİ BİR SES", intro:"Akor dizini yanında getir. Üç farklı fikri dinle, TAB üzerinde incele ve gitarda dene.",
+    pageTitle:"BFGchord | Solo atölyesi", version:"Solo atölyesi", saved:"Kaydedilenler", skip:"Solo üretimine geç", source:"Akor dizisi", back:"Gitar çalışma alanına dön", song:"Şarkı analizi",
+    savedSequence:"Kaydedilmiş bir dizi seç", load:"Diziyi kullan", tuning:"Solo gitarının akordu", volume:"Ses düzeyi", choose:"Bir kayıt seç", none:"Kayıtlı progresyon yok", tooLong:"8 akordan uzun · prototipe uygun değil",
+    sourceHint:"Ana sayfadan aktardığın dizi veya burada seçtiğin kayıt kullanılır. Eşlik, her akorun kendi kayıtlı seslerini korur. Kayıtlı kitaplığın değiştirilmez.",
+    draft:n=>`${n} akor · bu sekmedeki çalışma kopyası. Kaydedilmiş dizileri aşağıdan seçebilirsin.`, empty:"Henüz çalışma dizisi yok. Ana sayfada oluştur veya aşağıdan kaydedilmiş bir dizi seç.", loaded:name=>`“${name}” çalışma kopyasına yüklendi.`,
+    transferError:"Geçici çalışma kopyası okunamadı veya saklanamadı. Tarayıcı depolama iznini kontrol et; kaydedilmiş kitaplığın değiştirilmedi.", unavailable:"Dizinin akordu veya akor yorumu geri yüklenemedi. Mevcut çalışma değiştirilmedi.", libraryError:"Kayıtlı kitaplık okunamadı. Mevcut verinin üzerine yazılmadı.", footer:"Merakla tasarlandı. Müzikle gelişiyor."
+  },
+  en: {
+    title:"Your own solo workshop.", eyebrow:"A NEW VOICE FOR YOUR CHORDS", intro:"Bring your chord sequence. Listen to three ideas, explore their TAB, and try them on your guitar.",
+    pageTitle:"BFGchord | Solo workshop", version:"Solo workshop", saved:"Saved library", skip:"Skip to solo generation", source:"Chord sequence", back:"Return to guitar workspace", song:"Song analysis",
+    savedSequence:"Choose a saved sequence", load:"Use sequence", tuning:"Solo guitar tuning", volume:"Volume", choose:"Choose an entry", none:"No saved progressions", tooLong:"More than 8 chords · outside this prototype",
+    sourceHint:"Use the sequence transferred from the workspace or an entry selected here. Backing keeps each chord's captured pitches. Your saved library is not modified.",
+    draft:n=>`${n} chords · working copy in this tab. You can select saved sequences below.`, empty:"No working sequence yet. Build one on the main page or choose a saved sequence below.", loaded:name=>`“${name}” loaded into the working copy.`,
+    transferError:"The temporary working copy could not be read or saved. Check browser storage permission; your saved library was not modified.", unavailable:"The tuning or chord interpretation could not be restored. Your current work was not replaced.", libraryError:"The saved library could not be read. Existing data was not overwritten.", footer:"Built with curiosity. Shaped by music."
+  }
+};
+const soloSessionStorage = {getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>sessionStorage.setItem(key,value)};
+const soloLibraryStorage = {getItem:key=>localStorage.getItem(key)};
+let soloPreferences = {};
+try {soloPreferences=JSON.parse(localStorage.getItem("bfgchord.preferences"))??{};} catch {}
+const soloPageState = {
+  language:["tr","en"].includes(soloPreferences.language)?soloPreferences.language:"tr",
+  accidental:["sharp","flat"].includes(soloPreferences.accidental)?soloPreferences.accidental:"sharp",
+  volume:Number.isFinite(soloPreferences.audioVolume)&&soloPreferences.audioVolume>=0&&soloPreferences.audioVolume<=1?soloPreferences.audioVolume:.5,
+  muted:typeof soloPreferences.audioMuted==="boolean"?soloPreferences.audioMuted:false,
+  draft:{version:1,steps:[],tuningId:Tunings.some(tuning=>tuning.id===soloPreferences.tuningId)?soloPreferences.tuningId:"standard",bpm:Number.isInteger(soloPreferences.progressionTempo)&&soloPreferences.progressionTempo>=40&&soloPreferences.progressionTempo<=200?soloPreferences.progressionTempo:90,keyId:null,scaleId:null},
+  entries:[], message:null
+};
+const pageUI = Object.fromEntries(["draft-summary","library-count","library-select","library-load","tuning","page-notice","volume","volume-value"].map(id=>[id,document.querySelector(`#solo-${id}`)]));
+const pageText = (key,...args) => typeof soloPageCopy[soloPageState.language][key]==="function"?soloPageCopy[soloPageState.language][key](...args):soloPageCopy[soloPageState.language][key];
+let soloController = null;
+function restoreSoloDraft(value) {
+  const draft=WorkspaceTransfer.normalize(value);
+  getTuning(draft.tuningId);
+  if(draft.scaleId!==null&&!ScaleAnalyzer.scales.some(scale=>scale.id===draft.scaleId))throw new Error("scale");
+  // Validate every step before replacing the current working copy.
+  draft.steps.forEach(restoreChordSnapshot);
+  return draft;
+}
+const transferred=WorkspaceTransfer.read(soloSessionStorage);
+if(transferred.error)soloPageState.message={key:"transferError"};
+else if(transferred.value){try{soloPageState.draft=restoreSoloDraft(transferred.value);}catch{soloPageState.message={key:"unavailable"};}}
+
+function setPageMessage(key,...args) {soloPageState.message={key,args};renderPageMessage();}
+function renderPageMessage() {
+  const message=soloPageState.message;
+  pageUI["page-notice"].textContent=message?pageText(message.key,...(message.args??[])):"";
+  pageUI["page-notice"].classList.toggle("is-error",Boolean(message&&message.key!=="loaded"));
+}
+function persistSoloDraft() {
+  try {WorkspaceTransfer.save(soloSessionStorage,soloPageState.draft);return true;}
+  catch {setPageMessage("transferError");return false;}
+}
+function saveSoloPreferences(patch) {
+  try {const latest=JSON.parse(localStorage.getItem("bfgchord.preferences"))??{};localStorage.setItem("bfgchord.preferences",JSON.stringify({...latest,...patch}));}catch{}
+}
+function loadSoloLibrary() {
+  const previous=pageUI["library-select"].value,library=SavedLibrary.read(soloLibraryStorage);
+  soloPageState.entries=library.items.filter(item=>item.kind==="progression");
+  pageUI["library-count"].textContent=library.error?"—":library.items.length;
+  pageUI["library-select"].replaceChildren();
+  const empty=document.createElement("option");empty.value="";empty.textContent=pageText(soloPageState.entries.length?"choose":"none");pageUI["library-select"].append(empty);
+  soloPageState.entries.forEach(item=>{
+    const option=document.createElement("option");option.value=item.id;option.disabled=item.steps.length>8;
+    option.textContent=`${item.title} · ${item.steps.length}${item.steps.length>8?` · ${pageText("tooLong")}`:""}`;
+    pageUI["library-select"].append(option);
+  });
+  pageUI["library-select"].value=soloPageState.entries.some(item=>item.id===previous&&item.steps.length<=8)?previous:"";
+  pageUI["library-load"].disabled=!pageUI["library-select"].value;
+  if(library.error)setPageMessage("libraryError");
+}
+function renderSoloPage() {
+  document.documentElement.lang=soloPageState.language;document.title=pageText("pageTitle");
+  document.querySelectorAll("[data-page-copy]").forEach(el=>{el.textContent=pageText(el.dataset.pageCopy);});
+  document.querySelectorAll("[data-language]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.language===soloPageState.language)));
+  document.querySelector("#song-page-link").title=pageText("song");document.querySelector("#song-page-link").setAttribute("aria-label",pageText("song"));
+  document.querySelector("#solo-page-link").title=pageText("version");document.querySelector("#solo-page-link").setAttribute("aria-label",pageText("version"));
+  pageUI["draft-summary"].textContent=pageText(soloPageState.draft.steps.length?"draft":"empty",soloPageState.draft.steps.length);
+  pageUI.tuning.replaceChildren(...Tunings.map(tuning=>{const option=document.createElement("option");option.value=tuning.id;option.textContent=tuning.names[soloPageState.language];return option;}));
+  pageUI.tuning.value=soloPageState.draft.tuningId;
+  pageUI.volume.value=Math.round(soloPageState.volume*100);pageUI["volume-value"].textContent=`${pageUI.volume.value}%`;
+  loadSoloLibrary();renderPageMessage();soloController?.refresh();
+}
+soloController=SoloWorkspace.create({
+  host:document.querySelector("#solo-workshop"),
+  getSnapshot() {
+    const entries=soloPageState.draft.steps.map(restoreChordSnapshot);
+    const analysis=ProgressionAnalyzer.analyze(entries.map(entry=>({root:entry.chord.root,tones:entry.chord.template.tones,pitchClasses:entry.pitchClasses})));
+    const key=analysis.candidates.find(key=>key.id===soloPageState.draft.keyId)??analysis.candidates[0];
+    return {
+      steps:entries.map(entry=>({root:entry.chord.root,pitchClasses:[...entry.pitchClasses],notes:getSelectedNotes(entry.selection,soloPageState.accidental,entry.tuningId),label:ChordAnalyzer.formatName(entry.chord,soloPageState.accidental)})),
+      tuning:getTuning(soloPageState.draft.tuningId),language:soloPageState.language,accidental:soloPageState.accidental,bpm:soloPageState.draft.bpm,muted:soloPageState.muted,volume:soloPageState.volume,
+      suggestedScaleId:soloPageState.draft.scaleId??`${key?.root??0}:${key?.mode==="minor"?"aeolian":"ionian"}`
+    };
+  },
+  beforePlay(){},
+  onTempo(bpm){soloPageState.draft.bpm=bpm;persistSoloDraft();saveSoloPreferences({progressionTempo:bpm});},
+  onMute(){soloPageState.muted=!soloPageState.muted;saveSoloPreferences({audioMuted:soloPageState.muted});}
+});
+pageUI["library-select"].addEventListener("change",()=>{pageUI["library-load"].disabled=!pageUI["library-select"].value;});
+pageUI["library-load"].addEventListener("click",()=>{
+  const latest=SavedLibrary.read(soloLibraryStorage),item=latest.items.find(item=>item.id===pageUI["library-select"].value&&item.kind==="progression"&&item.steps.length<=8);
+  if(!item){setPageMessage("libraryError");loadSoloLibrary();return;}
+  try {
+    const draft=restoreSoloDraft({...soloPageState.draft,steps:item.steps,keyId:item.keyId,scaleId:null});
+    soloController.stop();soloPageState.draft=draft;if(persistSoloDraft())setPageMessage("loaded",item.title);renderSoloPage();
+  }catch{setPageMessage("unavailable");}
+});
+pageUI.tuning.addEventListener("change",()=>{soloController.stop();soloPageState.draft.tuningId=getTuning(pageUI.tuning.value).id;persistSoloDraft();saveSoloPreferences({tuningId:soloPageState.draft.tuningId});renderSoloPage();});
+pageUI.volume.addEventListener("input",()=>{soloPageState.volume=Number(pageUI.volume.value)/100;pageUI["volume-value"].textContent=`${pageUI.volume.value}%`;soloController.syncAudio();});
+pageUI.volume.addEventListener("change",()=>saveSoloPreferences({audioVolume:soloPageState.volume}));
+document.querySelectorAll("[data-language]").forEach(button=>button.addEventListener("click",()=>{soloPageState.language=button.dataset.language;saveSoloPreferences({language:soloPageState.language});renderSoloPage();}));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)soloController.stop();});
+window.addEventListener("pagehide",()=>soloController.dispose());
+window.addEventListener("pageshow",()=>loadSoloLibrary());
+window.addEventListener("storage",event=>{
+  if(event.key===SavedLibrary.key||event.key===null)loadSoloLibrary();
+  if(event.key==="bfgchord.preferences"||event.key===null){
+    try{const prefs=JSON.parse(localStorage.getItem("bfgchord.preferences"));if(typeof prefs?.audioMuted==="boolean")soloPageState.muted=prefs.audioMuted;if(Number.isFinite(prefs?.audioVolume)&&prefs.audioVolume>=0&&prefs.audioVolume<=1)soloPageState.volume=prefs.audioVolume;}catch{}
+    pageUI.volume.value=Math.round(soloPageState.volume*100);pageUI["volume-value"].textContent=`${pageUI.volume.value}%`;soloController.syncAudio();
+  }
+});
+renderSoloPage();

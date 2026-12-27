@@ -7,6 +7,7 @@ const Library = require('../library.js');
 const ChordAnalyzer = require('../chords.js');
 const ScaleAnalyzer = require('../scales.js');
 const context = vm.createContext({ ChordAnalyzer, ScaleAnalyzer });
+vm.runInContext(readFileSync(join(__dirname, '../guitar.js'), 'utf8'), context);
 vm.runInContext(readFileSync(join(__dirname, '../script.js'), 'utf8').split('// TRANSLATIONS')[0], context);
 const domain = vm.runInContext('({ Tunings, getSelectedNotes, captureChordSnapshot, restoreChordSnapshot, adaptStandardShape })', context);
 const plain = value => JSON.parse(JSON.stringify(value));

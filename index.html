@@ -31,14 +31,16 @@
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c5ef8a'/%3E%3Cpath d='M20 12v40m12-40v40m12-40v40M12 24h40M12 40h40' stroke='%23101714' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23101714'/%3E%3C/svg%3E">
   <!-- Bump all asset versions together when publishing to avoid mixed cached releases. -->
-  <link rel="stylesheet" href="./style.css?v=0.6U">
-  <script src="./chords.js?v=0.6U" defer></script>
-  <script src="./scales.js?v=0.6U" defer></script>
-  <script src="./progressions.js?v=0.6U" defer></script>
-  <script src="./library.js?v=0.6U" defer></script>
-  <script src="./audio.js?v=0.6U" defer></script>
-  <script src="./sequencer.js?v=0.6U" defer></script>
-  <script src="./script.js?v=0.6U" defer></script>
+  <link rel="stylesheet" href="./style.css?v=0.6U-solo2">
+  <script src="./chords.js?v=0.6U-solo2" defer></script>
+  <script src="./scales.js?v=0.6U-solo2" defer></script>
+  <script src="./progressions.js?v=0.6U-solo2" defer></script>
+  <script src="./library.js?v=0.6U-solo2" defer></script>
+  <script src="./audio.js?v=0.6U-solo2" defer></script>
+  <script src="./sequencer.js?v=0.6U-solo2" defer></script>
+  <script src="./guitar.js?v=0.6U-solo2" defer></script>
+  <script src="./workspace-transfer.js?v=0.6U-solo2" defer></script>
+  <script src="./script.js?v=0.6U-solo2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#workspace" data-i18n="skip">Klavyeye geç</a>
@@ -48,8 +50,9 @@
       <span>BFG<span class="brand-light">chord</span><span class="brand-period">.</span></span>
     </a>
     <a class="page-switch" id="song-page-link" href="./songs.html" title="Şarkı analizi" aria-label="Şarkı analizi"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 17V5l10-2v12M10 9l10-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.5" cy="17.5" rx="3.5" ry="2.5" stroke="currentColor" stroke-width="1.7"/><ellipse cx="16.5" cy="15.5" rx="3.5" ry="2.5" stroke="currentColor" stroke-width="1.7"/></svg></a>
+    <a class="page-switch solo-switch" id="solo-page-link" data-solo-launch href="./solo.html?source=workspace" title="Solo atölyesi" aria-label="Solo atölyesi"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 29c-4 4-4 9 0 12s10 2 14-2c3-3 3-6 6-7l-7-8c-2 3-6 2-9 3l-4 2Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="15" cy="33" r="3.4" fill="currentColor" opacity=".55"/><path d="m10 38 17-18 5-6 4 4-6 5-17 18M28 18l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M37 2v18M28 11h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
     <nav class="library-nav" aria-label="Kayıtlar / Library"><button type="button" class="button button-secondary" id="library-toggle" aria-controls="saved-library" aria-expanded="false"><span data-i18n="savedLibrary">Kaydedilenler</span><span class="library-count" id="library-count">0</span></button></nav>
-    <div class="header-meta"><span class="version">v0.6U <span data-i18n="version">Şarkı analizi</span></span>
+    <div class="header-meta"><span class="version">v0.6U <span data-i18n="version">Solo atölyesi</span></span>
       <div class="segmented language-switch" role="group" aria-label="Dil / Language">
         <button type="button" data-language="tr" aria-pressed="true" lang="tr">TR</button>
         <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
@@ -146,6 +149,7 @@
     <section class="progression-panel panel" id="progression" aria-labelledby="progression-title">
       <div class="result-heading"><div><p class="eyebrow" data-i18n="progressionEyebrow">AKORLARI BİR ARAYA GETİR</p><h2 id="progression-title" data-i18n="progressionTitle">Akor progresyonu</h2></div><span class="count-badge" id="progression-count">0 / 16</span></div>
       <p class="progression-intro" data-i18n="progressionIntro">Klavyede bir akor oluştur, diziye ekle ve akorlar arasındaki ilişkileri keşfet.</p>
+      <p class="solo-jump"><a href="./solo.html?source=workspace" class="song-back" data-solo-launch data-i18n="soloOpen">Solo üret</a></p>
       <div class="progression-toolbar"><div class="progression-current"><span class="small-label" data-i18n="currentChord">KLAVYEDEKİ AKOR</span><strong id="progression-current">—</strong></div><button type="button" class="button button-primary" id="progression-add" disabled data-i18n="addProgression">Diziye ekle</button><button type="button" class="button button-secondary" id="save-progression" disabled data-i18n="saveProgression">Diziyi kaydet</button><button type="button" class="button button-quiet" id="progression-clear" disabled data-i18n="clearProgression">Diziyi temizle</button></div>
       <p class="progression-hint" id="progression-add-hint"></p>
       <div class="progression-playback" id="progression-playback" role="group" aria-label="Dizi çalma">
@@ -164,6 +168,7 @@
         <ul class="progression-evidence" id="progression-evidence"></ul>
         <p class="progression-context" data-i18n="progressionContext">Bu, majör ve minör tonaliteler arasında bir karşılaştırmadır. Ritim ve melodi olmadan tonalite kesinleşmez. Romen rakamları kök, akor niteliği ve yediliyi özetler; tam akor adı kartta kalır.</p>
       </div>
+      <p class="solo-transfer-status" id="solo-transfer-status" role="status"></p>
       <p class="progression-session" data-i18n="progressionSession">Tekrar açmak için dizini kaydet. Kaydedilenler üst menüde bulunur; kaydedilmemiş çalışma sayfa yenilenince sıfırlanır.</p>
     </section>
 

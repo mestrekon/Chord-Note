@@ -1,0 +1,105 @@
+"use strict";
+
+// Mix the generated timeline locally, then play one AudioBuffer. Note timing
+// follows the audio clock; UI timers cannot shift or duplicate musical events.
+const SoloAudio = (() => {
+  const secondsPerTick = bpm => {
+    if (!Number.isInteger(bpm) || bpm < 40 || bpm > 200) throw new RangeError("tempo");
+    return 30 / bpm;
+  };
+  async function render(variant, { bpm, backing = true, sampleRate = 22050, synthesize, cancelled = () => false, yieldTask = () => new Promise(resolve => setTimeout(resolve, 0)) }) {
+    const tickSeconds = secondsPerTick(bpm);
+    if (!variant || ![32, 64].includes(variant.totalTicks) || !Array.isArray(variant.events) || !Array.isArray(variant.backing) || !Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 48000) throw new RangeError("timeline");
+    const duration = variant.totalTicks * tickSeconds;
+    const notes = variant.events.filter(event => event.midi !== null).map(event => ({ midi: event.midi, start: event.tick * tickSeconds, gate: event.durationTicks * tickSeconds * .92, gain: .4 }));
+    if (backing) variant.backing.forEach(step => [...step.notes].sort((a,b) => a.midi - b.midi).forEach((note, index) => notes.push({ midi: note.midi, start: step.tick * tickSeconds + index * .018, gate: step.durationTicks * tickSeconds - index * .018, gain: .13 / Math.sqrt(step.notes.length) })));
+    const samples = new Float32Array(Math.ceil((duration + .08) * sampleRate));
+    const cache = new Map();
+    for (let index = 0; index < notes.length; index++) {
+      if (cancelled()) return null;
+      const note = notes[index];
+      if (!Number.isInteger(note.midi) || note.midi < 0 || note.midi > 127 || note.start < 0 || !Number.isFinite(note.start) || note.gate <= 0 || !Number.isFinite(note.gate) || note.start + note.gate > duration + .01) throw new RangeError("note");
+      if (!cache.has(note.midi)) {
+        cache.set(note.midi, synthesize(note.midi, sampleRate));
+        await yieldTask();
+        if (cancelled()) return null;
+      }
+      const source = cache.get(note.midi), offset = Math.round(note.start * sampleRate);
+      const length = Math.min(source.length, Math.ceil(note.gate * sampleRate), samples.length - offset);
+      const release = Math.min(Math.round(sampleRate * .025), length);
+      for (let frame = 0; frame < length; frame++) samples[offset + frame] += source[frame] * note.gain * Math.min(1, (length - 1 - frame) / release);
+      if (index % 12 === 0) await yieldTask();
+    }
+    if (cancelled()) return null;
+    let peak = 0;
+    for (const value of samples) peak = Math.max(peak, Math.abs(value));
+    if (peak > .85) for (let index = 0; index < samples.length; index++) samples[index] *= .85 / peak;
+    return { samples, duration, sampleRate };
+  }
+  function createPlayer({ instrument = GuitarAudio, createContext = () => {
+    const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+    if (!Context) throw new Error("unsupported");
+    return new Context({ latencyHint: "interactive" });
+  }, onState = () => {}, schedule = (fn, delay) => setTimeout(fn, delay), cancel = id => clearTimeout(id), renderer = render } = {}) {
+    let context = null, gain = null, source = null, timer = null, token = 0;
+    let volume = .5, muted = false;
+    let view = { state: "idle", variantId: null, tick: -1, error: null };
+    const active = () => ["preparing", "playing"].includes(view.state);
+    const update = value => { view = { ...view, ...value }; onState({ ...view }); };
+    function stop(state = "stopped") {
+      token++;
+      if (timer !== null) cancel(timer);
+      timer = null;
+      const old = source; source = null;
+      if (old) { old.onended = null; old.stop(); old.disconnect(); }
+      update({ state, tick: -1, error: null });
+    }
+    function setVolume(value) {
+      if (!Number.isFinite(value) || value < 0 || value > 1) throw new RangeError("volume");
+      volume = value;
+      if (gain) gain.gain.setTargetAtTime(muted ? 0 : volume ** 1.4, context.currentTime, .01);
+      if (!volume && active()) stop();
+    }
+    function setMuted(value) { muted = Boolean(value); if (gain) gain.gain.setTargetAtTime(muted ? 0 : volume ** 1.4, context.currentTime, .01); if (muted && active()) stop(); }
+    async function play(variant, bpm, backing) {
+      secondsPerTick(bpm);
+      stop("idle");
+      if (muted || !volume) return false;
+      const request = token;
+      update({ state: "preparing", variantId: variant.id, error: null });
+      try {
+        if (!context || context.state === "closed") {
+          context = createContext(); gain = context.createGain();
+          gain.gain.value = volume ** 1.4; gain.connect(context.destination);
+        }
+        // Resume immediately in the Play gesture, before asynchronous rendering.
+        if (context.state !== "running") await context.resume();
+        if (request !== token) return false;
+        if (context.state !== "running") throw new Error("blocked");
+        const audio = await renderer(variant, { bpm, backing, synthesize: instrument.synthesize, cancelled: () => request !== token });
+        if (request !== token || !audio) return false;
+        const buffer = context.createBuffer(1, audio.samples.length, audio.sampleRate);
+        buffer.getChannelData(0).set(audio.samples);
+        const voice = context.createBufferSource(); voice.buffer = buffer; voice.connect(gain); source = voice;
+        const origin = context.currentTime + .03;
+        voice.onended = () => { if (request === token) stop("complete"); };
+        voice.start(origin);
+        update({ state: "playing", tick: 0 });
+        function follow() {
+          if (request !== token) return;
+          update({ tick: Math.min(variant.totalTicks - 1, Math.max(0, (context.currentTime - origin) / secondsPerTick(bpm))) });
+          timer = schedule(follow, 60);
+        }
+        timer = schedule(follow, 60);
+        return true;
+      } catch (error) {
+        if (request === token) { stop("error"); update({ error: error.message === "unsupported" ? "unsupported" : "blocked" }); }
+        return false;
+      }
+    }
+    function dispose() { stop("idle"); const old = context; context = gain = null; if (old && old.state !== "closed") old.close().catch(() => {}); }
+    return Object.freeze({ play, stop, setVolume, setMuted, dispose, active, status: () => ({ ...view }) });
+  }
+  return Object.freeze({ render, createPlayer, secondsPerTick });
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = SoloAudio;

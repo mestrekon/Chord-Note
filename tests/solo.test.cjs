@@ -1,0 +1,121 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const Generator = require('../solo.js');
+const Audio = require('../solo-audio.js');
+const makePlayer = options => Audio.createPlayer({instrument:require('../audio.js'),...options});
+const Scales = require('../scales.js');
+const tuning = [64,59,55,50,45,40];
+const chord = (pitches=[0,4,7],root=pitches[0]) => ({root,pitchClasses:[...pitches],notes:pitches.map((pitch,index)=>({midi:60+pitch,stringNumber:index+1})),label:'Fixture'});
+const input = extra => ({steps:[chord()],scale:[0,2,4,5,7,9,11],tuning:[...tuning],bars:4,seed:42,...extra});
+const expectCode = (fn,code) => assert.throws(fn,error=>error.code===code);
+
+test('three distinct, deterministic original alternatives preserve inputs and exact 4/4 coverage',()=>{
+  const data=input({steps:[chord(),chord([2,5,9])]});const before=JSON.stringify(data);
+  const result=Generator.generate(data);
+  assert.deepEqual(result,Generator.generate(data));assert.equal(JSON.stringify(data),before);
+  assert.equal(new Set(result.variants.map(variant=>JSON.stringify(variant.events))).size,3);
+  for(const variant of result.variants){
+    let next=0;
+    for(const event of variant.events){assert.equal(event.tick,next);assert.ok(event.durationTicks>0);next+=event.durationTicks;}
+    assert.equal(next,32);assert.deepEqual(variant.backing.map(bar=>bar.stepIndex),[0,1,0,1]);
+  }
+  assert.notDeepEqual(result.variants,Generator.generate(input({seed:43})).variants);
+  result.variants[0].backing[0].notes[0].midi=1;
+  assert.notEqual(result.variants[1].backing[0].notes[0].midi,1);assert.equal(JSON.stringify(data),before);
+});
+
+test('all 336 scales keep pitches in the chosen scale and strong beats in actual chord/scale intersections',()=>{
+  for(const scale of Scales.scales){
+    const pitches=scale.pitchClasses.filter((_,index)=>[0,2,4].includes(index));
+    const result=Generator.generate(input({steps:[chord(pitches,scale.root)],scale:[...scale.pitchClasses],seed:scale.root}));
+    for(const variant of result.variants)for(const event of variant.events){
+      if(event.midi===null){assert.equal(event.fret,null);continue;}
+      assert.ok(scale.pitchClasses.includes(event.midi%12));
+      assert.equal(event.midi,tuning[event.stringNumber-1]+event.fret);
+      assert.ok(event.fret>=5&&event.fret<=12);assert.ok(event.stringNumber>=1&&event.stringNumber<=4);
+      if(event.tick%2===0)assert.ok(pitches.includes(event.midi%12));
+      if(event.tick%8===6)assert.equal(event.midi%12,scale.root);
+    }
+  }
+});
+
+test('TAB positions follow eight alternate tunings and generated eight-bar timelines',()=>{
+  const tunings=[tuning,[64,59,55,50,45,38],[62,59,55,50,45,38],[62,57,55,50,45,38],[62,57,54,50,45,38],[62,59,55,50,43,38],[63,58,54,49,44,39],[62,57,53,48,43,38]];
+  for(const open of tunings){
+    const result=Generator.generate(input({tuning:open,bars:8}));
+    for(const variant of result.variants){assert.equal(variant.totalTicks,64);for(const event of variant.events)if(event.midi!==null)assert.equal(event.midi,open[event.stringNumber-1]+event.fret);}
+  }
+});
+
+test('conflicting gam/chord tones are reported without adding outside notes or completing backing chords',()=>{
+  const data=input({scale:[0,2,5,7,9]});const result=Generator.generate(data);
+  assert.deepEqual(result.warnings,[{index:0,outside:[4]}]);
+  for(const variant of result.variants){assert.deepEqual(variant.backing[0].notes,data.steps[0].notes);for(const event of variant.events)if(event.midi!==null)assert.ok(data.scale.includes(event.midi%12));}
+  expectCode(()=>Generator.generate(input({scale:[1,3,6,8,10]})),'overlap');
+});
+
+test('empty, oversized, malformed, and inconsistent inputs fail explicitly',()=>{
+  expectCode(()=>Generator.generate(input({steps:[]})),'empty');
+  expectCode(()=>Generator.generate(input({steps:Array(5).fill(chord())})),'length');
+  expectCode(()=>Generator.generate(input({bars:16})),'length');
+  expectCode(()=>Generator.generate(input({scale:[0,0]})),'scale');
+  expectCode(()=>Generator.generate(input({scale:[0,NaN]})),'scale');
+  expectCode(()=>Generator.generate(input({seed:-1})),'seed');
+  expectCode(()=>Generator.generate(input({tuning:[64]})),'tuning');
+  expectCode(()=>Generator.generate(input({steps:[{...chord(),pitchClasses:[0]}]})),'chord');
+  expectCode(()=>Generator.generate(input({steps:[{...chord(),notes:[{midi:60,stringNumber:1},{midi:64,stringNumber:1}]}]})),'chord');
+});
+
+test('playback rendering mixes only captured notes, preserves rests and tempo, and bounds output',async()=>{
+  const variant=Generator.generate(input()).variants[2],calls=[];
+  const synthesize=(midi,rate)=>{calls.push(midi);return Float32Array.from({length:rate},(_,index)=>Math.sin(index*.1)*.8);};
+  const result=await Audio.render(variant,{bpm:200,backing:false,sampleRate:8000,synthesize,yieldTask:async()=>{}});
+  assert.equal(result.duration,4.8);assert.equal(result.samples.length,Math.ceil(4.88*8000));
+  assert.deepEqual(new Set(calls),new Set(variant.events.filter(event=>event.midi!==null).map(event=>event.midi)));assert.equal(calls.length,new Set(calls).size);
+  const restStart=Math.round(.15*8000),restEnd=Math.round(.3*8000);
+  assert.ok(result.samples.slice(restStart,restEnd).every(value=>value===0));
+  assert.ok(result.samples.some(value=>value!==0));assert.ok(result.samples.every(value=>Number.isFinite(value)&&Math.abs(value)<=.850001));
+  const backingCalls=[];
+  await Audio.render(variant,{bpm:200,backing:true,sampleRate:8000,synthesize:(midi,rate)=>{backingCalls.push(midi);return new Float32Array(rate);},yieldTask:async()=>{}});
+  for(const note of variant.backing[0].notes)assert.ok(backingCalls.includes(note.midi));
+  assert.equal(await Audio.render(variant,{bpm:90,synthesize,cancelled:()=>true}),null);
+  for(const bpm of [39,201,90.5,NaN])assert.throws(()=>Audio.secondsPerTick(bpm),RangeError);
+});
+
+function context({suspended=false,deferred=false}={}){
+  let accept,reject;const wait=new Promise((yes,no)=>{accept=yes;reject=no;});
+  const ctx={state:suspended?'suspended':'running',currentTime:10,sources:[],destination:{},
+    createGain:()=>({gain:{value:1,setTargetAtTime(){}},connect(){}}),
+    createBuffer:(channels,length,rate)=>{const data=new Float32Array(length);return{getChannelData:()=>data,length,sampleRate:rate};},
+    createBufferSource(){const source={connect(){},disconnect(){},start(time){this.started=time;},stop(){this.stopped=true;},finish(){this.onended?.();}};ctx.sources.push(source);return source;},
+    async resume(){if(deferred)await wait;this.state='running';},async close(){this.state='closed';},accept,reject};return ctx;
+}
+const quickRender=async()=>({samples:new Float32Array(100),sampleRate:22050,duration:1});
+test('solo player is lazy, uses one audio-clock buffer, and completes without stale timers',async()=>{
+  const ctx=context(),timers=new Map();let next=0,created=0;
+  const player=makePlayer({createContext:()=>{created++;return ctx;},renderer:quickRender,schedule:fn=>{timers.set(++next,fn);return next;},cancel:id=>timers.delete(id)});
+  assert.equal(created,0);const variant=Generator.generate(input()).variants[0];
+  assert.equal(await player.play(variant,90,true),true);assert.equal(ctx.sources.length,1);assert.equal(ctx.sources[0].started,10.03);
+  ctx.currentTime=11;const callback=[...timers.values()][0];callback();assert.ok(player.status().tick>0);
+  ctx.sources[0].finish();assert.equal(player.status().state,'complete');assert.equal(player.active(),false);
+  player.dispose();assert.equal(ctx.state,'closed');
+});
+
+test('Stop, mute, zero volume, and disposal invalidate a pending activation',async()=>{
+  const variant=Generator.generate(input()).variants[0];
+  for(const stop of [p=>p.stop(),p=>p.setMuted(true),p=>p.setVolume(0),p=>p.dispose()]){
+    const ctx=context({suspended:true,deferred:true});const player=makePlayer({createContext:()=>ctx,renderer:quickRender});
+    const pending=player.play(variant,90,true);assert.equal(player.status().state,'preparing');stop(player);ctx.accept();
+    assert.equal(await pending,false);assert.equal(ctx.sources.length,0);assert.equal(player.active(),false);
+  }
+});
+
+test('cancelling rendering and obsolete failures cannot replace newer playback',async()=>{
+  const ctx=context();let finishOld,rejectOld,calls=0;
+  const old=new Promise((resolve,reject)=>{finishOld=resolve;rejectOld=reject;});
+  const player=makePlayer({createContext:()=>ctx,renderer:()=>++calls===1?old:quickRender()});
+  const variants=Generator.generate(input()).variants;
+  const first=player.play(variants[0],90,false);await Promise.resolve();player.stop();
+  assert.equal(await player.play(variants[1],90,false),true);rejectOld(new Error('old failure'));
+  assert.equal(await first,false);assert.equal(player.status().variantId,'flowing');assert.equal(player.active(),true);assert.equal(ctx.sources.length,1);player.dispose();
+});

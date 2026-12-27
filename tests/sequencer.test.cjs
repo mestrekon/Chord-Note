@@ -215,6 +215,7 @@ test('tempo, step limits, empty states, and invalid note data are rejected befor
 
 test('mixed-tuning steps use each saved six-string shape, including octave doublings', () => {
   const context = vm.createContext({});
+  vm.runInContext(readFileSync(join(__dirname,'../guitar.js'),'utf8'),context);
   vm.runInContext(readFileSync(join(__dirname,'../script.js'),'utf8').split('// TRANSLATIONS')[0],context);
   const domain = vm.runInContext('({getProgressionPlaybackSteps,Tunings})',context);
   const entries = Array.from(domain.Tunings,(tuning,index)=>({id:index, tuningId:tuning.id, selection:[0,null,12,3,24,0]}));

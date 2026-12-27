@@ -40,6 +40,8 @@ h2 { font-size: 1.125rem; font-weight: 600; letter-spacing: -.025em; }
 .page-switch { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px; color: var(--accent); background: #18251c; text-decoration: none; }
 .page-switch:hover { border-color: var(--accent); background: #2c4027; }
 .page-switch svg { width: 24px; height: 24px; }
+.page-switch.solo-switch svg { width: 35px; height: 35px; }
+.page-switch[aria-current="page"] { border-color: var(--accent); background: #2b4025; }
 .header-meta { display: flex; gap: 24px; align-items: center; }
 .version { font-size: .8125rem; color: var(--muted); }
 .version span { margin-left: 5px; }
@@ -423,6 +425,58 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
   .site-footer p { gap: 12px; }
 }
 @media (max-width: 380px) { .action-group { gap: 5px; } .button { font-size: .8125rem; padding-inline: 8px; } .button-primary svg { display: none; } .tuning > div { gap: 8px; } .tuning .small-label { font-size: .6875rem; } .legend { column-gap: 10px; } }
+.solo-panel { margin-top: 22px; padding: 28px; min-width: 0; scroll-margin-top: 20px; }
+.solo-page { padding-bottom: 24px; }
+.solo-library-picker { padding: 26px; min-width: 0; }
+.solo-source-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-top: 18px; }
+.solo-source-controls label { display: grid; gap: 8px; color: var(--muted); font-size: .875rem; min-width: 0; }
+.solo-source-controls label:first-child { flex: 1 1 250px; }
+.solo-source-controls select { width: 100%; min-width: 0; min-height: 46px; font-size: 1rem; border: 1px solid #455548; background-color: #121d16; color: var(--text); border-radius: 8px; padding: 10px 36px 10px 12px; }
+.solo-source-controls select, .solo-controls select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%23a2afa5' stroke-width='1.8'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 14px 10px; }
+.solo-volume-control { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 480px; margin-top: 18px; color: var(--muted); font-size: .875rem; }
+.solo-volume-control input { flex: 1 1 120px; min-width: 80px; accent-color: var(--accent); }
+.solo-volume-control output { min-width: 40px; color: var(--text); }
+.solo-transfer-status { margin-top: 12px; color: #efbca4; font-size: .9375rem; }
+.solo-transfer-status:empty { display: none; }
+.solo-jump { margin-top: 10px; }
+.solo-intro { margin-top: 14px; color: var(--muted); }
+.solo-controls { display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; gap: 16px; margin-top: 22px; }
+.solo-controls label { display: grid; gap: 8px; min-width: 0; font-size: .875rem; color: var(--muted); }
+.solo-controls select, .solo-controls input { width: 100%; min-width: 0; min-height: 46px; border: 1px solid #455548; background-color: #121d16; color: var(--text); border-radius: 8px; padding: 10px 30px 10px 12px; font-size: 1rem; }
+.solo-controls input { padding-right: 8px; }
+.solo-controls [aria-invalid="true"] { border-color: #efbca4; }
+.solo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.solo-actions .checkbox-label { margin-left: auto; font-size: .875rem; }
+.solo-hint { color: var(--muted); margin-top: 14px; font-size: .875rem; line-height: 1.65; }
+.solo-source { margin-top: 16px; font-size: 1rem; color: var(--accent); overflow-wrap: anywhere; }
+.solo-source:empty { display: none; }
+.solo-warning { margin-top: 14px; padding: 14px; border: 1px solid #795a40; border-radius: 8px; color: #efc4a5; font-size: .875rem; }
+.solo-message, .solo-play-status { margin-top: 14px; color: var(--muted); font-size: .9375rem; }
+.solo-message.is-error { color: #efbca4; }
+.solo-play-status { color: var(--accent); }
+.solo-play-status:empty { display: none; }
+.solo-results { display: grid; gap: 18px; margin-top: 22px; }
+.solo-results:empty { margin-top: 0; }
+.solo-card { border: 1px solid var(--line); border-radius: 12px; background: #131d17; padding: 20px; min-width: 0; }
+.solo-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.solo-card h3 { font-size: 1.2rem; }
+.solo-card-heading p, .solo-card-summary { color: var(--muted); font-size: .875rem; margin-top: 5px; }
+.solo-card-summary { margin-top: 12px; }
+.solo-tab { margin-top: 16px; border-top: 1px solid var(--line); }
+.solo-tab > summary { cursor: pointer; padding-top: 14px; font-size: .9375rem; color: var(--accent); }
+.solo-tab-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.solo-tab-bar { min-width: 0; }
+.solo-tab-bar h4 { font-size: .875rem; font-weight: 500; margin-bottom: 8px; }
+.solo-tab-scroll { overflow-x: auto; max-width: 100%; scrollbar-color: #536b50 var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.solo-tab-table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 360px; font: .875rem/1.6 Consolas, "Courier New", monospace; text-align: center; }
+.solo-tab-table th { color: var(--muted); font-weight: 400; width: 10%; padding: 5px 2px; }
+.solo-tab-table th:first-child { width: 20%; }
+.solo-tab-table td { padding: 4px 2px; color: #647467; border-top: 1px solid #27372b; }
+.solo-tab-table .has-note { color: var(--accent); font-weight: 700; }
+.solo-tab-table .is-current { background: #36562d; color: #efffe4; }
+.solo-tab-table .is-sounding { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 2px #eeffd3; }
+@media (max-width: 1000px) { .solo-tab-bars { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .solo-panel, .solo-library-picker { padding: 22px 16px; } .solo-library-picker .result-heading { flex-wrap: wrap; gap: 10px; } .solo-source-controls { gap: 14px; } .solo-source-controls label { width: 100%; } .solo-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .solo-controls label:nth-child(2) { grid-column: 1 / -1; grid-row: 2; } .solo-controls label:nth-child(4) { grid-column: 1 / -1; } .solo-card { padding: 16px 12px; } .solo-actions .checkbox-label { margin-left: 0; flex-basis: 100%; } .solo-card-heading { align-items: flex-start; } }
 .song-workspace { padding-bottom: 24px; }
 .song-intro { padding: 38px 0 28px; max-width: 860px; }
 .song-intro .quiet-tag { display: inline-block; margin-top: 17px; color: var(--accent); }

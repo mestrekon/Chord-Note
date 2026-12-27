@@ -1,132 +1,10 @@
 "use strict";
 
-// MUSIC DOMAIN — pure functions; no DOM or application state is needed here.
-// Strings are stored from the highest (1) to the lowest (6), as shown on screen.
-// Tuning profiles use the same order; the header displays them low to high.
-const Tunings = Object.freeze([
-  { id: "standard", names: { tr: "Standart", en: "Standard" }, midi: [64, 59, 55, 50, 45, 40] },
-  { id: "dropD", names: { tr: "Drop D", en: "Drop D" }, midi: [64, 59, 55, 50, 45, 38] },
-  { id: "doubleDropD", names: { tr: "Double Drop D", en: "Double Drop D" }, midi: [62, 59, 55, 50, 45, 38] },
-  { id: "dadgad", names: { tr: "DADGAD", en: "DADGAD" }, midi: [62, 57, 55, 50, 45, 38] },
-  { id: "openD", names: { tr: "Open D", en: "Open D" }, midi: [62, 57, 54, 50, 45, 38] },
-  { id: "openG", names: { tr: "Open G", en: "Open G" }, midi: [62, 59, 55, 50, 43, 38] },
-  { id: "halfStepDown", names: { tr: "Yarım ses pes", en: "Half step down" }, midi: [63, 58, 54, 49, 44, 39] },
-  { id: "wholeStepDown", names: { tr: "Tam ses pes", en: "Whole step down" }, midi: [62, 57, 53, 48, 43, 38] }
-].map(tuning => Object.freeze({ ...tuning, names: Object.freeze(tuning.names), midi: Object.freeze(tuning.midi) })));
-
-function getTuning(id = "standard") {
-  const tuning = Tunings.find(item => item.id === id);
-  if (!tuning) throw new RangeError("Unknown tuning.");
-  return tuning;
-}
-
-const Guitar = Object.freeze({
-  fretCount: 24,
-  strings: Object.freeze([
-    { number: 1, name: "E", midi: 64 },
-    { number: 2, name: "B", midi: 59 },
-    { number: 3, name: "G", midi: 55 },
-    { number: 4, name: "D", midi: 50 },
-    { number: 5, name: "A", midi: 45 },
-    { number: 6, name: "E", midi: 40 }
-  ].map(Object.freeze)),
-  noteNames: Object.freeze({
-    sharp: Object.freeze(["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]),
-    flat: Object.freeze(["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"])
-  })
-});
-
-function validatePosition(stringIndex, fret) {
-  if (!Number.isInteger(stringIndex) || stringIndex < 0 || stringIndex >= Guitar.strings.length) {
-    throw new RangeError("String index must be an integer from 0 to 5.");
-  }
-  if (fret !== null && (!Number.isInteger(fret) || fret < 0 || fret > Guitar.fretCount)) {
-    throw new RangeError("Fret must be null (muted) or an integer from 0 to 24.");
-  }
-}
-
-function getNote(stringIndex, fret, accidental = "sharp", tuningId = "standard") {
-  validatePosition(stringIndex, fret);
-  const tuning = getTuning(tuningId);
-  if (fret === null) return null;
-  if (!Object.hasOwn(Guitar.noteNames, accidental)) throw new RangeError("Unknown accidental style.");
-  // One fret raises the open string by one semitone. C4 is MIDI note 60.
-  const midi = tuning.midi[stringIndex] + fret;
-  const pitchClass = midi % 12;
-  const octave = Math.floor(midi / 12) - 1;
-  const name = Guitar.noteNames[accidental][pitchClass];
-  return { stringNumber: Guitar.strings[stringIndex].number, fret, midi, pitchClass, octave, name, label: `${name}${octave}` };
-}
-
-function createSelection() {
-  // null = muted, 0 = open string, 1…24 = fretted note. Never use truthiness here:
-  // an open string is a valid selection even though its fret number is zero.
-  return Guitar.strings.map(() => null);
-}
-
-function withStringFret(selection, stringIndex, fret) {
-  validatePosition(stringIndex, fret);
-  return selection.map((previous, index) => index === stringIndex ? fret : previous);
-}
-
-function getSelectedNotes(selection, accidental = "sharp", tuningId = "standard") {
-  return selection.flatMap((fret, index) => {
-    const note = getNote(index, fret, accidental, tuningId);
-    return note === null ? [] : [note];
-  });
-}
-
-function getSelectionSummary(selection, accidental = "sharp", tuningId = "standard") {
-  const notes = getSelectedNotes(selection, accidental, tuningId);
-  const ascending = [...notes].sort((a, b) => a.midi - b.midi);
-  return {
-    notes,
-    bass: ascending[0] ?? null,
-    // Keep repeated strings in notes, but deduplicate pitch classes for analysis.
-    pitchClasses: [...new Set(ascending.map(note => note.pitchClass))]
-  };
-}
-
-function adaptStandardShape(selection, tuningId = "standard") {
-  const tuning = getTuning(tuningId);
-  if (!Array.isArray(selection) || selection.length !== Guitar.strings.length) throw new RangeError("Expected six string positions.");
-  return selection.map((fret, index) => {
-    validatePosition(index, fret);
-    if (fret === null) return null;
-    const adapted = fret + Guitar.strings[index].midi - tuning.midi[index];
-    validatePosition(index, adapted);
-    return adapted;
-  });
-}
-
-// Persist the fingering and a stable interpretation reference, rather than a
-// serialized analyzer object. Rebuild the exact interpretation before loading.
-function captureChordSnapshot(selection, chord, tuningId, accidental) {
-  return { selection: [...selection], tuningId, chordId: chord.id,
-    contextId: chord.contextId ?? null, accidental, label: ChordAnalyzer.formatName(chord, accidental) };
-}
-
-function restoreChordSnapshot(snapshot) {
-  getTuning(snapshot.tuningId);
-  const notes = getSelectedNotes(snapshot.selection, snapshot.accidental, snapshot.tuningId);
-  const modes = ScaleAnalyzer.search(notes).matches;
-  let chord = ChordAnalyzer.getInterpretations(notes, modes, snapshot.contextId, snapshot.accidental).candidates.find(candidate => candidate.id === snapshot.chordId);
-  // An older saved reading may no longer be in the shortened display list.
-  if (!chord) chord = ChordAnalyzer.analyze(notes).candidates.find(candidate => candidate.id === snapshot.chordId);
-  if (!chord) chord = ChordAnalyzer.analyzeWithContext(notes, modes, snapshot.contextId).candidates.find(candidate => candidate.id === snapshot.chordId);
-  if (!chord) throw new RangeError("Saved interpretation is unavailable.");
-  return { selection: [...snapshot.selection], tuningId: snapshot.tuningId, chord,
-    pitchClasses: getSelectionSummary(snapshot.selection, snapshot.accidental, snapshot.tuningId).pitchClasses };
-}
-
-function getProgressionPlaybackSteps(entries, accidental = "sharp") {
-  return entries.map(entry => ({ id: entry.id, notes: getSelectedNotes(entry.selection, accidental, entry.tuningId) }));
-}
-
 // TRANSLATIONS — visible text, dynamic summaries, and accessible names live here.
 const translations = {
   tr: {
-    pageTitle: "BFGchord | Akor, Gam ve Progresyon Analizi", skip: "Klavyeye geç", version: "Şarkı analizi", songPage: "Şarkı analizi", sourceLink: "Kaynak bağlantısı",
+    pageTitle: "BFGchord | Akor, Gam ve Progresyon Analizi", skip: "Klavyeye geç", version: "Solo atölyesi", soloPage: "Solo atölyesi", soloOpen: "Solo üret", songPage: "Şarkı analizi", sourceLink: "Kaynak bağlantısı",
+    soloTransferError: "Dizi yeni sayfaya aktarılamadı. Tarayıcının geçici depolama iznini kontrol et. Kaydedilmiş dizileri Solo atölyesinden de seçebilirsin.", soloRestoreError: "Aktarılan çalışma dizisi okunamadı. Mevcut kayıtlı kitaplığın değiştirilmedi.",
     progressionLoopOn: "Döngü açık", progressionLoopOff: "Döngü kapalı", progressionLoopHint: "Açıkken son akordan sonra başa döner. Kapatırsan mevcut tur bitince durur.",
     progressionPlayback: "Dizi çalma", playProgression: "Diziyi çal", stopProgression: "Diziyi durdur", progressionTempo: "Tempo (BPM)",
     progressionPlaybackHint: "Her akor 4 vuruş. Döngü açıksa tekrarlar. Ses düzeyi, yukarıdaki gitar sesi ayarıyla ortaktır.",
@@ -221,7 +99,8 @@ const translations = {
     cleared: "Tüm teller susturuldu.", opened: "Tüm teller açık.", exampleLoaded: "Örnek şekil yüklendi.", updated: "Görünüm güncellendi."
   },
   en: {
-    pageTitle: "BFGchord | Chord, Scale & Progression Analysis", skip: "Skip to fretboard", version: "Song analysis", songPage: "Song analysis", sourceLink: "Source link",
+    pageTitle: "BFGchord | Chord, Scale & Progression Analysis", skip: "Skip to fretboard", version: "Solo workshop", soloPage: "Solo workshop", soloOpen: "Generate solo", songPage: "Song analysis", sourceLink: "Source link",
+    soloTransferError: "Could not transfer the sequence. Check session storage permission. You can also choose a saved sequence in Solo workshop.", soloRestoreError: "The transferred working sequence could not be restored. Your saved library was not changed.",
     progressionLoopOn: "Loop on", progressionLoopOff: "Loop off", progressionLoopHint: "When on, the last chord returns to the first. Turning it off finishes the current pass.",
     progressionPlayback: "Sequence playback", playProgression: "Play sequence", stopProgression: "Stop sequence", progressionTempo: "Tempo (BPM)",
     progressionPlaybackHint: "Each chord lasts 4 beats. Loop repeats the sequence. Volume is shared with the guitar audio controls above.",
@@ -1188,6 +1067,8 @@ function changeTuning(id) {
 function updateLanguage() {
   document.documentElement.lang = state.language;
   document.title = t("pageTitle");
+  document.querySelector("#solo-page-link").setAttribute("aria-label", t("soloPage"));
+  document.querySelector("#solo-page-link").title = t("soloPage");
   document.querySelector("#song-page-link").setAttribute("aria-label", t("songPage"));
   document.querySelector("#song-page-link").title = t("songPage");
   document.querySelectorAll("[data-i18n]").forEach(element => { element.textContent = t(element.dataset.i18n); });
@@ -1596,6 +1477,37 @@ window.visualViewport?.addEventListener("resize", () => {
   if (state.scaleMenuOpen) positionScaleMenu();
 });
 
+document.querySelectorAll("[data-solo-launch]").forEach(link => link.addEventListener("click", event => {
+  try {
+    WorkspaceTransfer.save(sessionStorage, {
+      version: 1, steps: state.progression.map(entry => captureChordSnapshot(entry.selection, entry.chord, entry.tuningId, state.accidental)),
+      tuningId: state.tuningId, keyId: state.progressionKey, scaleId: state.pinnedScale, bpm: state.progressionTempo
+    });
+  } catch {
+    event.preventDefault();
+    document.querySelector("#solo-transfer-status").textContent = t("soloTransferError");
+    document.querySelector("#solo-transfer-status").scrollIntoView({ block: "center" });
+  }
+}));
+
+// Only an explicit return from the solo page restores this tab's working copy.
+// Ordinary visits/reloads retain the app's existing unsaved-work behavior.
+if (new URLSearchParams(location.search).get("from") === "solo") {
+  const incoming = WorkspaceTransfer.read({ getItem: key => sessionStorage.getItem(key) });
+  try {
+    if (incoming.error) throw new Error("transfer");
+    if (incoming.value) {
+      const draft = incoming.value, tuning = getTuning(draft.tuningId);
+      if (draft.scaleId !== null && !ScaleAnalyzer.scales.some(scale => scale.id === draft.scaleId)) throw new Error("scale");
+      const entries = draft.steps.map(restoreChordSnapshot);
+      state.progression = entries.map(entry => ({ ...entry, id: state.progressionNextId++ }));
+      state.tuningId = tuning.id; state.progressionKey = draft.keyId; state.progressionTempo = draft.bpm; state.pinnedScale = draft.scaleId;
+    }
+  } catch { document.querySelector("#solo-transfer-status").textContent = t("soloRestoreError"); }
+  const address = new URL(location.href);
+  address.searchParams.delete("from");
+  try { history.replaceState(null, "", `${address.pathname}${address.search}${address.hash}`); } catch { /* Cosmetic URL cleanup must not prevent restoration. */ }
+}
 buildFretboard();
 render();
 if (location.hash === "#saved-library") setLibraryOpen(true, false);
