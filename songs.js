@@ -2,7 +2,7 @@
 
 const songCopy = {
   tr: {
-    pageTitle:"BFGchord | Şarkı analizi",skip:"Analize geç",saved:"Kaydedilenler",version:"Şarkı analizi",eyebrow:"KAYITTAN AKORLARA",title:"Kaydı aç. Akorları keşfet.",
+    pageTitle:"Chord Note | Şarkı analizi",skip:"Analize geç",saved:"Kaydedilenler",version:"Şarkı analizi",eyebrow:"KAYITTAN AKORLARA",title:"Kaydı aç. Akorları keşfet.",
     intro:"Ses dosyanı incele, olası akorları düzelt ve gitar çalışma alanındaki kitaplığına kaydet.",experimental:"Deneysel analiz · sonuçları kontrol et",inputTitle:"Analiz kaynağı",back:"Gitar çalışma alanı",
     urlLabel:"Şarkı bağlantısı · isteğe bağlı",urlHint:"Bağlantı yalnızca kayda referans olur. Analiz için aşağıdan ses dosyasını seç; bağlantıdan ses indirilmez.",
     fileLabel:"Ses dosyası seç",fileHint:"En fazla 25 MB ve 8 dakika, mono/stereo. Dosya sunucuya yüklenmez; bu cihazda işlenir.",analyze:"Dosyayı analiz et",cancelAnalysis:"Analizi durdur",
@@ -18,7 +18,7 @@ const songCopy = {
     errors:{ file:"Bir ses dosyası seç.",size:"Dosya 25 MB sınırını aşıyor.",duration:"Kayıt 0,5 saniye ile 8 dakika arasında olmalı.",decode:"Ses dosyası açılamadı. Tarayıcının desteklediği WAV, MP3 veya başka bir ses biçimi dene.",channels:"Bu sürüm mono veya stereo kayıtları destekliyor.",unsupported:"Bu tarayıcı yerel ses analizini desteklemiyor.",reference:"Geçerli bir HTTPS Spotify parça, YouTube Music veya YouTube video bağlantısı yaz.",analysis:"Analiz tamamlanamadı. Daha kısa bir kayıtla tekrar dene.",selection:"En fazla 16 akor seçebilirsin.",read:"Tarayıcıdaki kayıt alanı okunamıyor.",format:"Mevcut kayıt verisi okunamıyor. Üzerine yazılmadı.",write:"Kayıt saklanamadı. Tarayıcı depolama iznini ve boş alanı kontrol et.",space:"Kayıt alanı dolu. Eski bir kaydı kaldırıp tekrar dene.",limit:"Kitaplıkta en fazla 100 kayıt saklanabilir.",duplicate:"Aynı türde bu adla bir kayıt var. Farklı bir ad yaz.",title:"1–80 karakterlik bir kayıt adı yaz.",voicing:"Bu akor için gitar şekli oluşturulamadı."}
   },
   en: {
-    pageTitle:"BFGchord | Song analysis",skip:"Skip to analysis",saved:"Saved library",version:"Song analysis",eyebrow:"FROM RECORDING TO CHORDS",title:"Open a recording. Explore its chords.",
+    pageTitle:"Chord Note | Song analysis",skip:"Skip to analysis",saved:"Saved library",version:"Song analysis",eyebrow:"FROM RECORDING TO CHORDS",title:"Open a recording. Explore its chords.",
     intro:"Inspect your audio file, correct likely chords, and save them to your guitar workspace library.",experimental:"Experimental analysis · review the results",inputTitle:"Analysis source",back:"Guitar workspace",
     urlLabel:"Song link · optional",urlHint:"The link is a reference for your saved entry. Choose an audio file below to analyze; audio is not downloaded from the link.",
     fileLabel:"Choose an audio file",fileHint:"Up to 25 MB and 8 minutes, mono/stereo. The file stays on this device and is not uploaded to a server.",analyze:"Analyze file",cancelAnalysis:"Cancel analysis",
@@ -87,7 +87,7 @@ function analyzePCM(samples,rate,token) {
   const fallback=()=>SongAnalyzer.analyze(samples,rate,progress=>{if(token!==songState.generation)throw new Error("cancelled");notice("analyzing",progress);songUI.progress.value=progress;});
   if(!window.Worker) return fallback();
   let worker;
-  try {worker=new Worker("./song-worker.js?v=0.6U-solo2");} catch {return fallback();}
+  try {worker=new Worker("./song-worker.js?v=0.6.1");} catch {return fallback();}
   return new Promise((resolve,reject)=>{
     songState.worker=worker;let settled=false;
     function finish(error,result){if(settled)return;settled=true;worker.terminate();if(songState.worker===worker){songState.worker=null;songState.analysisCancel=null;}if(error)reject(error);else resolve(result);}

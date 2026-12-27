@@ -35,8 +35,13 @@ h2 { font-size: 1.125rem; font-weight: 600; letter-spacing: -.025em; }
 .site-header { min-height: 96px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; gap: 11px; align-items: center; text-decoration: none; font-size: 1.6rem; font-weight: 700; letter-spacing: -.065em; }
 .brand-mark { width: 39px; height: 39px; color: var(--accent); }
-.brand-light { font-weight: 400; }
-.brand-period { color: var(--accent); }
+.wordmark { display: inline-flex; font: italic 700 1em/1.2 Georgia, 'Times New Roman', serif; letter-spacing: -.055em; white-space: nowrap; }
+.wordmark > :first-child { color: var(--accent); }
+.brand-intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; cursor: pointer; }
+.intro-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #1d3126, var(--bg) 68%); }
+.brand-intro .wordmark { position: relative; font-size: min(14vw, 22vh, 8rem); }
+.intro-middle { min-width: 0; padding-right: .24em; color: var(--accent); }
+.brand.entering .wordmark { visibility: hidden; }
 .page-switch { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px; color: var(--accent); background: #18251c; text-decoration: none; }
 .page-switch:hover { border-color: var(--accent); background: #2c4027; }
 .page-switch svg { width: 24px; height: 24px; }

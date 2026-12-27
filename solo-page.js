@@ -3,7 +3,7 @@
 const soloPageCopy = {
   tr: {
     title:"Kendi solo atölyen.", eyebrow:"AKORLARINA YENİ BİR SES", intro:"Akor dizini yanında getir. Üç farklı fikri dinle, TAB üzerinde incele ve gitarda dene.",
-    pageTitle:"BFGchord | Solo atölyesi", version:"Solo atölyesi", saved:"Kaydedilenler", skip:"Solo üretimine geç", source:"Akor dizisi", back:"Gitar çalışma alanına dön", song:"Şarkı analizi",
+    pageTitle:"Chord Note | Solo atölyesi", version:"Solo atölyesi", saved:"Kaydedilenler", skip:"Solo üretimine geç", source:"Akor dizisi", back:"Gitar çalışma alanına dön", song:"Şarkı analizi",
     savedSequence:"Kaydedilmiş bir dizi seç", load:"Diziyi kullan", tuning:"Solo gitarının akordu", volume:"Ses düzeyi", choose:"Bir kayıt seç", none:"Kayıtlı progresyon yok", tooLong:"8 akordan uzun · prototipe uygun değil",
     sourceHint:"Ana sayfadan aktardığın dizi veya burada seçtiğin kayıt kullanılır. Eşlik, her akorun kendi kayıtlı seslerini korur. Kayıtlı kitaplığın değiştirilmez.",
     draft:n=>`${n} akor · bu sekmedeki çalışma kopyası. Kaydedilmiş dizileri aşağıdan seçebilirsin.`, empty:"Henüz çalışma dizisi yok. Ana sayfada oluştur veya aşağıdan kaydedilmiş bir dizi seç.", loaded:name=>`“${name}” çalışma kopyasına yüklendi.`,
@@ -11,7 +11,7 @@ const soloPageCopy = {
   },
   en: {
     title:"Your own solo workshop.", eyebrow:"A NEW VOICE FOR YOUR CHORDS", intro:"Bring your chord sequence. Listen to three ideas, explore their TAB, and try them on your guitar.",
-    pageTitle:"BFGchord | Solo workshop", version:"Solo workshop", saved:"Saved library", skip:"Skip to solo generation", source:"Chord sequence", back:"Return to guitar workspace", song:"Song analysis",
+    pageTitle:"Chord Note | Solo workshop", version:"Solo workshop", saved:"Saved library", skip:"Skip to solo generation", source:"Chord sequence", back:"Return to guitar workspace", song:"Song analysis",
     savedSequence:"Choose a saved sequence", load:"Use sequence", tuning:"Solo guitar tuning", volume:"Volume", choose:"Choose an entry", none:"No saved progressions", tooLong:"More than 8 chords · outside this prototype",
     sourceHint:"Use the sequence transferred from the workspace or an entry selected here. Backing keeps each chord's captured pitches. Your saved library is not modified.",
     draft:n=>`${n} chords · working copy in this tab. You can select saved sequences below.`, empty:"No working sequence yet. Build one on the main page or choose a saved sequence below.", loaded:name=>`“${name}” loaded into the working copy.`,

@@ -1,12 +1,16 @@
-# BFGchord
+# Chord Note
 
 **An interactive guitar workspace for exploring notes, shapes, and music theory.**
 
 **Website:** [mestrekon.github.io/BFGchord](https://mestrekon.github.io/BFGchord/)
 
-BFGchord is a personal learning and portfolio project built with HTML, CSS, and vanilla JavaScript. It brings together an interest in music and a background in Data Science and Analytics. The long-term goal is an integrated music analysis tool; this release connects explainable chord recognition, scale and mode exploration, and ordered chord progressions.
+Chord Note is a personal learning and portfolio project built with HTML, CSS, and vanilla JavaScript. It brings together an interest in music and a background in Data Science and Analytics. The long-term goal is an integrated music analysis tool; this release connects explainable chord recognition, scale and mode exploration, and ordered chord progressions.
 
-**Current release: v0.6U — Local recording analysis.** The music-note icon beside the brand opens a separate song-analysis page. Choose an audio file, inspect experimental time-stamped chord estimates, correct them, and save individual chords or selected sections to the existing library. Spotify/YouTube Music/YouTube URLs are optional reference metadata; audio is never fetched from them.
+**Current release — Chord Note v0.6.1**
+
+The opening animation shortens Chord Note to CNote in the header. It skips internal navigation and respects reduced motion preferences. Existing saved items and settings keep their original storage keys.
+
+**Local recording analysis.** The music-note icon beside the brand opens a separate song-analysis page. Choose an audio file, inspect experimental time-stamped chord estimates, correct them, and save individual chords or selected sections to the existing library. Spotify/YouTube Music/YouTube URLs are optional reference metadata; audio is never fetched from them.
 
 This release also includes the first **Solo workshop** prototype on a separate page (`solo.html`): three rule-based solo ideas from the working progression, with scale selection, local playback, optional captured chord backing, and synchronized guitar TAB. It does not use a trained model.
 
@@ -211,6 +215,7 @@ The note-name switch hides unselected fret labels. Selected notes remain visible
 ```text
 BFGchord/
 ├── index.html     # Semantic layout and initial Turkish content
+├── intro.js       # Shared opening wordmark animation
 ├── style.css      # Design tokens, fretboard, responsive layout
 ├── chords.js      # Pure recognition engine, chord templates, note spelling
 ├── scales.js      # Scale families, rotations, pitch-set containment search
@@ -458,6 +463,7 @@ The site map lives under this project URL. No project-level `robots.txt` is prov
 | v0.4 | Editable chord sequences, possible keys, Roman degrees | First version implemented |
 | v0.5 | Eight alternate/standard tuning profiles and tuning-aware snapshots | Implemented |
 | v0.6 | Synthesized note/chord and sequence playback, tempo, mute, volume | Implemented |
+| v0.6.1 | Chord Note branding and animated wordmark | Implemented |
 | v0.6U | Local recording analysis, review, and shared-library saving | Experimental baseline implemented |
 | v0.7 | Microphone / connected guitar input | Research |
 | v0.8 | Audio-to-MIDI conversion | Research |

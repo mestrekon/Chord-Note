@@ -3,7 +3,7 @@
 // TRANSLATIONS — visible text, dynamic summaries, and accessible names live here.
 const translations = {
   tr: {
-    pageTitle: "BFGchord | Akor, Gam ve Progresyon Analizi", skip: "Klavyeye geç", version: "Solo atölyesi", soloPage: "Solo atölyesi", soloOpen: "Solo üret", songPage: "Şarkı analizi", sourceLink: "Kaynak bağlantısı",
+    pageTitle: "Chord Note | Akor, Gam ve Progresyon Analizi", skip: "Klavyeye geç", version: "Solo atölyesi", soloPage: "Solo atölyesi", soloOpen: "Solo üret", songPage: "Şarkı analizi", sourceLink: "Kaynak bağlantısı",
     soloTransferError: "Dizi yeni sayfaya aktarılamadı. Tarayıcının geçici depolama iznini kontrol et. Kaydedilmiş dizileri Solo atölyesinden de seçebilirsin.", soloRestoreError: "Aktarılan çalışma dizisi okunamadı. Mevcut kayıtlı kitaplığın değiştirilmedi.",
     progressionLoopOn: "Döngü açık", progressionLoopOff: "Döngü kapalı", progressionLoopHint: "Açıkken son akordan sonra başa döner. Kapatırsan mevcut tur bitince durur.",
     progressionPlayback: "Dizi çalma", playProgression: "Diziyi çal", stopProgression: "Diziyi durdur", progressionTempo: "Tempo (BPM)",
@@ -99,7 +99,7 @@ const translations = {
     cleared: "Tüm teller susturuldu.", opened: "Tüm teller açık.", exampleLoaded: "Örnek şekil yüklendi.", updated: "Görünüm güncellendi."
   },
   en: {
-    pageTitle: "BFGchord | Chord, Scale & Progression Analysis", skip: "Skip to fretboard", version: "Solo workshop", soloPage: "Solo workshop", soloOpen: "Generate solo", songPage: "Song analysis", sourceLink: "Source link",
+    pageTitle: "Chord Note | Chord, Scale & Progression Analysis", skip: "Skip to fretboard", version: "Solo workshop", soloPage: "Solo workshop", soloOpen: "Generate solo", songPage: "Song analysis", sourceLink: "Source link",
     soloTransferError: "Could not transfer the sequence. Check session storage permission. You can also choose a saved sequence in Solo workshop.", soloRestoreError: "The transferred working sequence could not be restored. Your saved library was not changed.",
     progressionLoopOn: "Loop on", progressionLoopOff: "Loop off", progressionLoopHint: "When on, the last chord returns to the first. Turning it off finishes the current pass.",
     progressionPlayback: "Sequence playback", playProgression: "Play sequence", stopProgression: "Stop sequence", progressionTempo: "Tempo (BPM)",

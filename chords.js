@@ -1,6 +1,6 @@
 "use strict";
 
-// BFGchord's dependency-free recognition engine. It accepts MIDI pitches (or
+// Chord Note's dependency-free recognition engine. It accepts MIDI pitches (or
 // objects with a midi property), and has no dependency on the fretboard or DOM.
 const ChordAnalyzer = (() => {
   const pitchNames = Object.freeze({

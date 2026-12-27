@@ -4,22 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101714">
-  <meta name="description" content="BFGchord ile gitar akorlarını bul, akor progresyonları oluştur, olası tonaliteleri ve dereceleri incele. Ücretsiz, 24 perdeli interaktif klavye, gamlar ve modlar; Türkçe ve İngilizce.">
+  <meta name="description" content="Chord Note ile gitar akorlarını bul, akor progresyonları oluştur, olası tonaliteleri ve dereceleri incele. Ücretsiz, 24 perdeli interaktif klavye, gamlar ve modlar; Türkçe ve İngilizce.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://mestrekon.github.io/BFGchord/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="BFGchord">
-  <meta property="og:title" content="BFGchord | Akor, Gam ve Progresyon Analizi">
+  <meta property="og:site_name" content="Chord Note">
+  <meta property="og:title" content="Chord Note | Akor, Gam ve Progresyon Analizi">
   <meta property="og:description" content="24 perdeli gitar klavyesinde akorlar oluştur, progresyonları ve olası tonaliteleri incele, gamları ve modları keşfet.">
   <meta property="og:url" content="https://mestrekon.github.io/BFGchord/">
   <meta property="og:locale" content="tr_TR">
   <meta name="twitter:card" content="summary">
-  <title>BFGchord | Akor, Gam ve Progresyon Analizi</title>
+  <title>Chord Note | Akor, Gam ve Progresyon Analizi</title>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "BFGchord",
+      "name": "Chord Note",
       "url": "https://mestrekon.github.io/BFGchord/",
       "description": "Ücretsiz interaktif gitar akor bulucu, gam, mod ve akor progresyonu analiz aracı.",
       "applicationCategory": "MultimediaApplication",
@@ -31,28 +31,29 @@
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c5ef8a'/%3E%3Cpath d='M20 12v40m12-40v40m12-40v40M12 24h40M12 40h40' stroke='%23101714' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23101714'/%3E%3C/svg%3E">
   <!-- Bump all asset versions together when publishing to avoid mixed cached releases. -->
-  <link rel="stylesheet" href="./style.css?v=0.6U-solo2">
-  <script src="./chords.js?v=0.6U-solo2" defer></script>
-  <script src="./scales.js?v=0.6U-solo2" defer></script>
-  <script src="./progressions.js?v=0.6U-solo2" defer></script>
-  <script src="./library.js?v=0.6U-solo2" defer></script>
-  <script src="./audio.js?v=0.6U-solo2" defer></script>
-  <script src="./sequencer.js?v=0.6U-solo2" defer></script>
-  <script src="./guitar.js?v=0.6U-solo2" defer></script>
-  <script src="./workspace-transfer.js?v=0.6U-solo2" defer></script>
-  <script src="./script.js?v=0.6U-solo2" defer></script>
+  <link rel="stylesheet" href="./style.css?v=0.6.1">
+  <script src="./chords.js?v=0.6.1" defer></script>
+  <script src="./scales.js?v=0.6.1" defer></script>
+  <script src="./progressions.js?v=0.6.1" defer></script>
+  <script src="./library.js?v=0.6.1" defer></script>
+  <script src="./audio.js?v=0.6.1" defer></script>
+  <script src="./sequencer.js?v=0.6.1" defer></script>
+  <script src="./guitar.js?v=0.6.1" defer></script>
+  <script src="./workspace-transfer.js?v=0.6.1" defer></script>
+  <script src="./script.js?v=0.6.1" defer></script>
+  <script src="./intro.js?v=0.6.1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#workspace" data-i18n="skip">Klavyeye geç</a>
   <header class="site-header shell">
-    <a class="brand" href="./" aria-label="BFGchord">
+    <a class="brand" href="./" aria-label="Chord Note">
       <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M13 8v24m7-24v24m7-24v24M8 15h24M8 25h24" stroke="#101714" stroke-width="1.5"/><circle cx="20" cy="20" r="4" fill="#101714"/></svg>
-      <span>BFG<span class="brand-light">chord</span><span class="brand-period">.</span></span>
+      <span class="wordmark"><span>C</span><span>Note</span></span>
     </a>
     <a class="page-switch" id="song-page-link" href="./songs.html" title="Şarkı analizi" aria-label="Şarkı analizi"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 17V5l10-2v12M10 9l10-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.5" cy="17.5" rx="3.5" ry="2.5" stroke="currentColor" stroke-width="1.7"/><ellipse cx="16.5" cy="15.5" rx="3.5" ry="2.5" stroke="currentColor" stroke-width="1.7"/></svg></a>
     <a class="page-switch solo-switch" id="solo-page-link" data-solo-launch href="./solo.html?source=workspace" title="Solo atölyesi" aria-label="Solo atölyesi"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 29c-4 4-4 9 0 12s10 2 14-2c3-3 3-6 6-7l-7-8c-2 3-6 2-9 3l-4 2Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="15" cy="33" r="3.4" fill="currentColor" opacity=".55"/><path d="m10 38 17-18 5-6 4 4-6 5-17 18M28 18l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M37 2v18M28 11h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
     <nav class="library-nav" aria-label="Kayıtlar / Library"><button type="button" class="button button-secondary" id="library-toggle" aria-controls="saved-library" aria-expanded="false"><span data-i18n="savedLibrary">Kaydedilenler</span><span class="library-count" id="library-count">0</span></button></nav>
-    <div class="header-meta"><span class="version">v0.6U <span data-i18n="version">Solo atölyesi</span></span>
+    <div class="header-meta"><span class="version">v0.6.1 <span data-i18n="version">Solo atölyesi</span></span>
       <div class="segmented language-switch" role="group" aria-label="Dil / Language">
         <button type="button" data-language="tr" aria-pressed="true" lang="tr">TR</button>
         <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
@@ -186,9 +187,9 @@
 
     <details class="help panel"><summary><span data-i18n="helpTitle">Küçük bir klavye rehberi</span><span class="details-plus" aria-hidden="true">+</span></summary><div class="help-content"><p data-i18n="helpStrings">Üstte 1. tel, altta 6. tel bulunur. Sağ üstten akort seç; tel adları ve perdeler güncellenir. Her telde aynı anda tek nota seçilir. Seçili perdeye tekrar tıklamak teli susturur.</p><p data-i18n="helpFrets">0 açık teldir. 12 ve 24. perdeler bir ve iki oktav yükseltir. ♯ / ♭ nota yazımını değiştirir. Akor paneli aralığa uygun harfleri kullanır: C♯ majörde E♯, Cdim7 içinde B♭♭ görülebilir.</p><p id="keyboard-help" data-i18n="helpKeyboard">Klavye: Tab ile alana gir, yön tuşlarıyla perdeler arasında ilerle, Home / End ile telin başına / sonuna git. Enter veya Space ile seç.</p><p data-i18n="helpAnalysis">Akorun kökü ve en pes notası farklı olabilir: C/E, basında E olan C majördür. Eksik sesler ayrıca belirtilir. Kökü çalınmayan akorlar tahmin edilmez; iki farklı ses genellikle bir aralık olarak gösterilir.</p></div></details>
   </main>
-  <footer class="site-footer shell"><p><span class="footer-brand">BFGchord</span><span data-i18n="footer">Merakla tasarlandı. Müzikle gelişiyor.</span></p><span data-i18n="local">Tamamen tarayıcında çalışır.</span></footer>
+  <footer class="site-footer shell"><p><span class="footer-brand">Chord Note</span><span data-i18n="footer">Merakla tasarlandı. Müzikle gelişiyor.</span></p><span data-i18n="local">Tamamen tarayıcında çalışır.</span></footer>
   <div id="status-message" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <dialog class="library-dialog" id="library-dialog" aria-labelledby="library-dialog-title"><form id="library-form"><h2 id="library-dialog-title">Kaydet</h2><p class="library-dialog-preview" id="library-dialog-preview"></p><label for="library-name" data-i18n="libraryName">Kayıt adı</label><input id="library-name" type="text" required maxlength="80" autocomplete="off" aria-describedby="library-form-error"><p class="library-form-error" id="library-form-error" role="alert"></p><div class="library-dialog-actions"><button type="button" class="button button-quiet" id="library-cancel" data-i18n="libraryCancel">Vazgeç</button><button type="submit" class="button button-primary" id="library-submit" data-i18n="librarySave">Kaydet</button></div></form></dialog>
-  <noscript><p class="noscript">BFGchord için JavaScript'i etkinleştir. / Enable JavaScript to use BFGchord.</p></noscript>
+  <noscript><p class="noscript">Chord Note için JavaScript'i etkinleştir. / Enable JavaScript to use Chord Note.</p></noscript>
 </body>
 </html>
