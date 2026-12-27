@@ -6,7 +6,7 @@
 
 Chord Note is a personal learning and portfolio project built with HTML, CSS, and vanilla JavaScript. It brings together an interest in music and a background in Data Science and Analytics. The long-term goal is an integrated music analysis tool; this release connects explainable chord recognition, scale and mode exploration, and ordered chord progressions.
 
-**Current release — Chord Note v0.6.2**
+**Current release — Chord Note v0.6.3**
 
 The opening animation shortens Chord Note to CNote in the header. It skips internal navigation and respects reduced motion preferences. Existing saved items and settings keep their original storage keys.
 
@@ -83,9 +83,13 @@ The recording page is `songs.html`, and the separate solo workshop is `solo.html
 3. Choose 4 or 8 bars. Each captured chord takes one bar (four beats); short sequences repeat in order. Every input chord must fit, so a five-chord sequence needs eight bars. This prototype supports at most eight input chords and reports an error rather than truncating them.
 4. Set 40–200 BPM, shared with sequence playback. Press **Generate three solos** for Melodic, Flowing, and Rhythmic alternatives. Generate again for new candidates.
 5. Press **Listen** on a card. Enable/disable **Listen with chord backing** to compare the solo alone and over the captured progression. Backing preserves each step's actual selected notes and tuning, including omissions, doublings, slash basses, and mixed tunings. It never completes an inferred chord.
-6. Expand **Guitar TAB**. The top row is string 1; labels show captured open-string pitches. Each column is an eighth note. Fret numbers mark note attacks, `r` marks a rest, and dashes have no new attack. The beat cursor follows the audio clock; the sounding fret stays highlighted for its event duration.
+6. Expand **Guitar TAB**. The top row is string 1; labels show captured open-string pitches. Each column is an eighth note or, at Fast speed, a sixteenth note. Fret numbers mark note attacks, `r` marks a rest, and dashes have no new attack. The beat cursor follows the audio clock; the sounding fret stays highlighted for its event duration.
 
-Solo fingerings use strings 1–4 and frets 5–12 in the currently selected guitar tuning. Each alternative has its own notes, durations, and rests. These are practice suggestions, not an ergonomic or aesthetic guarantee. The prototype has no genre selector, MIDI export, or saved-solo format. Generated solos stay in memory and disappear on reload. The explicitly transferred input sequence stays in session storage for this tab. Return links restore that working sequence atomically; an ordinary main-page reload still resets unsaved work. Existing saved chords/progressions retain their format.
+Solo fingerings use strings 1–4 and frets 5–12 in the currently selected guitar tuning. Each alternative has its own notes, durations, and rests. These are practice suggestions, not an ergonomic or aesthetic guarantee. The prototype has no MIDI export or saved-solo format. Generated solos stay in memory and disappear on reload. The explicitly transferred input sequence stays in session storage for this tab. Return links restore that working sequence atomically; an ordinary main-page reload still resets unsaved work. Existing saved chords/progressions retain their format.
+
+**Genre and solo speed** are independent of backing tempo. Select any combination or leave all four unchecked. Rock favors roots and fifths, Blues favors minor thirds, fourths, tritones and minor sevenths, Metal favors wider moves and root accents, and Jazz favors thirds, sevenths and offbeat accents. The generator averages preferences equally before scoring playable notes within the scale. These are stylistic hints, not genre classifiers.
+
+Slow uses longer notes and space, Medium retains the original rhythm engine, and Fast introduces sixteenths. Changing either control stops playback and reworks all three ideas using the same seed. Return to the previous settings to recover the previous ideas before generating a fresh set.
 
 **Playing techniques** can be switched independently before or after generation. Toggling stops playback and reuses the same melody, rhythm and backing. Clear all six for plain picking. The TAB key lists only gestures that fit the phrase.
 
@@ -95,7 +99,7 @@ Solo fingerings use strings 1–4 and frets 5–12 in the currently selected gui
 | /9 or \7 | Slide | Glide up or down 2–5 frets on one string. |
 | 7b9 | Bend | Push fret 7 to the pitch of fret 9. Both endpoints belong to the scale. |
 | 9~ | Vibrato | Modulate a held pitch at 5.6 Hz. |
-| PM7 | Palm mute | Dampen and shorten a single eighth note. |
+| PM7 | Palm mute | Dampen and shorten an eighth or sixteenth note. |
 
 The renderer approximates these gestures using attack envelopes, damping and variable-speed sample interpolation. Slides, bends and vibrato pass through intermediate pitches. Target notes still follow the chosen scale. No samples or models are downloaded.
 
@@ -103,7 +107,7 @@ Changing the progression, guitar tuning, scale, or length invalidates the propos
 
 ### How the solo generator works
 
-`solo.js` accepts plain captured chord pitches, a scale, tuning, bar count, and seed. It creates three distinct rhythm profiles on an eighth-note grid, with a two-tick cadence at each bar's end. A small seeded generator varies durations and melodic direction; recurring direction motifs provide limited phrase continuity. It does not read a song/lick catalog or download model weights.
+`solo.js` accepts plain captured chord pitches, a scale, tuning, bar count, and seed. It creates three distinct rhythm profiles on an eighth-note clock with optional half ticks, with a two-tick cadence at each bar's end. A small seeded generator varies durations and melodic direction; recurring direction motifs provide limited phrase continuity. It does not read a song/lick catalog or download model weights.
 
 Candidate positions come from the selected scale on the bounded fretboard region. Sounded notes on strong beats belong to the actual chord/scale intersection. Weak beats can use other scale notes. Cadences target the chord root when it is a shared tone, otherwise another shared tone. Candidate costs favor nearby pitches and manageable fret/string movement, penalize larger leaps and excessive repetitions, and add bounded variation. If a chord has no shared tone, generation stops explicitly. Partial conflicts remain visible, and no out-of-scale tones are silently inserted.
 
@@ -392,7 +396,7 @@ With Node.js installed, run the automated regression suite from the project fold
 node --test tests/*.test.cjs
 ```
 
-The 127 tests retain the original 150-position and 40-template regressions, and cover scale families, parent relationships, all 336 rooted collections, known-chord precedence, contextual naming, the exact screenshot fingering, and bilingual name search with exact and enharmonic tonics. Tuning tests cover 1,200 playable positions across eight profiles, independent open-note fixtures, Drop D isolation, open-tuning recognition, pitch-preserving example adaptation, invalid inputs, and saved tuning preferences. Progression tests cover all 12 transpositions of ii–V–I, natural/harmonic minor, relative-key alternatives, ordering, slash basses, chromatic roots, and every chord template in all 24 key comparisons. Exhaustive sweeps over all 4,096 pitch-class sets check strict-candidate coverage, complete scale containment/outside reporting, and that every derived candidate explains all selected pitches without silently inventing tones. This verifies consistency of the supported model, not universal correctness of every musical interpretation.
+The 130 tests retain the original 150-position and 40-template regressions, and cover scale families, parent relationships, all 336 rooted collections, known-chord precedence, contextual naming, the exact screenshot fingering, and bilingual name search with exact and enharmonic tonics. Tuning tests cover 1,200 playable positions across eight profiles, independent open-note fixtures, Drop D isolation, open-tuning recognition, pitch-preserving example adaptation, invalid inputs, and saved tuning preferences. Progression tests cover all 12 transpositions of ii–V–I, natural/harmonic minor, relative-key alternatives, ordering, slash basses, chromatic roots, and every chord template in all 24 key comparisons. Exhaustive sweeps over all 4,096 pitch-class sets check strict-candidate coverage, complete scale containment/outside reporting, and that every derived candidate explains all selected pitches without silently inventing tones. This verifies consistency of the supported model, not universal correctness of every musical interpretation.
 
 Library tests cover named chord/mixed-tuning progression round trips, exact alternative and composed interpretation recall across all eight tunings and both spellings, duplicate names, rename/delete/undo, stale-tab mutations, malformed/future schema preservation, blocked reads, failed writes, input bounds, and the 100-item / 16-step limits.
 
@@ -477,6 +481,7 @@ The site map lives under this project URL. No project-level `robots.txt` is prov
 | v0.6 | Synthesized note/chord and sequence playback, tempo, mute, volume | Implemented |
 | v0.6.1 | Chord Note branding and animated wordmark | Implemented |
 | v0.6.2 | Six selectable solo techniques with matching TAB and playback | Implemented |
+| v0.6.3 | Multi-genre solo generation and independent note density | Implemented |
 | v0.6U | Local recording analysis, review, and shared-library saving | Experimental baseline implemented |
 | v0.7 | Microphone / connected guitar input | Research |
 | v0.8 | Audio-to-MIDI conversion | Research |

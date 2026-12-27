@@ -11,8 +11,30 @@ const SoloGenerator = (() => {
     { id: "flowing", lengths: [1, 1, 2], restChance: 0, motion: 1.5 },
     { id: "rhythmic", lengths: [1, 2, 3], restChance: .24, motion: 2 }
   ]);
+  // Each style votes for scale-compatible candidates. Offsets are relative
+  // to the current chord root. Equal weights make blends order independent.
+  const styles = {
+    Rock:  { tones:[0, 7], motion:1.35, rests:.8, accents:[0, 4] },
+    Blues: { tones:[3, 5, 6, 10], motion:.95, rests:1.55, accents:[2, 6] },
+    Metal: { tones:[0, 1, 7], motion:1.65, rests:.35, accents:[0, 3, 4] },
+    Jazz:  { tones:[3, 4, 10, 11], motion:1.1, rests:1.15, accents:[1, 3, 5, 7] }
+  };
+  const genres = Object.freeze(Object.keys(styles));
+  function blend(selected) {
+    const active = genres.filter(name => selected.includes(name));
+    const mean = (score, fallback) => active.length
+      ? active.reduce((sum, name) => sum + score(styles[name]), 0) / active.length : fallback;
+    return {
+      motion: mean(style => style.motion, 1),
+      rests: mean(style => style.rests, 1),
+      bonus: Array.from({length:12}, (_,i) => mean(style => style.tones.includes(i) ? 3 : 0, 0)),
+      accents: Array.from({length:8}, (_,i) => mean(style => style.accents.includes(i) ? 1.22 : .93, 1))
+    };
+  }
   const validPitch = value => Number.isInteger(value) && value >= 0 && value < 12;
-  function validate({ steps, scale, tuning, bars, seed }) {
+  function validate({ steps, scale, tuning, bars, seed, speed = "medium", genres: selected = [] }) {
+    if (!["slow", "medium", "fast"].includes(speed)) throw new SoloError("speed");
+    if (!Array.isArray(selected) || selected.some(id => !genres.includes(id))) throw new SoloError("genre");
     if (!Array.isArray(steps) || !steps.length) throw new SoloError("empty");
     if (![4, 8].includes(bars) || steps.length > bars) throw new SoloError("length");
     if (!Array.isArray(scale) || scale.length < 2 || scale.length > 12 || !scale.every(validPitch) || new Set(scale).size !== scale.length) throw new SoloError("scale");
@@ -59,9 +81,31 @@ const SoloGenerator = (() => {
     events.push({ tick: 6, durationTicks: 2, rest: false });
     return events;
   }
+  // Keep the backing clock in eighth notes. Half a tick is a sixteenth.
+  function phraseRhythm(profile, speed, rng) {
+    if (speed === "medium") return rhythm(profile, rng);
+    const lengths = speed === "slow"
+      ? { melodic:[4, 2], flowing:[3, 3], rhythmic:[2, 1, 3] }
+      : { melodic:[1, 1, 1.5, .5, 1, 1], flowing:[.5, .5, 1, .5, .5, .5, .5, 1, .5, .5],
+          rhythmic:[.5, .5, 1, .5, 1, .5, .5, .5, 1] };
+    const pattern = [...lengths[profile.id]];
+    if (speed === "fast") {
+      if (rng() < .5) pattern.reverse();
+      if (rng() < profile.restChance) pattern.splice(1, 0, pattern.pop());
+    }
+    let tick = 0;
+    return [...pattern, 2].map((durationTicks, i) => {
+      const rest = i === 1 && (profile.id === "rhythmic" || (profile.id === "melodic" && speed === "slow"));
+      const group = { tick, durationTicks, rest };
+      tick += durationTicks;
+      return group;
+    });
+  }
   function generate(input) {
     validate(input);
     const { steps, scale, tuning, bars, seed } = input;
+    const speed = input.speed ?? "medium";
+    const style = blend(input.genres ?? []);
     const pool = positions(scale, tuning);
     if (!pool.length) throw new SoloError("register");
     const warnings = steps.flatMap((step, index) => {
@@ -80,7 +124,7 @@ const SoloGenerator = (() => {
       for (let bar = 0; bar < bars; bar++) {
         const step = steps[bar % steps.length];
         const common = step.pitchClasses.filter(pitch => scale.includes(pitch));
-        const plan = rhythm(profile, rng);
+        const plan = phraseRhythm({ ...profile, restChance: profile.restChance * style.rests }, speed, rng);
         plan.forEach((event, eventIndex) => {
           const tick = bar * 8 + event.tick;
           if (event.rest) { events.push({ tick, durationTicks: event.durationTicks, midi: null, stringNumber: null, fret: null, bar }); return; }
@@ -92,22 +136,24 @@ const SoloGenerator = (() => {
             const target = common.includes(step.root) ? step.root : common[0];
             candidates = candidates.filter(position => position.midi % 12 === target);
           }
-          const desired = previous ? previous.midi + direction * profile.motion * (strong ? 1 : 2) : tuning[1] + 7 + variantIndex;
+          const desired = previous ? previous.midi + direction * profile.motion * style.motion * (strong ? 1 : 2) : tuning[1] + 7 + variantIndex;
           const ranked = candidates.map(position => {
             const jump = previous ? Math.abs(position.midi - previous.midi) : 0;
             const travel = previous ? Math.abs(position.fret - previous.fret) * .45 + Math.abs(position.stringNumber - previous.stringNumber) * 1.1 : 0;
-            const cost = Math.abs(position.midi - desired) + travel + Math.max(0, jump - 5) * 3 + (jump === 0 ? 1.7 : 0) + rng() * 1.8;
+            const interval = (position.midi - step.root + 12) % 12;
+            const cost = Math.abs(position.midi - desired) - style.bonus[interval] + travel + Math.max(0, jump - 5) * 3 + (jump === 0 ? 1.7 : 0) + rng() * 1.8;
             return { ...position, cost };
           }).sort((a, b) => a.cost - b.cost);
           const chosen = ranked[0];
           if (!chosen) throw new SoloError("register");
           events.push({ tick, durationTicks: event.durationTicks, midi: chosen.midi, stringNumber: chosen.stringNumber, fret: chosen.fret, bar });
+          if (input.genres?.length) events.at(-1).accent = Number.isInteger(event.tick) ? style.accents[event.tick] : .9;
           previous = chosen;
         });
       }
       return { id: profile.id, bars, totalTicks: bars * 8, events, backing: backing.map(step => ({ ...step, notes: step.notes.map(note => ({ ...note })) })) };
     });
-    return { seed, bars, tuning: [...tuning], scale: [...scale], warnings, variants };
+    return { seed, bars, speed, genres: genres.filter(id => input.genres?.includes(id)), tuning: [...tuning], scale: [...scale], warnings, variants };
   }
   const techniques = Object.freeze(["hammer", "pull", "slide", "bend", "vibrato", "mute"]);
 
@@ -145,6 +191,6 @@ const SoloGenerator = (() => {
     }
     return { ...variant, events };
   }
-  return Object.freeze({ generate, validate, SoloError, techniques, articulate });
+  return Object.freeze({ generate, validate, SoloError, genres, techniques, articulate });
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = SoloGenerator;

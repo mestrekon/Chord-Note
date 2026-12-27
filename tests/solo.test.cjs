@@ -179,3 +179,52 @@ test('each technique changes actual PCM, preserving buffer length and bounded sa
     assert.ok(played.samples.some((v,i)=>Math.abs(v-plain.samples[i])>.01),id);
   }
 });
+
+test('genre blending is order independent, optional and changes pitch choices', () => {
+  const run = genres => Generator.generate(input({genres}));
+  assert.deepEqual(run([]), run(undefined));
+  assert.deepEqual(run(['Metal','Jazz']), run(['Jazz','Metal']));
+  const pitches = genres => run(genres).variants.flatMap(v => v.events.map(e => e.midi));
+  for (const genre of Generator.genres) assert.notDeepEqual(pitches([genre]), pitches([]));
+  assert.notDeepEqual(pitches(['Metal','Jazz']), pitches(['Metal']));
+  assert.notDeepEqual(pitches(['Metal','Jazz']), pitches(['Jazz']));
+  expectCode(()=>run(['invalid']), 'genre');
+  expectCode(()=>Generator.generate(input({speed:'invalid'})), 'speed');
+});
+
+test('all 16 genre combinations and three speeds retain bar, scale and chord constraints', () => {
+  for (let mask=0;mask<16;mask++) {
+    const genres = Generator.genres.filter((_,i)=>mask & (1<<i));
+    const counts = [];
+    for (const speed of ['slow','medium','fast']) {
+      const data = Generator.generate(input({genres,speed,bars:8,steps:[chord(),chord([2,5,9])]}));
+      counts.push(data.variants.map(v=>v.events.filter(e=>e.midi!==null).length));
+      for (const variant of data.variants) {
+        let next = 0;
+        for (const e of variant.events) {
+          assert.equal(e.tick,next);
+          next += e.durationTicks;
+          assert.ok(Number.isInteger(next * (speed==='fast'?2:1)));
+          if (e.midi===null) continue;
+          assert.ok(data.scale.includes(e.midi%12));
+          if(e.tick%2===0) assert.ok(variant.backing[e.bar].notes.some(n=>n.midi%12===e.midi%12));
+        }
+        assert.equal(next,64);
+      }
+    }
+    for(let i=0;i<3;i++) assert.ok(counts[0][i]<counts[1][i] && counts[1][i]<counts[2][i]);
+  }
+});
+
+test('fast sixteenths and slow phrases keep the same backing and audio clock', async () => {
+  const opts = {bpm:200, sampleRate:8000, synthesize:require('../audio.js').synthesize, yieldTask:async()=>{}};
+  const original = Generator.generate(input()).variants[1];
+  for (const speed of ['slow','medium','fast']) {
+    const data=Generator.generate(input({speed, genres:Generator.genres}));
+    const v=Generator.articulate(data.variants[1],data.scale,Generator.techniques);
+    assert.deepEqual(v.backing,original.backing);
+    const audio=await Audio.render(v,opts);
+    assert.equal(audio.duration,4.8);
+    assert.ok(audio.samples.every(x=>Math.abs(x)<=.851));
+  }
+});

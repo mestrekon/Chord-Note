@@ -46,7 +46,7 @@ const SoloAudio = (() => {
       const connected = ["hammer", "pull", "slide"].includes(variant.events[index + 1]?.technique);
       const full = event.durationTicks * tickSeconds;
       const gate = event.technique === "mute" ? Math.min(.17, full * .68) : connected ? full + .018 : full * .92;
-      notes.push({ ...event, start: event.tick * tickSeconds, gate, gain: .4 });
+      notes.push({ ...event, start: event.tick * tickSeconds, gate, gain: .4 * (event.accent ?? 1) });
     });
     if (backing) variant.backing.forEach(step => [...step.notes].sort((a,b) => a.midi - b.midi).forEach((note, index) => notes.push({ midi: note.midi, start: step.tick * tickSeconds + index * .018, gate: step.durationTicks * tickSeconds - index * .018, gain: .13 / Math.sqrt(step.notes.length) })));
     const samples = new Float32Array(Math.ceil((duration + .08) * sampleRate));

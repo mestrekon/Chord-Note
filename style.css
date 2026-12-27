@@ -450,6 +450,23 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .solo-controls select, .solo-controls input { width: 100%; min-width: 0; min-height: 46px; border: 1px solid #455548; background-color: #121d16; color: var(--text); border-radius: 8px; padding: 10px 30px 10px 12px; font-size: 1rem; }
 .solo-controls input { padding-right: 8px; }
 .solo-controls [aria-invalid="true"] { border-color: #efbca4; }
+.solo-style { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; margin: 22px 0; padding-block: 20px; border-block: 1px solid var(--line); }
+.solo-style fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
+.solo-style legend { font-weight: 600; padding: 0; }
+.solo-style p { margin-top: 10px; font-size: .875rem; color: var(--muted); }
+.style-choices { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.style-choices label { display: flex; gap: 7px; align-items: center; justify-content: center; min-height: 44px; padding: 8px 13px; cursor: pointer; background: #121d16; border: 1px solid var(--line); border-radius: 9px; }
+.style-choices input { accent-color: var(--accent); margin: 0; width: 16px; height: 16px; }
+.style-choices label:has(:checked) { color: var(--accent); background: #223424; border-color: #73985b; }
+#solo-speed { gap: 0; }
+#solo-speed label { flex: 1; position: relative; border-radius: 0; padding: 8px; font-size: .9375rem; }
+#solo-speed label:first-child { border-radius: 9px 0 0 9px; }
+#solo-speed label:last-child { border-radius: 0 9px 9px 0; }
+#solo-speed input { position: absolute; opacity: 0; }
+#solo-speed label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 1; }
+#solo-speed label:has(:checked) { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+@media (max-width: 900px) { .solo-style { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 480px) { #solo-genres { display: grid; grid-template-columns: repeat(2,1fr); } }
 .solo-techniques { border: 0; padding: 0; min-width: 0; margin: 20px 0; }
 .solo-techniques legend { padding: 0; font-weight: 600; }
 .gesture-options, .gesture-key { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -492,6 +509,11 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .solo-tab-table .has-note { color: var(--accent); font-weight: 700; }
 .solo-tab-table .is-current { background: #36562d; color: #efffe4; }
 .solo-tab-table .is-sounding { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 2px #eeffd3; }
+.solo-tab-bars.fast-tab { grid-template-columns: minmax(0,1fr); }
+.fast-tab .solo-tab-bar table.solo-tab-table { min-width: 840px; }
+.fast-tab .solo-tab-table th { width: 5.625%; }
+.fast-tab .solo-tab-table th:first-child { width: 10%; }
+.fast-tab .solo-tab-table :is(td,th):nth-child(4n+2) { border-left: 1px solid var(--line); }
 @media (max-width: 1000px) { .solo-tab-bars { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .solo-panel, .solo-library-picker { padding: 22px 16px; } .solo-library-picker .result-heading { flex-wrap: wrap; gap: 10px; } .solo-source-controls { gap: 14px; } .solo-source-controls label { width: 100%; } .solo-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .solo-controls label:nth-child(2) { grid-column: 1 / -1; grid-row: 2; } .solo-controls label:nth-child(4) { grid-column: 1 / -1; } .solo-card { padding: 16px 12px; } .solo-actions .checkbox-label { margin-left: 0; flex-basis: 100%; } .solo-card-heading { align-items: flex-start; } }
 .song-workspace { padding-bottom: 24px; }
