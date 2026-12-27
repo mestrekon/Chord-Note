@@ -2,7 +2,7 @@
 
 const soloPageCopy = {
   tr: {
-    saveTitle:"Soloyu kaydet", name:"Solo adı", cancel:"Vazgeç", save:"Kaydet",
+    toneLabel:"Gitar türü", saveTitle:"Soloyu kaydet", name:"Solo adı", cancel:"Vazgeç", save:"Kaydet",
     savedSolo:name=>"“"+name+"” kaydedildi. Kaydedilenler → Sololar bölümünden açabilirsin.",
     duplicate:"Bu adda bir solo var. Başka bir ad seç.", limit:"Kitaplık dolu. Önce bir kayıt sil.", write:"Kaydedilemedi. Tarayıcının depolama iznini ve boş alanı kontrol et.",
     title:"Kendi solo atölyen.", eyebrow:"AKORLARINA YENİ BİR SES", intro:"Akor dizini yanında getir. Üç farklı fikri dinle, TAB üzerinde incele ve gitarda dene.",
@@ -13,7 +13,7 @@ const soloPageCopy = {
     transferError:"Geçici çalışma kopyası okunamadı veya saklanamadı. Tarayıcı depolama iznini kontrol et; kaydedilmiş kitaplığın değiştirilmedi.", unavailable:"Dizinin akordu veya akor yorumu geri yüklenemedi. Mevcut çalışma değiştirilmedi.", libraryError:"Kayıtlı kitaplık okunamadı. Mevcut verinin üzerine yazılmadı.", footer:"Merakla tasarlandı. Müzikle gelişiyor."
   },
   en: {
-    saveTitle:"Save solo", name:"Solo name", cancel:"Cancel", save:"Save",
+    toneLabel:"Guitar type", saveTitle:"Save solo", name:"Solo name", cancel:"Cancel", save:"Save",
     savedSolo:name=>"Saved “"+name+"”. Open it under Saved library → Solos.",
     duplicate:"A solo already has this name. Choose another.", limit:"Library full. Remove an entry first.", write:"Could not save. Check browser storage permissions and free space.",
     title:"Your own solo workshop.", eyebrow:"A NEW VOICE FOR YOUR CHORDS", intro:"Bring your chord sequence. Listen to three ideas, explore their TAB, and try them on your guitar.",
@@ -80,7 +80,7 @@ function loadSoloLibrary() {
   if(library.error)setPageMessage("libraryError");
 }
 function renderSoloPage() {
-  document.documentElement.lang=soloPageState.language;document.title=pageText("pageTitle");
+  document.documentElement.lang=soloPageState.language;toneBank.update();document.title=pageText("pageTitle");
   document.querySelectorAll("[data-page-copy]").forEach(el=>{el.textContent=pageText(el.dataset.pageCopy);});
   document.querySelectorAll("[data-language]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.language===soloPageState.language)));
   document.querySelector("#song-page-link").title=pageText("song");document.querySelector("#song-page-link").setAttribute("aria-label",pageText("song"));
@@ -130,7 +130,9 @@ saveDialog.querySelector("form").addEventListener("submit", event => {
   loadSoloLibrary();
   confirmation.focus({preventScroll:true});
 });
+const toneBank = GuitarTones.bind(document.querySelector("#guitar-tone"), document.querySelector("#tone-status"), () => soloController.stop());
 soloController=SoloWorkspace.create({
+  prepare:toneBank.prepare,
   onSave:openSoloSave,
   host:document.querySelector("#solo-workshop"),
   getSnapshot() {

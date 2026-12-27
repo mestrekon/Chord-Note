@@ -11,7 +11,7 @@ const SoloWorkspace = (() => {
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Aynı telde üst perdeye parmağınla vur.", pull:"Parmağını çekerek alt perdeyi duyur.", slide:"Aynı telde hedef perdeye kay.", bend:"İlk perdedeki teli ikinci perdenin sesine kadar bük.", vibrato:"Notayı tutarken teli hafifçe titreştir.", mute:"Avuç kenarını köprüye yaslayarak sesi kısalt."},
       plain: "Düz çalım",
-      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.6.4", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
+      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.6.5", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
       root: "Gamın toniği", scale: "Gam / mod", bars: "Uzunluk", tempo: "Tempo (BPM)", barOption: n=>`${n} ölçü`, backing: "Akor eşliğiyle dinle", generate: "Üç solo üret", again: "Yeni alternatifler üret", stop: "Soloyu durdur", mute: "Sesi kapat", unmute: "Sesi aç",
       hint: "4/4 · Her akor 1 ölçü. Kısa dizi baştan tekrarlanır. Solo, seçili gitar akordunda 5–12. perdeleri kullanır. Tempo ve ses düzeyi gitar çalışma alanıyla ortaktır.",
       empty: "Gitar çalışma alanında bir dizi oluştur veya bu sayfadan kaydedilmiş bir dizi seç.", ready: "Gamını ve uzunluğu seçip üç alternatif üretebilirsin.", changed: "Dizi, akort veya solo ayarları değişti. Güncel girişlerle yeniden üret.",
@@ -32,7 +32,7 @@ const SoloWorkspace = (() => {
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Tap a higher fret on the same string.", pull:"Pull off to a lower fret on the same string.", slide:"Glide along the string to the target fret.", bend:"Bend the first fret to the pitch of the second.", vibrato:"Gently vary the pitch of a held note.", mute:"Rest your palm near the bridge to shorten the note."},
       plain: "Plain picking",
-      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.6.4", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
+      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.6.5", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
       root: "Scale tonic", scale: "Scale / mode", bars: "Length", tempo: "Tempo (BPM)", barOption: n=>`${n} bars`, backing: "Listen with chord backing", generate: "Generate three solos", again: "Generate new alternatives", stop: "Stop solo", mute: "Mute", unmute: "Unmute",
       hint: "4/4 · One chord per bar. Short sequences repeat. The solo uses frets 5–12 in the selected guitar tuning. Tempo and volume are shared with the guitar workspace.",
       empty: "Build a sequence in the guitar workspace, or select a saved sequence on this page.", ready: "Choose a scale and length, then generate three alternatives.", changed: "The sequence, tuning, or solo settings changed. Generate again with the current inputs.",
@@ -45,7 +45,7 @@ const SoloWorkspace = (() => {
       errors: { empty:"Add at least one chord to the sequence first.", length:"Choose at least as many bars as there are chords. This prototype supports up to 8 chords; shorten a longer sequence.", overlap:"At least one chord has no shared tones with this scale. Choose another scale.", register:"No suitable notes were found in this fret range for the selected scale and tuning.", tempo:"Tempo must be an integer from 40 to 200.", blocked:"Could not start sound. Press Listen again and check the browser's audio permission.", unsupported:"Audio playback is unavailable in this browser.", generic:"Could not generate solos. Check the scale and sequence." }
     }
   };
-  function create({ host, getSnapshot, beforePlay, onTempo, onMute, onSave, saved, onPlayback = () => {} }) {
+  function create({ host, prepare, getSnapshot, beforePlay, onTempo, onMute, onSave, saved, onPlayback = () => {} }) {
     host.innerHTML = `<div class="result-heading"><div><p class="eyebrow" data-solo-copy="eyebrow"></p><h2 id="solo-title" data-solo-copy="title"></h2></div><span class="quiet-tag" data-solo-copy="prototype"></span></div>
       <p class="solo-intro" data-solo-copy="intro"></p>
       <div class="solo-controls"><label><span data-solo-copy="root"></span><select id="solo-root"></select></label><label><span data-solo-copy="scale"></span><select id="solo-scale"></select></label><label><span data-solo-copy="bars"></span><select id="solo-bars"><option value="4">4</option><option value="8">8</option></select></label><label><span data-solo-copy="tempo"></span><input id="solo-tempo" type="number" min="40" max="200" step="1" value="90" inputmode="numeric"></label></div>
@@ -117,7 +117,7 @@ const SoloWorkspace = (() => {
     const pitchName = pitch => ChordAnalyzer.getPitchName(pitch, snapshot.accidental);
     const supported = typeof (window.AudioContext ?? window.webkitAudioContext) === "function";
     let wasActive = false;
-    const player = SoloAudio.createPlayer({ onState() { updatePlayback(); if(wasActive!==player.active()){wasActive=player.active();onPlayback();} } });
+    const player = SoloAudio.createPlayer({ prepare, onState() { updatePlayback(); if(wasActive!==player.active()){wasActive=player.active();onPlayback();} } });
     function clear() { player.stop("idle"); results = captured = null; originalVariants = []; ui.results.replaceChildren(); ui.warning.hidden = true; message = "changed"; error = null; }
     function updateMessage() { ui.message.classList.toggle("is-error", Boolean(error)); ui.message.textContent = error ? text("errors")[error] ?? text("errors").generic : text(message); }
     function updatePlayback() {

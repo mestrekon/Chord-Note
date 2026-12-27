@@ -178,3 +178,59 @@ test('unsupported output and rejected resume fail cleanly; invalid voicings neve
   for (const notes of [[note(NaN)], [note(64, 0)], [note(), note(60, 1)]]) await assert.rejects(player.play(notes), RangeError);
   for (const value of [-1, 2, NaN, '0.5']) assert.throws(() => player.setVolume(value), RangeError);
 });
+
+const Tones = require('../tones.js');
+function tonePicker(ask, download) {
+  const store = new Map();
+  return Tones.create({storage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},ask,download,notify(){}});
+}
+
+test('declining a bank keeps playback offline and switches to synth', async () => {
+  let fetches = 0;
+  const picker = tonePicker(()=>false,()=>{fetches++;});
+  assert.equal(await picker.prepare({},Audio.synthesize),Audio.synthesize);
+  assert.equal(picker.selected(),'synth');
+  assert.equal(fetches,0);
+});
+
+test('bank loading is lazy, concurrent requests share a decode and failures fall back', async () => {
+  let asks=0, downloads=0;
+  const picker=tonePicker(()=>{asks++;return true;},async url=>{downloads++;return url;});
+  const ctx={decodeAudioData:async()=>({sampleRate:8000,getChannelData:()=>new Float32Array(8000*4*15)})};
+  assert.equal(downloads,0);
+  const [a,b]=await Promise.all([picker.prepare(ctx),picker.prepare(ctx)]);
+  assert.equal(a,b);assert.equal(asks,1);assert.equal(downloads,1);
+  picker.select('dist');
+  assert.equal(await picker.prepare({},Audio.synthesize),Audio.synthesize);
+  assert.equal(picker.selected(),'synth');
+});
+
+test('sample interpolation covers all tunings and isolates adjacent slots', () => {
+  const rate=8000;
+  for (const {roots} of Object.values(Tones.tones).filter(t=>t.roots)) {
+    const samples=new Float32Array(rate*4*roots.length);
+    roots.forEach((root,i)=>samples.fill(root/100,i*rate*4,(i+1)*rate*4));
+    const render=Tones.sampler(samples,rate,roots);
+    for(let midi=38;midi<=88;midi++){
+      const wave=render(midi,rate);
+      const root=roots.reduce((a,b)=>Math.abs(midi-b)<Math.abs(midi-a)?b:a);
+      assert.ok(Math.abs(wave[100]-root/100)<.001);
+      assert.ok(wave.every(v=>Number.isFinite(v)&&v<=root/100+.001));
+      assert.ok(Math.abs(wave.length-rate*4*2**((root-midi)/12))<4);
+    }
+  }
+});
+
+test('switching tone invalidates pitch cache and stop cancels pending samples',async()=>{
+  const ctx=context();
+  let render=()=>new Float32Array(400);
+  const player=Audio.createPlayer({createContext:()=>ctx,prepare:async()=>render});
+  await player.play([note()]);
+  render=()=>new Float32Array(600);
+  await player.play([note()]);
+  assert.deepEqual(ctx.createdBuffers.map(b=>b.length),[400,600]);
+  const pending=player.play([note()]);
+  player.stop();
+  assert.equal(await pending,false);
+  assert.equal(ctx.sources.length,2);
+});

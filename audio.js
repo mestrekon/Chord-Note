@@ -1,6 +1,6 @@
 "use strict";
 
-// A small, sample-free plucked-string instrument. It never fetches audio files.
+// Plucked-string fallback and transport for optional sampled instruments.
 // The pure renderer is shared with Node tests; browser resources are lazy.
 const GuitarAudio = (() => {
   const cacheLimit = 24;
@@ -49,7 +49,7 @@ const GuitarAudio = (() => {
     return samples;
   }
 
-  function createPlayer({ createContext = () => {
+  function createPlayer({ prepare, createContext = () => {
     const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
     if (!Context) throw new PlaybackError("unsupported");
     return new Context({ latencyHint: "interactive" });
@@ -108,13 +108,14 @@ const GuitarAudio = (() => {
       buffers.clear();
       return context;
     }
+    let renderPitch = synthesize;
     function bufferFor(midi) {
       if (buffers.has(midi)) {
         const buffer = buffers.get(midi);
         buffers.delete(midi); buffers.set(midi, buffer);
         return buffer;
       }
-      const samples = synthesize(midi, context.sampleRate);
+      const samples = renderPitch(midi, context.sampleRate);
       const buffer = context.createBuffer(1, samples.length, context.sampleRate);
       buffer.getChannelData(0).set(samples);
       buffers.set(midi, buffer);
@@ -144,6 +145,11 @@ const GuitarAudio = (() => {
         if (currentContext.state !== "running") await currentContext.resume();
         if (epoch !== currentEpoch || silent || level === 0) return false;
         if (currentContext.state !== "running") throw new PlaybackError("blocked");
+        if (prepare) {
+          const render = await prepare(currentContext, synthesize);
+          if (epoch !== currentEpoch || silent || level === 0) return false;
+          if (renderPitch !== render) { buffers.clear(); renderPitch = render; }
+        }
         const ready = tickets.filter(note => note.revision === revisions.get(note.stringNumber)).map(note => ({ ...note, buffer: bufferFor(note.midi) }));
         const start = currentContext.currentTime + .012;
         ready.forEach((note, index) => {

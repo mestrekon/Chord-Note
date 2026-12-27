@@ -18,7 +18,7 @@ const translations = {
     audioMutedHint: "Ses kapalı. Dinlemek için Sesi aç düğmesine bas.", audioZeroHint: "Ses düzeyi 0. Dinlemek için ses düzeyini artır.",
     audioPreparing: "Ses hazırlanıyor…", audioPlaying: count => `${count} tel çalınıyor.`,
     audioErrors: { unsupported: "Bu tarayıcı ses çalmayı desteklemiyor. Güncel bir tarayıcıyla deneyebilirsin.", blocked: "Ses başlatılamadı. Hepsini çal düğmesine tekrar bas; tarayıcının bu sekme için ses iznini kontrol et." },
-    savedLibrary: "Kaydedilenler", libraryEyebrow: "MÜZİK DEFTERİN", libraryTitle: "Kayıt kitaplığı", librarySolos:"Sololar", openSolo:"Dinle ve TAB’ı gör", closeLibrary: "Kapat",
+    toneLabel:"Gitar türü", savedLibrary: "Kaydedilenler", libraryEyebrow: "MÜZİK DEFTERİN", libraryTitle: "Kayıt kitaplığı", librarySolos:"Sololar", openSolo:"Dinle ve TAB’ı gör", closeLibrary: "Kapat",
     libraryLocal: "Kayıtlar bu cihaz ve tarayıcıda saklanır. Tarayıcı verilerini temizlemek kayıtları siler; cihazlar arasında eşitlenmez.",
     libraryAll: "Tümü", libraryChords: "Akorlar", libraryProgressions: "Progresyonlar", libraryFilters: "Kayıt türü",
     libraryEmpty: "Henüz kayıt yok. Akor analizi bölümünden bir akoru veya progresyon bölümünden dizini kaydet.", libraryFilterEmpty: "Bu türde henüz kayıt yok.",
@@ -114,7 +114,7 @@ const translations = {
     audioMutedHint: "Sound is muted. Press Unmute to listen.", audioZeroHint: "Volume is 0. Increase the volume to listen.",
     audioPreparing: "Preparing audio…", audioPlaying: count => `Playing ${count} ${count === 1 ? "string" : "strings"}.`,
     audioErrors: { unsupported: "Audio playback is unavailable in this browser. Try a current browser.", blocked: "Could not start audio. Press Play all again and check this tab’s browser sound permission." },
-    savedLibrary: "Saved library", libraryEyebrow: "YOUR MUSIC NOTEBOOK", libraryTitle: "Saved music", librarySolos:"Solos", openSolo:"Listen and view TAB", closeLibrary: "Close",
+    toneLabel:"Guitar type", savedLibrary: "Saved library", libraryEyebrow: "YOUR MUSIC NOTEBOOK", libraryTitle: "Saved music", librarySolos:"Solos", openSolo:"Listen and view TAB", closeLibrary: "Close",
     libraryLocal: "Saved in this browser on this device. Clearing browser data removes your library; it does not sync between devices.",
     libraryAll: "All", libraryChords: "Chords", libraryProgressions: "Progressions", libraryFilters: "Saved item type",
     libraryEmpty: "Nothing saved yet. Save a chord from Chord analysis or a sequence from Chord progression.", libraryFilterEmpty: "No saved items of this type yet.",
@@ -289,7 +289,12 @@ const library = { data: SavedLibrary.read(libraryStorage), open: false, filter: 
 
 const audioSupported = typeof (window.AudioContext ?? window.webkitAudioContext) === "function";
 let audioState = { playing: false, preparing: false, voices: 0 };
-const audioPlayer = GuitarAudio.createPlayer({ volume: state.audioVolume, muted: state.audioMuted, onState(status) {
+const toneBank = GuitarTones.bind(document.querySelector("#guitar-tone"), document.querySelector("#tone-status"), () => {
+  if (sequencePlayer.active()) sequencePlayer.stop();
+  audioPlayer.stop();
+});
+const quickAdd = document.querySelector("#quick-add");
+const audioPlayer = GuitarAudio.createPlayer({ prepare:toneBank.prepare, volume: state.audioVolume, muted: state.audioMuted, onState(status) {
   audioState = status;
   updateAudioControls();
 } });
@@ -693,6 +698,7 @@ function openSavedSolo(item) {
   document.querySelector("#saved-solo-title").textContent = item.title;
   let muted = state.audioMuted;
   savedPlayer = SoloWorkspace.create({
+    prepare:toneBank.prepare,
     host:document.querySelector("#saved-solo-player"),
     saved:{...solo,events,withBacking:solo.backing,totalTicks:solo.bars*8,backing},
     getSnapshot:() => ({steps, tuning, language:state.language, accidental:solo.accidental,
@@ -782,6 +788,9 @@ function updateProgression() {
   const full = entries.length >= progressionLimit;
   elements.progressionCurrent.textContent = state.currentChord ? ChordAnalyzer.formatName(state.currentChord, state.accidental) : "—";
   elements.progressionAdd.disabled = !state.currentChord || full;
+  quickAdd.disabled = elements.progressionAdd.disabled;
+  quickAdd.title = t(full ? "progressionFull" : state.currentChord ? "progressionReady" : "progressionNeedChord");
+  quickAdd.textContent = t("addProgression") + (entries.length ? " · " + entries.length : "");
   elements.progressionClear.disabled = !entries.length;
   elements.progressionCount.textContent = `${entries.length} / ${progressionLimit}`;
   elements.progressionHint.textContent = t(full ? "progressionFull" : state.currentChord ? "progressionReady" : "progressionNeedChord");
@@ -1107,6 +1116,7 @@ function changeTuning(id) {
 
 function updateLanguage() {
   document.documentElement.lang = state.language;
+  toneBank.update();
   document.title = t("pageTitle");
   document.querySelector("#solo-page-link").setAttribute("aria-label", t("soloPage"));
   document.querySelector("#solo-page-link").title = t("soloPage");
@@ -1437,6 +1447,7 @@ window.addEventListener("storage", event => {
   renderSavedLibrary();
 });
 
+quickAdd.addEventListener("click", () => elements.progressionAdd.click());
 elements.progressionAdd.addEventListener("click", () => {
   if (!state.currentChord || state.progression.length >= progressionLimit) return;
   const entry = progressionEntry(state.selection, state.currentChord);

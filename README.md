@@ -6,7 +6,7 @@
 
 Chord Note is a personal learning and portfolio project built with HTML, CSS, and vanilla JavaScript. It brings together an interest in music and a background in Data Science and Analytics. The long-term goal is an integrated music analysis tool; this release connects explainable chord recognition, scale and mode exploration, and ordered chord progressions.
 
-**Current release — Chord Note v0.6.4**
+**Current release — Chord Note v0.6.5**
 
 The opening animation shortens Chord Note to CNote in the header. It skips internal navigation and respects reduced motion preferences. Existing saved items and settings keep their original storage keys.
 
@@ -28,7 +28,7 @@ This release also includes the first **Solo workshop** prototype on a separate p
 - Note playback for all 24 frets and open strings across all eight tunings, using the actual selected MIDI pitches.
 - **Play all** strums selected strings low to high, including doublings and sparse shapes; analysis never adds unplayed chord tones to playback.
 - Mute, Stop, collapsible keyboard-accessible volume controls, and persisted sound preferences.
-- Browser-generated guitar-like plucks with no audio-file downloads, external audio libraries, or microphone access.
+- Four on-demand CC0 guitar banks and an offline synthesized option.
 - A named browser-local library for up to 100 chords, progressions and solos, available from the header.
 - Load saved chords, append saved progressions, rename entries, and undo the last deletion during the current session.
 - Saved mixed-tuning sequences preserve their order, individual interpretations, and inspected progression key.
@@ -101,7 +101,7 @@ Slow uses longer notes and space, Medium retains the original rhythm engine, and
 | 9~ | Vibrato | Modulate a held pitch at 5.6 Hz. |
 | PM7 | Palm mute | Dampen and shorten an eighth or sixteenth note. |
 
-The renderer approximates these gestures using attack envelopes, damping and variable-speed sample interpolation. Slides, bends and vibrato pass through intermediate pitches. Target notes still follow the chosen scale. No samples or models are downloaded.
+The renderer approximates these gestures using attack envelopes, damping and variable-speed sample interpolation. Slides, bends and vibrato pass through intermediate pitches. Target notes still follow the chosen scale. No trained model is needed.
 
 Changing the progression, guitar tuning, scale, or length invalidates the proposals. Changing BPM stops playback and retains the tick-based TAB for replay at the new tempo. Stop, mute, zero volume, page hide, and navigation cancel pending preparation or playback. The solo page has a shared volume slider and mute control. Language changes preserve proposals. Selecting a saved sequence explicitly replaces only the tab-session working copy.
 
@@ -111,7 +111,7 @@ Changing the progression, guitar tuning, scale, or length invalidates the propos
 
 Candidate positions come from the selected scale on the bounded fretboard region. Sounded notes on strong beats belong to the actual chord/scale intersection. Weak beats can use other scale notes. Cadences target the chord root when it is a shared tone, otherwise another shared tone. Candidate costs favor nearby pitches and manageable fret/string movement, penalize larger leaps and excessive repetitions, and add bounded variation. If a chord has no shared tone, generation stops explicitly. Partial conflicts remain visible, and no out-of-scale tones are silently inserted.
 
-`solo-audio.js` mixes the generated events and optional captured chord notes using the existing plucked-string renderer. Each attempt builds a bounded mono buffer locally at 22,050 Hz, applies note gates/releases and peak limiting, then starts a single Web Audio source. Audio timing is independent of UI timers. Preparation yields between pitch renders, and generation tokens prevent cancelled activation/render promises from later starting sound. No audio files, sample packs, external providers, training, or backend are needed. `solo-ui.js` owns translations, controls, TAB, and the playback lifecycle. `solo-page.js` restores the transferred or selected saved sequence and manages the separate page. `workspace-transfer.js` validates a bounded versioned session document, while shared `guitar.js` keeps tunings, fret-to-pitch math, and snapshot reconstruction identical on both pages. The guitar-plus icon is an inline SVG inspired by the user-provided sketch.
+`solo-audio.js` mixes the generated events and optional captured chord notes using the selected instrument. Each attempt builds a bounded mono buffer locally at 22,050 Hz, applies note gates/releases and peak limiting, then starts a single Web Audio source. Audio timing is independent of UI timers. Preparation yields between pitch renders, and generation tokens prevent cancelled activation/render promises from later starting sound. The same guitar selection applies to fretboard notes, chords, sequences and solos. `solo-ui.js` owns translations, controls, TAB, and the playback lifecycle. `solo-page.js` restores the transferred or selected saved sequence and manages the separate page. `workspace-transfer.js` validates a bounded versioned session document, while shared `guitar.js` keeps tunings, fret-to-pitch math, and snapshot reconstruction identical on both pages. The guitar-plus icon is an inline SVG inspired by the user-provided sketch.
 
 ## Analyze a recording (v0.6U)
 
@@ -202,9 +202,18 @@ Use the audio row inside the scale/mode controls above the fretboard. With sound
 
 Loading examples or saved shapes does not automatically play them. Use **Play all** after loading. Retuning, replacing/clearing the shape, leaving the page, or hiding its tab stops the old audio. Returning to the page never starts playback automatically. If the browser blocks audio or lacks Web Audio, the controls explain the issue while the rest of the application remains usable.
 
-**Download size: 0 MB of additional audio data.** There are no recorded samples, audio URLs, or audio network requests. The small `audio.js` module is part of the normal page scripts. The first play creates the audio context and synthesizes the required pitches in memory; the app does not generate all frets at startup. This release therefore needs no sample-download consent dialog. Any future recorded sample pack should disclose its transfer size and request consent before fetching it.
+**Download size:** No sound files load at startup. The first playback of each recorded guitar asks for permission to fetch the selected MP3 from this site. Acoustic and Classical are 0.72 MB each, Overdrive and Distortion are 0.91 MB each. The browser remembers consent and the selected instrument where local storage is available. The browser may evict cached audio. Declining or failing to load a bank selects Synth. You can select a recorded instrument again to retry.
 
-### How the guitar-like sound is generated
+Use **Guitar type** beside the fretboard title or in the Solo workshop. **Add to sequence** in the audio row uses the current chord interpretation and the same 16-step limit as the progression toolbar.
+
+### Sample sources and processing
+
+- [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound/tree/a35af6ccc89efbb119778d41d12db03ecafb3889/systems/instruments) steel string (Vel02) and nylon (Vel01Finger), 15 notes each.
+- FreePats FSBS bridge [dist1](https://github.com/freepats/electric-guitar-FSBS-dist1/tree/bbae17f0ad16f5edd7ec22178d181f3e3f6696fa) and [dist2](https://github.com/freepats/electric-guitar-FSBS-dist2/tree/21261b8bcb02d1cbf52dc02f1b1636df52d4a947), 19 notes each. These two processed electric tones are labelled Overdrive and Distortion in the app.
+
+All four sources are dedicated under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The isolated notes were trimmed, pitch-adjusted, levelled, faded and packed in ascending order into four-second mono slots at 32 kHz and encoded as 96 kbps MP3. The player interpolates the nearest recorded note for pitches between or beyond samples. The full 24-fret range is playable.
+
+### How the fallback synth works
 
 `audio.js` uses equal temperament, with A4 = 440 Hz: `f = 440 × 2^((midi − 69) / 12)`. A pluck combines up to 24 integer harmonics below the output's Nyquist limit. Pluck-position weights shape their amplitudes, broad resonances color the body, and higher harmonics decay faster than the fundamental. A short attack and release prevent sharp buffer boundaries. This is a synthesized approximation of a plucked guitar, not a recording of a particular instrument.
 
@@ -241,7 +250,9 @@ Chord-Note/
 ├── scales.js      # Scale families, rotations, pitch-set containment search
 ├── progressions.js # Pure key ranking, Roman degrees, ordered harmonic evidence
 ├── library.js     # Versioned local storage, validation, library mutations
-├── audio.js       # Pure plucked-string renderer and lazy Web Audio player
+├── samples/       # Four CC0 MP3 guitar banks
+├── tones.js       # Sample loading, consent, playback pitch conversion
+├── audio.js       # Plucked-string fallback and lazy Web Audio player
 ├── sequencer.js   # Ordered playback, absolute deadlines, cancellation, tempo
 ├── solo.js        # Pure seeded phrase generation, scale/chord rules, fingerings
 ├── solo-audio.js  # Local timeline mixing, audio-clock playback, cancellation
@@ -400,7 +411,7 @@ With Node.js installed, run the automated regression suite from the project fold
 node --test tests/*.test.cjs
 ```
 
-The 133 tests retain the original 150-position and 40-template regressions, and cover scale families, parent relationships, all 336 rooted collections, known-chord precedence, contextual naming, the exact screenshot fingering, and bilingual name search with exact and enharmonic tonics. Tuning tests cover 1,200 playable positions across eight profiles, independent open-note fixtures, Drop D isolation, open-tuning recognition, pitch-preserving example adaptation, invalid inputs, and saved tuning preferences. Progression tests cover all 12 transpositions of ii–V–I, natural/harmonic minor, relative-key alternatives, ordering, slash basses, chromatic roots, and every chord template in all 24 key comparisons. Exhaustive sweeps over all 4,096 pitch-class sets check strict-candidate coverage, complete scale containment/outside reporting, and that every derived candidate explains all selected pitches without silently inventing tones. This verifies consistency of the supported model, not universal correctness of every musical interpretation.
+The 137 tests retain the original 150-position and 40-template regressions, and cover scale families, parent relationships, all 336 rooted collections, known-chord precedence, contextual naming, the exact screenshot fingering, and bilingual name search with exact and enharmonic tonics. Tuning tests cover 1,200 playable positions across eight profiles, independent open-note fixtures, Drop D isolation, open-tuning recognition, pitch-preserving example adaptation, invalid inputs, and saved tuning preferences. Progression tests cover all 12 transpositions of ii–V–I, natural/harmonic minor, relative-key alternatives, ordering, slash basses, chromatic roots, and every chord template in all 24 key comparisons. Exhaustive sweeps over all 4,096 pitch-class sets check strict-candidate coverage, complete scale containment/outside reporting, and that every derived candidate explains all selected pitches without silently inventing tones. This verifies consistency of the supported model, not universal correctness of every musical interpretation.
 
 Library tests cover named chord/mixed-tuning progression round trips, exact alternative and composed interpretation recall across all eight tunings and both spellings, duplicate names, rename/delete/undo, stale-tab mutations, malformed/future schema preservation, blocked reads, failed writes, input bounds, and the 100-item / 16-step limits.
 
@@ -487,6 +498,7 @@ The site map lives under this project URL. No project-level `robots.txt` is prov
 | v0.6.2 | Six selectable solo techniques with matching TAB and playback | Implemented |
 | v0.6.3 | Multi-genre solo generation and independent note density | Implemented |
 | v0.6.4 | Saved solo playback, TAB recall and six-string phrasing | Implemented |
+| v0.6.5 | Sampled guitars and fretboard sequence shortcut | Implemented |
 | v0.6U | Local recording analysis, review, and shared-library saving | Experimental baseline implemented |
 | v0.7 | Microphone / connected guitar input | Research |
 | v0.8 | Audio-to-MIDI conversion | Research |

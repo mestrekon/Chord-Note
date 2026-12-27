@@ -73,7 +73,7 @@ const SoloAudio = (() => {
     if (peak > .85) for (let index = 0; index < samples.length; index++) samples[index] *= .85 / peak;
     return { samples, duration, sampleRate };
   }
-  function createPlayer({ instrument = GuitarAudio, createContext = () => {
+  function createPlayer({ prepare, instrument = GuitarAudio, createContext = () => {
     const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
     if (!Context) throw new Error("unsupported");
     return new Context({ latencyHint: "interactive" });
@@ -113,7 +113,9 @@ const SoloAudio = (() => {
         if (context.state !== "running") await context.resume();
         if (request !== token) return false;
         if (context.state !== "running") throw new Error("blocked");
-        const audio = await renderer(variant, { bpm, backing, synthesize: instrument.synthesize, cancelled: () => request !== token });
+        const synthesize = prepare ? await prepare(context, instrument.synthesize) : instrument.synthesize;
+        if (request !== token) return false;
+        const audio = await renderer(variant, { bpm, backing, synthesize, cancelled: () => request !== token });
         if (request !== token || !audio) return false;
         const buffer = context.createBuffer(1, audio.samples.length, audio.sampleRate);
         buffer.getChannelData(0).set(audio.samples);

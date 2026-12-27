@@ -68,7 +68,13 @@ h1 { font-size: clamp(1.85rem, 3vw, 2.65rem); line-height: 1.2; letter-spacing: 
 .tuning-notes { display: block; font-family: Consolas, "Courier New", monospace; font-size: .9375rem; letter-spacing: .03em; margin-top: 4px; overflow-wrap: anywhere; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .workspace { overflow: visible; }
-.workspace-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 26px 0; }
+.tone-picker { display: inline-flex; flex-direction: column; gap: 3px; color: var(--muted); font-size: .8125rem; max-width: 100%; }
+.tone-picker select { max-width: 100%; background: #121d16; color: var(--text); border: 1px solid #455548; padding: 7px 10px; border-radius: 8px; font: inherit; font-size: .94rem; min-height: 38px; }
+.solo-library-picker .tone-picker { margin-top: 14px; }
+.tone-status:not(:empty) { color: var(--accent); font-size: .875rem; margin-top: 10px; }
+.audio-information .quick-add { margin-left: auto; flex-shrink: 0; color: var(--accent); border-color: #c5ef8a55; }
+@media (max-width: 540px) { .audio-information .quick-add { width: 100%; } }
+.workspace-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 26px 0; }
 .section-heading { display: flex; gap: 12px; align-items: center; }
 .section-icon { font-size: 1.75rem; line-height: 1; color: var(--accent); }
 .quiet-tag { display: inline-block; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; font-size: .75rem; font-weight: 400; letter-spacing: 0; padding: 2px 7px; white-space: nowrap; }
@@ -97,8 +103,8 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .audio-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
 .audio-actions .button { min-height: 42px; }
 .audio-controls button[aria-pressed="true"] { color: var(--accent); border-color: #c5ef8a66; }
-.audio-information { margin-top: 11px; }
-.audio-hint { color: var(--muted); font-size: .875rem; }
+.audio-information { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; margin-top: 11px; }
+.audio-hint { flex: 1 1 300px; color: var(--muted); font-size: .875rem; }
 .audio-status { color: var(--accent); font-size: .875rem; margin-top: 7px; }
 .audio-status:empty { display: none; }
 .audio-volume { min-width: 0; flex: 0 1 260px; }
