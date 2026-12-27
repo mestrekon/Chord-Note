@@ -6,7 +6,7 @@
 
 Chord Note is a personal learning and portfolio project built with HTML, CSS, and vanilla JavaScript. It brings together an interest in music and a background in Data Science and Analytics. The long-term goal is an integrated music analysis tool; this release connects explainable chord recognition, scale and mode exploration, and ordered chord progressions.
 
-**Current release — Chord Note v0.6.3**
+**Current release — Chord Note v0.6.4**
 
 The opening animation shortens Chord Note to CNote in the header. It skips internal navigation and respects reduced motion preferences. Existing saved items and settings keep their original storage keys.
 
@@ -29,7 +29,7 @@ This release also includes the first **Solo workshop** prototype on a separate p
 - **Play all** strums selected strings low to high, including doublings and sparse shapes; analysis never adds unplayed chord tones to playback.
 - Mute, Stop, collapsible keyboard-accessible volume controls, and persisted sound preferences.
 - Browser-generated guitar-like plucks with no audio-file downloads, external audio libraries, or microphone access.
-- A named browser-local library for up to 100 chords and progressions, available from the header.
+- A named browser-local library for up to 100 chords, progressions and solos, available from the header.
 - Load saved chords, append saved progressions, rename entries, and undo the last deletion during the current session.
 - Saved mixed-tuning sequences preserve their order, individual interpretations, and inspected progression key.
 - Four/six-card chord interpretation view at the top of the chord panel, sorted by concise names within known and composed groups.
@@ -85,7 +85,7 @@ The recording page is `songs.html`, and the separate solo workshop is `solo.html
 5. Press **Listen** on a card. Enable/disable **Listen with chord backing** to compare the solo alone and over the captured progression. Backing preserves each step's actual selected notes and tuning, including omissions, doublings, slash basses, and mixed tunings. It never completes an inferred chord.
 6. Expand **Guitar TAB**. The top row is string 1; labels show captured open-string pitches. Each column is an eighth note or, at Fast speed, a sixteenth note. Fret numbers mark note attacks, `r` marks a rest, and dashes have no new attack. The beat cursor follows the audio clock; the sounding fret stays highlighted for its event duration.
 
-Solo fingerings use strings 1–4 and frets 5–12 in the currently selected guitar tuning. Each alternative has its own notes, durations, and rests. These are practice suggestions, not an ergonomic or aesthetic guarantee. The prototype has no MIDI export or saved-solo format. Generated solos stay in memory and disappear on reload. The explicitly transferred input sequence stays in session storage for this tab. Return links restore that working sequence atomically; an ordinary main-page reload still resets unsaved work. Existing saved chords/progressions retain their format.
+Solo fingerings can use all six strings and frets 5–12 in the currently selected guitar tuning. Each alternative has its own notes, durations, and rests. These are practice suggestions, not an ergonomic or aesthetic guarantee. A moving pitch target and a soft penalty for staying on one string encourage variety without requiring every string. Unsaved solos disappear on reload. The explicitly transferred input sequence stays in session storage for this tab. Return links restore that working sequence atomically; an ordinary main-page reload still resets unsaved work. Existing saved chords/progressions retain their format.
 
 **Genre and solo speed** are independent of backing tempo. Select any combination or leave all four unchecked. Rock favors roots and fifths, Blues favors minor thirds, fourths, tritones and minor sevenths, Metal favors wider moves and root accents, and Jazz favors thirds, sevenths and offbeat accents. The generator averages preferences equally before scoring playable notes within the scale. These are stylistic hints, not genre classifiers.
 
@@ -209,6 +209,10 @@ Loading examples or saved shapes does not automatically play them. Use **Play al
 `audio.js` uses equal temperament, with A4 = 440 Hz: `f = 440 × 2^((midi − 69) / 12)`. A pluck combines up to 24 integer harmonics below the output's Nyquist limit. Pluck-position weights shape their amplitudes, broad resonances color the body, and higher harmonics decay faster than the fundamental. A short attack and release prevent sharp buffer boundaries. This is a synthesized approximation of a plucked guitar, not a recording of a particular instrument.
 
 The renderer uses the actual output sample rate and normalizes each buffer to a bounded peak. Playback uses reusable [AudioBuffer data and one-shot source nodes](https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode), per-string gain envelopes, a master volume, and a compressor. Up to six string voices can play; replacing a string stops its previous voice. A 24-pitch LRU cache bounds in-memory buffers and is cleared when the page is left. Pending resume requests are invalidated on Stop/Mute so delayed activation cannot unexpectedly play old notes. The context is created/resumed from the user's playback gesture, following the [Web Audio API](https://www.w3.org/TR/webaudio/) and its [resume lifecycle](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/resume).
+
+### Save and replay a solo
+
+Choose **Save solo** on any generated card and give it a name. Open **Saved library → Solos → Listen and view TAB** to replay it without replacing your working progression. Each entry preserves the actual string, fret, duration, accent and technique of each event, plus rests, guitar tuning, backing chord snapshots, tempo, genres, speed and the backing toggle. Playback reconstructs pitches directly from the saved positions. It does not rerun the generator or store audio files. Solos share the same local capacity and rename, delete and undo controls as other entries.
 
 ### Save chords and progressions
 
@@ -396,7 +400,7 @@ With Node.js installed, run the automated regression suite from the project fold
 node --test tests/*.test.cjs
 ```
 
-The 130 tests retain the original 150-position and 40-template regressions, and cover scale families, parent relationships, all 336 rooted collections, known-chord precedence, contextual naming, the exact screenshot fingering, and bilingual name search with exact and enharmonic tonics. Tuning tests cover 1,200 playable positions across eight profiles, independent open-note fixtures, Drop D isolation, open-tuning recognition, pitch-preserving example adaptation, invalid inputs, and saved tuning preferences. Progression tests cover all 12 transpositions of ii–V–I, natural/harmonic minor, relative-key alternatives, ordering, slash basses, chromatic roots, and every chord template in all 24 key comparisons. Exhaustive sweeps over all 4,096 pitch-class sets check strict-candidate coverage, complete scale containment/outside reporting, and that every derived candidate explains all selected pitches without silently inventing tones. This verifies consistency of the supported model, not universal correctness of every musical interpretation.
+The 133 tests retain the original 150-position and 40-template regressions, and cover scale families, parent relationships, all 336 rooted collections, known-chord precedence, contextual naming, the exact screenshot fingering, and bilingual name search with exact and enharmonic tonics. Tuning tests cover 1,200 playable positions across eight profiles, independent open-note fixtures, Drop D isolation, open-tuning recognition, pitch-preserving example adaptation, invalid inputs, and saved tuning preferences. Progression tests cover all 12 transpositions of ii–V–I, natural/harmonic minor, relative-key alternatives, ordering, slash basses, chromatic roots, and every chord template in all 24 key comparisons. Exhaustive sweeps over all 4,096 pitch-class sets check strict-candidate coverage, complete scale containment/outside reporting, and that every derived candidate explains all selected pitches without silently inventing tones. This verifies consistency of the supported model, not universal correctness of every musical interpretation.
 
 Library tests cover named chord/mixed-tuning progression round trips, exact alternative and composed interpretation recall across all eight tunings and both spellings, duplicate names, rename/delete/undo, stale-tab mutations, malformed/future schema preservation, blocked reads, failed writes, input bounds, and the 100-item / 16-step limits.
 
@@ -482,6 +486,7 @@ The site map lives under this project URL. No project-level `robots.txt` is prov
 | v0.6.1 | Chord Note branding and animated wordmark | Implemented |
 | v0.6.2 | Six selectable solo techniques with matching TAB and playback | Implemented |
 | v0.6.3 | Multi-genre solo generation and independent note density | Implemented |
+| v0.6.4 | Saved solo playback, TAB recall and six-string phrasing | Implemented |
 | v0.6U | Local recording analysis, review, and shared-library saving | Experimental baseline implemented |
 | v0.7 | Microphone / connected guitar input | Research |
 | v0.8 | Audio-to-MIDI conversion | Research |

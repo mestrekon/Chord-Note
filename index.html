@@ -31,17 +31,20 @@
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c5ef8a'/%3E%3Cpath d='M20 12v40m12-40v40m12-40v40M12 24h40M12 40h40' stroke='%23101714' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23101714'/%3E%3C/svg%3E">
   <!-- Bump all asset versions together when publishing to avoid mixed cached releases. -->
-  <link rel="stylesheet" href="./style.css?v=0.6.3">
-  <script src="./chords.js?v=0.6.3" defer></script>
-  <script src="./scales.js?v=0.6.3" defer></script>
-  <script src="./progressions.js?v=0.6.3" defer></script>
-  <script src="./library.js?v=0.6.3" defer></script>
-  <script src="./audio.js?v=0.6.3" defer></script>
-  <script src="./sequencer.js?v=0.6.3" defer></script>
-  <script src="./guitar.js?v=0.6.3" defer></script>
-  <script src="./workspace-transfer.js?v=0.6.3" defer></script>
-  <script src="./script.js?v=0.6.3" defer></script>
-  <script src="./intro.js?v=0.6.3" defer></script>
+  <link rel="stylesheet" href="./style.css?v=0.6.4">
+  <script src="./chords.js?v=0.6.4" defer></script>
+  <script src="./scales.js?v=0.6.4" defer></script>
+  <script src="./progressions.js?v=0.6.4" defer></script>
+  <script src="./library.js?v=0.6.4" defer></script>
+  <script src="./audio.js?v=0.6.4" defer></script>
+  <script src="./sequencer.js?v=0.6.4" defer></script>
+  <script src="./guitar.js?v=0.6.4" defer></script>
+  <script src="./workspace-transfer.js?v=0.6.4" defer></script>
+  <script src="./solo.js?v=0.6.4" defer></script>
+  <script src="./solo-audio.js?v=0.6.4" defer></script>
+  <script src="./solo-ui.js?v=0.6.4" defer></script>
+  <script src="./script.js?v=0.6.4" defer></script>
+  <script src="./intro.js?v=0.6.4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#workspace" data-i18n="skip">Klavyeye geç</a>
@@ -53,7 +56,7 @@
     <a class="page-switch" id="song-page-link" href="./songs.html" title="Şarkı analizi" aria-label="Şarkı analizi"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 17V5l10-2v12M10 9l10-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.5" cy="17.5" rx="3.5" ry="2.5" stroke="currentColor" stroke-width="1.7"/><ellipse cx="16.5" cy="15.5" rx="3.5" ry="2.5" stroke="currentColor" stroke-width="1.7"/></svg></a>
     <a class="page-switch solo-switch" id="solo-page-link" data-solo-launch href="./solo.html?source=workspace" title="Solo atölyesi" aria-label="Solo atölyesi"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 29c-4 4-4 9 0 12s10 2 14-2c3-3 3-6 6-7l-7-8c-2 3-6 2-9 3l-4 2Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="15" cy="33" r="3.4" fill="currentColor" opacity=".55"/><path d="m10 38 17-18 5-6 4 4-6 5-17 18M28 18l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M37 2v18M28 11h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
     <nav class="library-nav" aria-label="Kayıtlar / Library"><button type="button" class="button button-secondary" id="library-toggle" aria-controls="saved-library" aria-expanded="false"><span data-i18n="savedLibrary">Kaydedilenler</span><span class="library-count" id="library-count">0</span></button></nav>
-    <div class="header-meta"><span class="version">v0.6.3 <span data-i18n="version">Solo atölyesi</span></span>
+    <div class="header-meta"><span class="version">v0.6.4 <span data-i18n="version">Solo atölyesi</span></span>
       <div class="segmented language-switch" role="group" aria-label="Dil / Language">
         <button type="button" data-language="tr" aria-pressed="true" lang="tr">TR</button>
         <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
@@ -65,7 +68,7 @@
     <section class="saved-library panel" id="saved-library" aria-labelledby="library-title" hidden>
       <div class="result-heading"><div><p class="eyebrow" data-i18n="libraryEyebrow">MÜZİK DEFTERİN</p><h2 id="library-title" tabindex="-1" data-i18n="libraryTitle">Kaydedilen akorlar ve progresyonlar</h2></div><button type="button" class="button button-quiet" id="library-close" data-i18n="closeLibrary">Kapat</button></div>
       <p class="library-intro" data-i18n="libraryLocal">Kayıtlar bu cihaz ve tarayıcıda saklanır. Tarayıcı verilerini temizlemek kayıtları siler; cihazlar arasında eşitlenmez.</p>
-      <div class="library-toolbar"><div class="segmented" id="library-filters" role="group" aria-label="Kayıt türü"><button type="button" data-library-filter="all" aria-pressed="true" data-i18n="libraryAll">Tümü</button><button type="button" data-library-filter="chord" aria-pressed="false" data-i18n="libraryChords">Akorlar</button><button type="button" data-library-filter="progression" aria-pressed="false" data-i18n="libraryProgressions">Progresyonlar</button></div><span id="library-capacity" class="small-label"></span></div>
+      <div class="library-toolbar"><div class="segmented" id="library-filters" role="group" aria-label="Kayıt türü"><button type="button" data-library-filter="all" aria-pressed="true" data-i18n="libraryAll">Tümü</button><button type="button" data-library-filter="chord" aria-pressed="false" data-i18n="libraryChords">Akorlar</button><button type="button" data-library-filter="progression" aria-pressed="false" data-i18n="libraryProgressions">Progresyonlar</button><button type="button" data-library-filter="solo" aria-pressed="false" data-i18n="librarySolos">Sololar</button></div><span id="library-capacity" class="small-label"></span></div>
       <p class="library-notice" id="library-notice" role="status"></p><button type="button" class="button button-secondary" id="library-undo" data-i18n="undoLibraryDelete" hidden>Silme işlemini geri al</button>
       <p class="library-empty" id="library-empty" data-i18n="libraryEmpty">Henüz kayıt yok. Akor analizi bölümünden bir akoru veya progresyon bölümünden dizini kaydet.</p>
       <ul class="library-list" id="library-list" aria-label="Kaydedilen kayıtlar"></ul>
@@ -189,6 +192,13 @@
   </main>
   <footer class="site-footer shell"><p><span class="footer-brand">Chord Note</span><span data-i18n="footer">Merakla tasarlandı. Müzikle gelişiyor.</span></p><span data-i18n="local">Tamamen tarayıcında çalışır.</span></footer>
   <div id="status-message" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="solo-viewer" aria-labelledby="saved-solo-title">
+    <div class="result-heading">
+      <h2 id="saved-solo-title"></h2>
+      <button type="button" class="button button-secondary" data-i18n="closeLibrary">Kapat</button>
+    </div>
+    <div id="saved-solo-player"></div>
+  </dialog>
   <dialog class="library-dialog" id="library-dialog" aria-labelledby="library-dialog-title"><form id="library-form"><h2 id="library-dialog-title">Kaydet</h2><p class="library-dialog-preview" id="library-dialog-preview"></p><label for="library-name" data-i18n="libraryName">Kayıt adı</label><input id="library-name" type="text" required maxlength="80" autocomplete="off" aria-describedby="library-form-error"><p class="library-form-error" id="library-form-error" role="alert"></p><div class="library-dialog-actions"><button type="button" class="button button-quiet" id="library-cancel" data-i18n="libraryCancel">Vazgeç</button><button type="submit" class="button button-primary" id="library-submit" data-i18n="librarySave">Kaydet</button></div></form></dialog>
   <noscript><p class="noscript">Chord Note için JavaScript'i etkinleştir. / Enable JavaScript to use Chord Note.</p></noscript>
 </body>

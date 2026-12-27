@@ -1,5 +1,5 @@
 "use strict";
-importScripts("./song-analyzer.js?v=0.6.3");
+importScripts("./song-analyzer.js?v=0.6.4");
 self.onmessage = async event => {
   try {
     const result = await SongAnalyzer.analyze(event.data.samples, event.data.sampleRate, progress => self.postMessage({ progress }));

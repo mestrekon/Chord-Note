@@ -21,14 +21,59 @@ const SavedLibrary = (() => {
       contextId: value.contextId, accidental: value.accidental, label: value.label };
   }
 
+  // Store the performed phrase, not a seed. MIDI and backing are derived
+  // from the saved frets and tunings when the viewer opens.
+  function soloSnapshot(solo, stepCount) {
+    if (!solo || ![4,8].includes(solo.bars) || stepCount > solo.bars ||
+        !["melodic","flowing","rhythmic"].includes(solo.id) ||
+        !Number.isInteger(solo.bpm) || solo.bpm < 40 || solo.bpm > 200 ||
+        !text(solo.tuningId,40) || !["sharp","flat"].includes(solo.accidental) ||
+        !["slow","medium","fast"].includes(solo.speed) || typeof solo.backing !== "boolean" ||
+        !Array.isArray(solo.genres) || solo.genres.length > 4 ||
+        !solo.genres.every(id => ["Rock","Blues","Jazz","Metal"].includes(id)) ||
+        !Array.isArray(solo.events) || solo.events.length > solo.bars * 16) fail("format");
+    let tick = 0;
+    const events = [];
+    for (const entry of solo.events) {
+      if (!entry) fail("format");
+      const {durationTicks, stringNumber, fret, technique, fromFret, accent} = entry;
+      const unit = solo.speed === "fast" ? 2 : 1;
+      if (!Number.isFinite(durationTicks) || durationTicks <= 0 ||
+          !Number.isInteger(durationTicks * unit) || tick % 8 + durationTicks > 8) fail("format");
+      const event = { tick, bar: Math.floor(tick/8), durationTicks, stringNumber, fret };
+      if (fret === null) {
+        if (stringNumber !== null || technique !== undefined) fail("format");
+      } else {
+        if (!Number.isInteger(stringNumber) || stringNumber < 1 || stringNumber > 6 ||
+            !Number.isInteger(fret) || fret < 0 || fret > 24) fail("format");
+        if (technique !== undefined) {
+          if (!["hammer","pull","slide","bend","mute","vibrato"].includes(technique) ||
+              !Number.isInteger(fromFret) || fromFret < 0 || fromFret > 24) fail("format");
+          event.technique = technique;
+          event.fromFret = fromFret;
+        }
+        if (accent !== undefined) {
+          if (!Number.isFinite(accent) || accent <= 0 || accent > 2) fail("format");
+          event.accent = accent;
+        }
+      }
+      events.push(event);
+      tick += durationTicks;
+    }
+    if (tick !== solo.bars * 8 || !events.some(e => e.fret !== null)) fail("format");
+    return { id:solo.id, bars:solo.bars, bpm:solo.bpm, tuningId:solo.tuningId, accidental:solo.accidental,
+      speed:solo.speed, genres:[...solo.genres], backing:solo.backing, events };
+  }
+
   function item(value) {
     if (!value || !text(value.id, 100) || !/^[a-zA-Z0-9_-]+$/.test(value.id)) fail("format");
-    if (!["chord", "progression"].includes(value.kind) || !text(value.title, 80)) fail("format");
+    if (!["chord", "progression", "solo"].includes(value.kind) || !text(value.title, 80)) fail("format");
     if (!Number.isSafeInteger(value.createdAt) || value.createdAt < 0 || !Number.isSafeInteger(value.updatedAt) || value.updatedAt < value.createdAt) fail("format");
     if (!Array.isArray(value.steps) || value.steps.length < 1 || value.steps.length > 16 || value.kind === "chord" && value.steps.length !== 1) fail("format");
     if (value.keyId !== null && (typeof value.keyId !== "string" || !/^(?:[0-9]|1[01]):(?:major|minor)$/.test(value.keyId))) fail("format");
     const record = { id: value.id, kind: value.kind, title: value.title.trim(), createdAt: value.createdAt,
       updatedAt: value.updatedAt, steps: Array.from(value.steps, snapshot), keyId: value.keyId };
+    if (record.kind === "solo") record.solo = soloSnapshot(value.solo, record.steps.length);
     if (value.source !== undefined) {
       if (!value.source || !text(value.source.file, 180)) fail("format");
       const source = { file: value.source.file, url: null };

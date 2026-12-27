@@ -58,9 +58,9 @@ const SoloGenerator = (() => {
   }
   function positions(scale, tuning) {
     const result = [];
-    // A bounded lead register on strings 1–4, frets 5–12. These are suggestions,
+    // A bounded lead register on all six strings, frets 5–12. These are suggestions,
     // not an assertion that every transition suits every player's technique.
-    tuning.slice(0, 4).forEach((open, index) => {
+    tuning.forEach((open, index) => {
       for (let fret = 5; fret <= 12; fret++) if (scale.includes((open + fret) % 12)) result.push({ midi: open + fret, stringNumber: index + 1, fret });
     });
     return result;
@@ -120,9 +120,18 @@ const SoloGenerator = (() => {
       const rng = random((seed + Math.imul(variantIndex + 1, 2654435761)) >>> 0);
       const events = [];
       let previous = null;
+      // Start phrases in different registers. A soft contour nudges later
+      // notes across the neck without imposing any string quota.
+      const startString = Math.floor(rng() * 6);
+      let anchor = tuning[startString] + 8;
+      let sameString = 0;
       const motif = Array.from({ length: 4 }, () => rng() < .5 ? -1 : 1);
       for (let bar = 0; bar < bars; bar++) {
         const step = steps[bar % steps.length];
+        if (bar > 0) {
+          const shift = (rng() < .5 ? -1 : 1) * (5 + rng() * 6);
+          anchor = Math.max(tuning[5] + 6, Math.min(tuning[0] + 10, previous.midi + shift));
+        }
         const common = step.pitchClasses.filter(pitch => scale.includes(pitch));
         const plan = phraseRhythm({ ...profile, restChance: profile.restChance * style.rests }, speed, rng);
         plan.forEach((event, eventIndex) => {
@@ -136,18 +145,22 @@ const SoloGenerator = (() => {
             const target = common.includes(step.root) ? step.root : common[0];
             candidates = candidates.filter(position => position.midi % 12 === target);
           }
-          const desired = previous ? previous.midi + direction * profile.motion * style.motion * (strong ? 1 : 2) : tuning[1] + 7 + variantIndex;
+          const desired = previous ? previous.midi + direction * profile.motion * style.motion * (strong ? 1 : 2) : anchor;
           const ranked = candidates.map(position => {
             const jump = previous ? Math.abs(position.midi - previous.midi) : 0;
             const travel = previous ? Math.abs(position.fret - previous.fret) * .45 + Math.abs(position.stringNumber - previous.stringNumber) * 1.1 : 0;
             const interval = (position.midi - step.root + 12) % 12;
-            const cost = Math.abs(position.midi - desired) - style.bonus[interval] + travel + Math.max(0, jump - 5) * 3 + (jump === 0 ? 1.7 : 0) + rng() * 1.8;
+            const repeat = previous?.stringNumber === position.stringNumber ? Math.min(6, sameString * 1.35) : 0;
+            const contour = Math.abs(position.midi - anchor) * (event.tick === 0 ? .95 : .38);
+            const cost = Math.abs(position.midi - desired) + contour + repeat - style.bonus[interval]
+              + travel + Math.max(0, jump - 5) * 2 + (jump === 0 ? 3 : 0) + rng() * 2.4;
             return { ...position, cost };
           }).sort((a, b) => a.cost - b.cost);
           const chosen = ranked[0];
           if (!chosen) throw new SoloError("register");
           events.push({ tick, durationTicks: event.durationTicks, midi: chosen.midi, stringNumber: chosen.stringNumber, fret: chosen.fret, bar });
           if (input.genres?.length) events.at(-1).accent = Number.isInteger(event.tick) ? style.accents[event.tick] : .9;
+          sameString = previous?.stringNumber === chosen.stringNumber ? sameString + 1 : 1;
           previous = chosen;
         });
       }

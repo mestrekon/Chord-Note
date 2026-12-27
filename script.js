@@ -18,7 +18,7 @@ const translations = {
     audioMutedHint: "Ses kapalı. Dinlemek için Sesi aç düğmesine bas.", audioZeroHint: "Ses düzeyi 0. Dinlemek için ses düzeyini artır.",
     audioPreparing: "Ses hazırlanıyor…", audioPlaying: count => `${count} tel çalınıyor.`,
     audioErrors: { unsupported: "Bu tarayıcı ses çalmayı desteklemiyor. Güncel bir tarayıcıyla deneyebilirsin.", blocked: "Ses başlatılamadı. Hepsini çal düğmesine tekrar bas; tarayıcının bu sekme için ses iznini kontrol et." },
-    savedLibrary: "Kaydedilenler", libraryEyebrow: "MÜZİK DEFTERİN", libraryTitle: "Kaydedilen akorlar ve progresyonlar", closeLibrary: "Kapat",
+    savedLibrary: "Kaydedilenler", libraryEyebrow: "MÜZİK DEFTERİN", libraryTitle: "Kayıt kitaplığı", librarySolos:"Sololar", openSolo:"Dinle ve TAB’ı gör", closeLibrary: "Kapat",
     libraryLocal: "Kayıtlar bu cihaz ve tarayıcıda saklanır. Tarayıcı verilerini temizlemek kayıtları siler; cihazlar arasında eşitlenmez.",
     libraryAll: "Tümü", libraryChords: "Akorlar", libraryProgressions: "Progresyonlar", libraryFilters: "Kayıt türü",
     libraryEmpty: "Henüz kayıt yok. Akor analizi bölümünden bir akoru veya progresyon bölümünden dizini kaydet.", libraryFilterEmpty: "Bu türde henüz kayıt yok.",
@@ -114,7 +114,7 @@ const translations = {
     audioMutedHint: "Sound is muted. Press Unmute to listen.", audioZeroHint: "Volume is 0. Increase the volume to listen.",
     audioPreparing: "Preparing audio…", audioPlaying: count => `Playing ${count} ${count === 1 ? "string" : "strings"}.`,
     audioErrors: { unsupported: "Audio playback is unavailable in this browser. Try a current browser.", blocked: "Could not start audio. Press Play all again and check this tab’s browser sound permission." },
-    savedLibrary: "Saved library", libraryEyebrow: "YOUR MUSIC NOTEBOOK", libraryTitle: "Saved chords and progressions", closeLibrary: "Close",
+    savedLibrary: "Saved library", libraryEyebrow: "YOUR MUSIC NOTEBOOK", libraryTitle: "Saved music", librarySolos:"Solos", openSolo:"Listen and view TAB", closeLibrary: "Close",
     libraryLocal: "Saved in this browser on this device. Clearing browser data removes your library; it does not sync between devices.",
     libraryAll: "All", libraryChords: "Chords", libraryProgressions: "Progressions", libraryFilters: "Saved item type",
     libraryEmpty: "Nothing saved yet. Save a chord from Chord analysis or a sequence from Chord progression.", libraryFilterEmpty: "No saved items of this type yet.",
@@ -592,12 +592,14 @@ function renderSavedLibrary() {
     const card = makeElement("li", "library-card");
     card.dataset.libraryId = item.id;
     const heading = makeElement("div", "library-card-heading");
-    heading.append(makeElement("span", "quiet-tag", t(item.kind === "chord" ? "libraryChord" : "libraryProgression")), makeElement("h3", "", item.title));
+    heading.append(makeElement("span", "quiet-tag", item.kind === "solo" ? "Solo" : t(item.kind === "chord" ? "libraryChord" : "libraryProgression")), makeElement("h3", "", item.title));
     const symbols = item.steps.map(step => step.label).join(" → ");
     const tunings = [...new Set(item.steps.map(step => Tunings.find(tuning => tuning.id === step.tuningId)?.names[state.language] ?? step.tuningId))];
-    const details = [item.kind === "progression" ? t("librarySteps", item.steps.length) : "", tunings.join(" / ")].filter(Boolean).join(" · ");
+    const details = item.solo
+      ? [item.solo.bpm+" BPM", Tunings.find(t => t.id === item.solo.tuningId)?.names[state.language], ...item.solo.genres].join(" · ")
+      : [item.kind === "progression" ? t("librarySteps", item.steps.length) : "", tunings.join(" / ")].filter(Boolean).join(" · ");
     const actions = makeElement("div", "library-card-actions");
-    [["load", item.kind === "chord" ? "libraryLoad" : "libraryAppend"], ["rename", "libraryRename"], ["delete", "libraryDelete"]].forEach(([action, label]) => {
+    [["load", item.kind === "solo" ? "openSolo" : item.kind === "chord" ? "libraryLoad" : "libraryAppend"], ["rename", "libraryRename"], ["delete", "libraryDelete"]].forEach(([action, label]) => {
       const button = makeElement("button", `button ${action === "load" ? "button-secondary" : "button-quiet"}`, t(label));
       button.type = "button";
       button.dataset.libraryAction = action;
@@ -663,7 +665,46 @@ function openLibraryDialog(kind, existing = null) {
   elements.libraryName.select();
 }
 
+const soloViewer = document.querySelector("#solo-viewer");
+let savedPlayer = null;
+soloViewer.querySelector("button").addEventListener("click", () => soloViewer.close());
+soloViewer.addEventListener("close", () => {
+  savedPlayer?.dispose();
+  savedPlayer = null;
+  document.querySelector("#saved-solo-player").replaceChildren();
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) savedPlayer?.stop(); });
+window.addEventListener("pagehide", () => savedPlayer?.stop());
+
+function openSavedSolo(item) {
+  const solo = item.solo;
+  const tuning = getTuning(solo.tuningId);
+  const steps = item.steps.map(step => ({
+    label:step.label, notes:getSelectedNotes(step.selection,step.accidental,step.tuningId)
+  }));
+  const events = solo.events.map(e => ({
+    ...e, midi:e.fret === null ? null : tuning.midi[e.stringNumber-1] + e.fret
+  }));
+  const backing = Array.from({length:solo.bars}, (_,bar) => ({
+    tick:bar*8, durationTicks:8, notes:steps[bar % steps.length].notes
+  }));
+  if (sequencePlayer.active()) sequencePlayer.stop();
+  audioPlayer.stop();
+  document.querySelector("#saved-solo-title").textContent = item.title;
+  let muted = state.audioMuted;
+  savedPlayer = SoloWorkspace.create({
+    host:document.querySelector("#saved-solo-player"),
+    saved:{...solo,events,withBacking:solo.backing,totalTicks:solo.bars*8,backing},
+    getSnapshot:() => ({steps, tuning, language:state.language, accidental:solo.accidental,
+      bpm:solo.bpm, volume:state.audioVolume, muted}),
+    beforePlay(){},
+    onMute(){ muted = !muted; }
+  });
+  soloViewer.showModal();
+}
+
 function loadLibraryItem(item) {
+  if (item.kind === "solo") return openSavedSolo(item);
   if (item.kind === "progression" && state.progression.length + item.steps.length > progressionLimit) throw new SavedLibrary.LibraryError("full");
   // Decode every step before changing anything: an unavailable reading must
   // not leave a partially restored sequence or silently become another chord.
@@ -1510,4 +1551,7 @@ if (new URLSearchParams(location.search).get("from") === "solo") {
 }
 buildFretboard();
 render();
-if (location.hash === "#saved-library") setLibraryOpen(true, false);
+if (location.hash === "#saved-library") {
+  if (new URLSearchParams(location.search).get("view") === "solos") library.filter = "solo";
+  setLibraryOpen(true, false);
+}

@@ -11,14 +11,14 @@ const SoloWorkspace = (() => {
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Aynı telde üst perdeye parmağınla vur.", pull:"Parmağını çekerek alt perdeyi duyur.", slide:"Aynı telde hedef perdeye kay.", bend:"İlk perdedeki teli ikinci perdenin sesine kadar bük.", vibrato:"Notayı tutarken teli hafifçe titreştir.", mute:"Avuç kenarını köprüye yaslayarak sesi kısalt."},
       plain: "Düz çalım",
-      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.6.3", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
+      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.6.4", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
       root: "Gamın toniği", scale: "Gam / mod", bars: "Uzunluk", tempo: "Tempo (BPM)", barOption: n=>`${n} ölçü`, backing: "Akor eşliğiyle dinle", generate: "Üç solo üret", again: "Yeni alternatifler üret", stop: "Soloyu durdur", mute: "Sesi kapat", unmute: "Sesi aç",
       hint: "4/4 · Her akor 1 ölçü. Kısa dizi baştan tekrarlanır. Solo, seçili gitar akordunda 5–12. perdeleri kullanır. Tempo ve ses düzeyi gitar çalışma alanıyla ortaktır.",
       empty: "Gitar çalışma alanında bir dizi oluştur veya bu sayfadan kaydedilmiş bir dizi seç.", ready: "Gamını ve uzunluğu seçip üç alternatif üretebilirsin.", changed: "Dizi, akort veya solo ayarları değişti. Güncel girişlerle yeniden üret.",
       melodic: "Melodik", flowing: "Akıcı", rhythmic: "Ritmik", melodicHint: "Daha uzun notalar ve sakin hareketler.", flowingHint: "Daha sık notalar ve küçük melodik hareketler.", rhythmicHint: "Kısa cümleler, suslar ve değişen süreler.",
-      play: "Dinle", tab: "Gitar TAB", legend: "Sayı = perde, r = sus, çizgi = yeni nota yok. Notalar bir sonraki olaya kadar kendi süreleriyle çalar. İlk satır 1. tel; yanındaki adlar açık tel sesleridir.",
+      saveSolo: "Soloyu kaydet", play: "Dinle", tab: "Gitar TAB", legend: "Sayı = perde, r = sus, çizgi = yeni nota yok. Notalar bir sonraki olaya kadar kendi süreleriyle çalar. İlk satır 1. tel; yanındaki adlar açık tel sesleridir.",
       note: "Nota", rest: "Sus", beat: "Vuruş", duration: n=>`${n} vuruş`, barLabel: (n,name)=>`${n}. ölçü · ${name}`, summary: (n,bpm,tuning)=>`${n} ölçü · ${bpm} BPM · ${tuning}`, noteCount: n=>`${n} nota`,
-      generated: "Üç alternatif hazır. Bunlar düzenlenebilir çalışma fikirleridir; çalınabilirlik ve müzikal tercihlerini kontrol et. Bu prototip soloları saklamaz; sayfa yenilenince sıfırlanır.",
+      generated: "Üç alternatif hazır. Beğendiğin soloyu kaydet. Kaydedilmeyenler sayfa yenilendiğinde silinir.",
       warnings: names=>`Gamın dışında akor sesleri var: ${names}. Solo seçilen gamda kalır; güçlü vuruşlarda ortak sesleri hedefler.`,
       preparing: "Solo sesi hazırlanıyor…", playing: (name,n,total)=>`Çalınıyor: ${name} · ${n} / ${total}. ölçü`, complete: "Solo tamamlandı.", stopped: "Solo durduruldu.", muted: "Ses kapalı. Dinlemek için sesi aç.", zero: "Ses düzeyi sıfır. Ses ayarını yükselt.",
       errors: { empty:"Önce diziye en az bir akor ekle.", length:"Seçilen ölçü sayısı en az akor sayısı kadar olmalı. Bu prototip en fazla 8 akor kullanır; daha uzun diziyi kısalt.", overlap:"En az bir akorun seçilen gamla ortak sesi yok. Başka bir gam seç.", register:"Seçilen gam ve akort için bu perde aralığında uygun nota bulunamadı.", tempo:"Tempo 40–200 arasında bir tam sayı olmalı.", blocked:"Ses başlatılamadı. Yeniden Dinle düğmesine basıp tarayıcının ses iznini kontrol et.", unsupported:"Bu tarayıcı ses çalmayı desteklemiyor.", generic:"Solo oluşturulamadı. Gamı ve diziyi kontrol et." }
@@ -32,20 +32,20 @@ const SoloWorkspace = (() => {
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Tap a higher fret on the same string.", pull:"Pull off to a lower fret on the same string.", slide:"Glide along the string to the target fret.", bend:"Bend the first fret to the pitch of the second.", vibrato:"Gently vary the pitch of a held note.", mute:"Rest your palm near the bridge to shorten the note."},
       plain: "Plain picking",
-      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.6.3", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
+      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.6.4", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
       root: "Scale tonic", scale: "Scale / mode", bars: "Length", tempo: "Tempo (BPM)", barOption: n=>`${n} bars`, backing: "Listen with chord backing", generate: "Generate three solos", again: "Generate new alternatives", stop: "Stop solo", mute: "Mute", unmute: "Unmute",
       hint: "4/4 · One chord per bar. Short sequences repeat. The solo uses frets 5–12 in the selected guitar tuning. Tempo and volume are shared with the guitar workspace.",
       empty: "Build a sequence in the guitar workspace, or select a saved sequence on this page.", ready: "Choose a scale and length, then generate three alternatives.", changed: "The sequence, tuning, or solo settings changed. Generate again with the current inputs.",
       melodic: "Melodic", flowing: "Flowing", rhythmic: "Rhythmic", melodicHint: "Longer notes and calmer movement.", flowingHint: "More notes and small melodic movements.", rhythmicHint: "Short phrases, rests, and varied durations.",
-      play: "Listen", tab: "Guitar TAB", legend: "Number = fret, r = rest, dash = no new note. Notes follow their event durations until the next event. String 1 is the top row; labels show open-string pitches.",
+      saveSolo: "Save solo", play: "Listen", tab: "Guitar TAB", legend: "Number = fret, r = rest, dash = no new note. Notes follow their event durations until the next event. String 1 is the top row; labels show open-string pitches.",
       note: "Note", rest: "Rest", beat: "Beat", duration: n=>`${n} beats`, barLabel: (n,name)=>`Bar ${n} · ${name}`, summary: (n,bpm,tuning)=>`${n} bars · ${bpm} BPM · ${tuning}`, noteCount: n=>`${n} notes`,
-      generated: "Three alternatives are ready. These are practice ideas; review their playability and musical fit. This prototype does not save solos; reloading clears them.",
+      generated: "Three ideas are ready. Save your favourites before reloading.",
       warnings: names=>`Some chord tones are outside the scale: ${names}. The solo stays in the chosen scale and targets shared tones on strong beats.`,
       preparing: "Preparing solo audio…", playing: (name,n,total)=>`Playing: ${name} · bar ${n} / ${total}`, complete: "Solo complete.", stopped: "Solo stopped.", muted: "Sound is muted. Unmute to listen.", zero: "Volume is zero. Raise the volume in the audio controls.",
       errors: { empty:"Add at least one chord to the sequence first.", length:"Choose at least as many bars as there are chords. This prototype supports up to 8 chords; shorten a longer sequence.", overlap:"At least one chord has no shared tones with this scale. Choose another scale.", register:"No suitable notes were found in this fret range for the selected scale and tuning.", tempo:"Tempo must be an integer from 40 to 200.", blocked:"Could not start sound. Press Listen again and check the browser's audio permission.", unsupported:"Audio playback is unavailable in this browser.", generic:"Could not generate solos. Check the scale and sequence." }
     }
   };
-  function create({ host, getSnapshot, beforePlay, onTempo, onMute, onPlayback = () => {} }) {
+  function create({ host, getSnapshot, beforePlay, onTempo, onMute, onSave, saved, onPlayback = () => {} }) {
     host.innerHTML = `<div class="result-heading"><div><p class="eyebrow" data-solo-copy="eyebrow"></p><h2 id="solo-title" data-solo-copy="title"></h2></div><span class="quiet-tag" data-solo-copy="prototype"></span></div>
       <p class="solo-intro" data-solo-copy="intro"></p>
       <div class="solo-controls"><label><span data-solo-copy="root"></span><select id="solo-root"></select></label><label><span data-solo-copy="scale"></span><select id="solo-scale"></select></label><label><span data-solo-copy="bars"></span><select id="solo-bars"><option value="4">4</option><option value="8">8</option></select></label><label><span data-solo-copy="tempo"></span><input id="solo-tempo" type="number" min="40" max="200" step="1" value="90" inputmode="numeric"></label></div>
@@ -190,7 +190,22 @@ const SoloWorkspace = (() => {
       for(const variant of results.variants) {
         const card=node("article","solo-card"), heading=node("div","solo-card-heading"), titles=node("div");
         titles.append(node("h3","",text(variant.id)),node("p","",text(`${variant.id}Hint`)));
-        const play=node("button","button button-primary",text("play"));play.type="button";play.dataset.soloPlay=variant.id;play.setAttribute("aria-label",`${text(variant.id)} · ${text("play")}`);heading.append(titles,play);
+        const play=node("button","button button-primary",text("play"));play.type="button";play.dataset.soloPlay=variant.id;play.setAttribute("aria-label",`${text(variant.id)} · ${text("play")}`);const actions = node("div","solo-card-actions");
+        actions.append(play);
+        if (onSave) {
+          const save = node("button","button button-secondary",text("saveSolo"));
+          save.type = "button";
+          save.setAttribute("aria-label", text(variant.id) + " · " + text("saveSolo"));
+          save.addEventListener("click", () => {
+            if (ui.tempo.getAttribute("aria-invalid") === "true") { ui.tempo.focus(); return; }
+            player.stop("idle");
+            onSave({ id:variant.id, bars:variant.bars, events:variant.events, genres:results.genres,
+              speed:results.speed, bpm:snapshot.bpm, tuningId:captured.tuning.id,
+              accidental:captured.accidental, backing:ui.backing.checked }, text(variant.id));
+          });
+          actions.append(save);
+        }
+        heading.append(titles,actions);
         const summary=node("p","solo-card-summary");summary.dataset.soloSummary=variant.id;
         const details=node("details","solo-tab");details.open=expanded.has(variant.id);details.append(node("summary","",`${text("tab")} · ${text("noteCount",variant.events.filter(event=>event.midi!==null).length)}`),node("p","solo-hint",text(results.speed==="fast"?"fastGrid":"normalGrid")+" "+text("legend")),renderTab(variant));
         const used = new Set(variant.events.map(e => e.technique).filter(Boolean));
@@ -277,6 +292,17 @@ const SoloWorkspace = (() => {
       beforePlay();syncAudio();const details=button.closest("article").querySelector("details");details.open=true;
       await player.play(variant,getSnapshot().bpm,ui.backing.checked);
     });
+    if (saved) {
+      // Reuse the same TAB renderer and transport without running generation.
+      for (const child of [...host.children]) {
+        if (!child.matches(".solo-actions, #solo-source, #solo-play-status, #solo-results")) child.remove();
+      }
+      ui.generate.remove();
+      ui.backing.checked = saved.withBacking;
+      expanded = new Set([saved.id]);
+      captured = snapshot;
+      results = { bars:saved.bars, speed:saved.speed, genres:saved.genres, warnings:[], variants:[saved] };
+    }
     refresh();
     return Object.freeze({refresh,syncAudio,stop:()=>player.stop(),active:player.active,dispose:player.dispose});
   }

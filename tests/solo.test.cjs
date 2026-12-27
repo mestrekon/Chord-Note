@@ -32,7 +32,7 @@ test('all 336 scales keep pitches in the chosen scale and strong beats in actual
       if(event.midi===null){assert.equal(event.fret,null);continue;}
       assert.ok(scale.pitchClasses.includes(event.midi%12));
       assert.equal(event.midi,tuning[event.stringNumber-1]+event.fret);
-      assert.ok(event.fret>=5&&event.fret<=12);assert.ok(event.stringNumber>=1&&event.stringNumber<=4);
+      assert.ok(event.fret>=5&&event.fret<=12);assert.ok(event.stringNumber>=1&&event.stringNumber<=6);
       if(event.tick%2===0)assert.ok(pitches.includes(event.midi%12));
       if(event.tick%8===6)assert.equal(event.midi%12,scale.root);
     }
@@ -227,4 +227,19 @@ test('fast sixteenths and slow phrases keep the same backing and audio clock', a
     assert.equal(audio.duration,4.8);
     assert.ok(audio.samples.every(x=>Math.abs(x)<=.851));
   }
+});
+
+test('all six strings are available without a per-phrase quota', () => {
+  const strings = new Set();
+  const sizes = [];
+  for (let seed=0; seed<80; seed++) {
+    for (const v of Generator.generate(input({seed:seed*52721})).variants) {
+      const used = new Set(v.events.map(e=>e.stringNumber).filter(Boolean));
+      for (const n of used) strings.add(n);
+      sizes.push(used.size);
+    }
+  }
+  assert.deepEqual(strings, new Set([1,2,3,4,5,6]));
+  assert.ok(sizes.some(n=>n<6));
+  assert.ok(sizes.some(n=>n>=4));
 });

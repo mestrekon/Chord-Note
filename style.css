@@ -175,6 +175,12 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .library-source-link { display: inline-block; margin-top: 8px; color: var(--accent); font-size: .875rem; }
 .library-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
 .save-chord { margin: 14px 0; }
+#library-filters { flex-wrap: wrap; }
+#solo-viewer { width: min(1160px, calc(100% - 1rem)); max-height: 90dvh; padding: clamp(12px, 3vw, 28px); border-radius: 16px; background: var(--panel); color: var(--text); border: 1px solid var(--line); }
+#solo-viewer::backdrop { background: #080f0bd9; }
+#saved-solo-title { overflow-wrap: anywhere; min-width: 0; }
+.solo-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.solo-card-heading { flex-wrap: wrap; }
 .library-dialog { width: min(460px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 26px; border: 1px solid #536b50; border-radius: 16px; color: var(--text); background: var(--panel); box-shadow: 0 20px 80px #0008; }
 .library-dialog::backdrop { background: #080f0bd9; }
 .library-dialog-preview { color: var(--accent); margin: 14px 0 22px; overflow-wrap: anywhere; max-height: 6rem; overflow-y: auto; }

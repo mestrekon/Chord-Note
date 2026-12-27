@@ -154,3 +154,40 @@ test('user titles and labels remain plain data in storage', () => {
   assert.equal(Library.read(store).items[0].title, title);
   assert.equal(Library.read(store).items[0].steps[0].label, 'C');
 });
+
+function soloRecord() {
+  const generator = require('../solo.js');
+  const tuning = [64,59,55,50,45,40];
+  const notes = domain.getSelectedNotes([0,1,0,2,3,null],'sharp','standard');
+  const data = generator.generate({steps:[{root:0,pitchClasses:[0,4,7],notes}],
+    scale:[0,2,4,5,7,9,11],tuning,bars:8,seed:56422,speed:'fast',genres:['Rock','Blues']});
+  const v = generator.articulate(data.variants[2],data.scale,generator.techniques);
+  return record({kind:'solo', id:'solo-1',solo:{id:v.id, bars:v.bars, bpm:117, tuningId:'standard',
+    accidental:'flat', genres:data.genres, speed:data.speed, backing:false, events:v.events}});
+}
+
+test('solo TAB, techniques, rests and settings survive save, rename, delete and undo alongside chords', () => {
+  const store = storage(), original = soloRecord();
+  Library.add(store,record());
+  Library.add(store,original);
+  Library.rename(store,original.id,'Take 1');
+  const {removed} = Library.remove(store,original.id);
+  Library.add(store,removed);
+  const {items} = Library.read(store);
+  assert.deepEqual(items[0],record());
+  assert.equal(items[1].title,'Take 1');
+  const events = original.solo.events.map(({midi,...event})=>event);
+  assert.deepEqual(items[1].solo,{...original.solo,events});
+  assert.deepEqual(items[1].steps,original.steps);
+});
+
+test('invalid solo timelines and techniques leave existing library data untouched', () => {
+  const store = storage();
+  Library.add(store,record());
+  for (const patch of [{durationTicks:0},{durationTicks:60},{stringNumber:7},{fret:-1},{technique:'bad'},{accent:100}]) {
+    const value = soloRecord();
+    Object.assign(value.solo.events[0],patch);
+    assert.throws(()=>Library.add(store,value),hasCode('format'));
+    assert.deepEqual(Library.read(store).items,[record()]);
+  }
+});

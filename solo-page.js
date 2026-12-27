@@ -2,6 +2,9 @@
 
 const soloPageCopy = {
   tr: {
+    saveTitle:"Soloyu kaydet", name:"Solo adı", cancel:"Vazgeç", save:"Kaydet",
+    savedSolo:name=>"“"+name+"” kaydedildi. Kaydedilenler → Sololar bölümünden açabilirsin.",
+    duplicate:"Bu adda bir solo var. Başka bir ad seç.", limit:"Kitaplık dolu. Önce bir kayıt sil.", write:"Kaydedilemedi. Tarayıcının depolama iznini ve boş alanı kontrol et.",
     title:"Kendi solo atölyen.", eyebrow:"AKORLARINA YENİ BİR SES", intro:"Akor dizini yanında getir. Üç farklı fikri dinle, TAB üzerinde incele ve gitarda dene.",
     pageTitle:"Chord Note | Solo atölyesi", version:"Solo atölyesi", saved:"Kaydedilenler", skip:"Solo üretimine geç", source:"Akor dizisi", back:"Gitar çalışma alanına dön", song:"Şarkı analizi",
     savedSequence:"Kaydedilmiş bir dizi seç", load:"Diziyi kullan", tuning:"Solo gitarının akordu", volume:"Ses düzeyi", choose:"Bir kayıt seç", none:"Kayıtlı progresyon yok", tooLong:"8 akordan uzun · prototipe uygun değil",
@@ -10,6 +13,9 @@ const soloPageCopy = {
     transferError:"Geçici çalışma kopyası okunamadı veya saklanamadı. Tarayıcı depolama iznini kontrol et; kaydedilmiş kitaplığın değiştirilmedi.", unavailable:"Dizinin akordu veya akor yorumu geri yüklenemedi. Mevcut çalışma değiştirilmedi.", libraryError:"Kayıtlı kitaplık okunamadı. Mevcut verinin üzerine yazılmadı.", footer:"Merakla tasarlandı. Müzikle gelişiyor."
   },
   en: {
+    saveTitle:"Save solo", name:"Solo name", cancel:"Cancel", save:"Save",
+    savedSolo:name=>"Saved “"+name+"”. Open it under Saved library → Solos.",
+    duplicate:"A solo already has this name. Choose another.", limit:"Library full. Remove an entry first.", write:"Could not save. Check browser storage permissions and free space.",
     title:"Your own solo workshop.", eyebrow:"A NEW VOICE FOR YOUR CHORDS", intro:"Bring your chord sequence. Listen to three ideas, explore their TAB, and try them on your guitar.",
     pageTitle:"Chord Note | Solo workshop", version:"Solo workshop", saved:"Saved library", skip:"Skip to solo generation", source:"Chord sequence", back:"Return to guitar workspace", song:"Song analysis",
     savedSequence:"Choose a saved sequence", load:"Use sequence", tuning:"Solo guitar tuning", volume:"Volume", choose:"Choose an entry", none:"No saved progressions", tooLong:"More than 8 chords · outside this prototype",
@@ -19,7 +25,7 @@ const soloPageCopy = {
   }
 };
 const soloSessionStorage = {getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>sessionStorage.setItem(key,value)};
-const soloLibraryStorage = {getItem:key=>localStorage.getItem(key)};
+const soloLibraryStorage = {getItem:key=>localStorage.getItem(key), setItem:(key,value)=>localStorage.setItem(key,value)};
 let soloPreferences = {};
 try {soloPreferences=JSON.parse(localStorage.getItem("bfgchord.preferences"))??{};} catch {}
 const soloPageState = {
@@ -85,7 +91,47 @@ function renderSoloPage() {
   pageUI.volume.value=Math.round(soloPageState.volume*100);pageUI["volume-value"].textContent=`${pageUI.volume.value}%`;
   loadSoloLibrary();renderPageMessage();soloController?.refresh();
 }
+const saveDialog = document.querySelector("#save-solo-dialog");
+const soloName = document.querySelector("#solo-name");
+const saveError = document.querySelector("#solo-save-error");
+let pendingSolo = null;
+function openSoloSave(solo, label) {
+  const {steps,keyId} = soloPageState.draft;
+  pendingSolo = {kind:"solo", steps, keyId, solo};
+  const chords = steps.map(step => step.label).join(" → ");
+  document.querySelector("#solo-preview").textContent = [label, chords, solo.bpm+" BPM", ...solo.genres].join(" · ");
+  soloName.value = (label+" · "+chords).slice(0,80);
+  saveError.textContent = "";
+  saveDialog.showModal();
+  soloName.select();
+}
+saveDialog.querySelector('[type="button"]').addEventListener("click", () => saveDialog.close());
+saveDialog.addEventListener("close", () => {pendingSolo = null;});
+saveDialog.querySelector("form").addEventListener("submit", event => {
+  event.preventDefault();
+  const title = soloName.value.trim();
+  if (!title) {saveError.textContent = pageText("name");soloName.focus();return;}
+  const now = Date.now();
+  try {
+    SavedLibrary.add(soloLibraryStorage, {...pendingSolo, id:crypto.randomUUID(), title, createdAt:now, updatedAt:now});
+  } catch (error) {
+    saveError.textContent = pageText(["duplicate","limit"].includes(error.code) ? error.code : "write");
+    soloName.focus();
+    return;
+  }
+  const card = document.querySelector('[data-solo-play="'+pendingSolo.solo.id+'"]').closest("article");
+  const confirmation = document.createElement("a");
+  confirmation.href = "./?from=solo&view=solos#saved-library";
+  confirmation.className = "library-source-link";
+  confirmation.textContent = pageText("savedSolo",title);
+  card.querySelector(".library-source-link")?.remove();
+  card.querySelector(".solo-card-heading").after(confirmation);
+  saveDialog.close();
+  loadSoloLibrary();
+  confirmation.focus({preventScroll:true});
+});
 soloController=SoloWorkspace.create({
+  onSave:openSoloSave,
   host:document.querySelector("#solo-workshop"),
   getSnapshot() {
     const entries=soloPageState.draft.steps.map(restoreChordSnapshot);
