@@ -6,7 +6,7 @@
 
 Chord Note is a personal learning and portfolio project built with HTML, CSS, and vanilla JavaScript. It brings together an interest in music and a background in Data Science and Analytics. The long-term goal is an integrated music analysis tool; this release connects explainable chord recognition, scale and mode exploration, and ordered chord progressions.
 
-**Current release — Chord Note v0.7.0**
+**Current release — Chord Note v0.7.1**
 
 The opening animation shortens Chord Note to CNote in the header. It skips internal navigation and respects reduced motion preferences. Existing saved items and settings keep their original storage keys.
 
@@ -111,7 +111,11 @@ Each phrase starts with a seeded contour and a set of weighted attack positions.
 
 Rock favors strong phrase endings, Blues highlights available blue notes, Metal favors a returning pedal tone and Jazz favors offbeat approaches. These are heuristics. Within a workshop session the generator compares each candidate against up to 12 recent phrases and the other current suggestions. It scores attack spacing, duration and pitch direction independently of key. At 76% similarity it tries alternatives, keeping the least similar of up to five attempts. This is a diversity heuristic, not a guarantee of uniqueness.
 
-**Feedback dataset.** Use thumbs and one to five stars independently on generated cards. Click an active rating again to remove it. Only explicitly rated takes are retained in `chordnote.feedback.v1` (up to 300 per browser). Download JSON exports those rows, including event data, performance settings, chord pitches, rating time and derived features such as notes per bar, pitch span, string count, mean absolute interval and rest fraction. The export excludes audio, filenames and saved item titles. Feedback is separate from the playback library and is never sent to a training service. This release does not train a model.
+**Feedback dataset.** Rate each generated solo with a thumb, one to five stars, or both. Select the same rating again to clear it. Up to 2,000 rated takes stay in this browser's IndexedDB, separate from the playback library. Only starred takes count toward the initial 150-solo experiment. This target is a planning estimate. No model is trained and no ratings are uploaded.
+
+On first database creation, the app copies existing ratings from `chordnote.feedback.v1` without deleting the original. Download JSON again in the same browser to refresh older exports. Back up the file before clearing site data. Export version 1 includes the generator version, events, settings, chord pitches, rating time and recalculated features (`featureVersion` 0.7.1). It excludes audio, filenames and library titles.
+
+**Musical features.** Each take includes notes per bar, pitch span, strings used, mean leap, rest fraction, pitch-class frequencies from C through B, technique rates, offbeat attacks and repeated notes. Entropy in bits describes pitch classes, signed intervals, onset gaps and note lengths. Four-note motifs are compared by intervals across transpositions. Chord-tone coverage measures sounding time on pitches in the backing chord. The separate beat-alignment measure checks attacks on quarter-note beats. These describe a performance without assigning it a quality score.
 
 Candidate positions come from the selected scale on the bounded fretboard region. Sounded notes on strong beats belong to the actual chord/scale intersection. Weak beats can use other scale notes. Only the final resolution targets the chord root when it is a shared tone, otherwise another shared tone. Candidate costs favor nearby pitches and manageable fret/string movement, penalize larger leaps and excessive repetitions, and add bounded variation. If a chord has no shared tone, generation stops explicitly. Partial conflicts remain visible, and no out-of-scale tones are silently inserted.
 
@@ -258,6 +262,7 @@ Chord-Note/
 ├── tones.js       # Sample loading, consent, playback pitch conversion
 ├── audio.js       # Plucked-string fallback and lazy Web Audio player
 ├── sequencer.js   # Ordered playback, absolute deadlines, cancellation, tempo
+├── solo-features.js # Rhythm, melody, technique and harmony metrics
 ├── solo-feedback.js # Optional local rating dataset and JSON export
 ├── solo.js        # Pure seeded phrase generation, scale/chord rules, fingerings
 ├── solo-audio.js  # Local timeline mixing, audio-clock playback, cancellation
@@ -416,7 +421,7 @@ With Node.js installed, run the automated regression suite from the project fold
 node --test tests/*.test.cjs
 ```
 
-The 142 tests retain the original 150-position and 40-template regressions, and cover scale families, parent relationships, all 336 rooted collections, known-chord precedence, contextual naming, the exact screenshot fingering, and bilingual name search with exact and enharmonic tonics. Tuning tests cover 1,200 playable positions across eight profiles, independent open-note fixtures, Drop D isolation, open-tuning recognition, pitch-preserving example adaptation, invalid inputs, and saved tuning preferences. Progression tests cover all 12 transpositions of ii–V–I, natural/harmonic minor, relative-key alternatives, ordering, slash basses, chromatic roots, and every chord template in all 24 key comparisons. Exhaustive sweeps over all 4,096 pitch-class sets check strict-candidate coverage, complete scale containment/outside reporting, and that every derived candidate explains all selected pitches without silently inventing tones. This verifies consistency of the supported model, not universal correctness of every musical interpretation.
+The 148 tests retain the original 150-position and 40-template regressions, and cover scale families, parent relationships, all 336 rooted collections, known-chord precedence, contextual naming, the exact screenshot fingering, and bilingual name search with exact and enharmonic tonics. Tuning tests cover 1,200 playable positions across eight profiles, independent open-note fixtures, Drop D isolation, open-tuning recognition, pitch-preserving example adaptation, invalid inputs, and saved tuning preferences. Progression tests cover all 12 transpositions of ii–V–I, natural/harmonic minor, relative-key alternatives, ordering, slash basses, chromatic roots, and every chord template in all 24 key comparisons. Exhaustive sweeps over all 4,096 pitch-class sets check strict-candidate coverage, complete scale containment/outside reporting, and that every derived candidate explains all selected pitches without silently inventing tones. This verifies consistency of the supported model, not universal correctness of every musical interpretation.
 
 Library tests cover named chord/mixed-tuning progression round trips, exact alternative and composed interpretation recall across all eight tunings and both spellings, duplicate names, rename/delete/undo, stale-tab mutations, malformed/future schema preservation, blocked reads, failed writes, input bounds, and the 100-item / 16-step limits.
 
@@ -505,6 +510,7 @@ The site map lives under this project URL. No project-level `robots.txt` is prov
 | v0.6.4 | Saved solo playback, TAB recall and six-string phrasing | Implemented |
 | v0.6.5 | Sampled guitars and fretboard sequence shortcut | Implemented |
 | v0.7.0 | Variable solo phrasing, moods, similarity checks and feedback export | Implemented |
+| v0.7.1 | Solo features, rating migration and starred progress | Implemented |
 | v0.6U | Local recording analysis, review, and shared-library saving | Experimental baseline implemented |
 | v0.7 | Microphone / connected guitar input | Research |
 | v0.8 | Audio-to-MIDI conversion | Research |

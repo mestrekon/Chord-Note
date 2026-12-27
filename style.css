@@ -483,6 +483,14 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 .solo-mood legend { font-weight: 600; padding: 0; }
 .solo-rating, .rating-export { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
 .rating-export { gap: 10px 20px; border-top: 1px solid var(--line); padding-top: 16px; }
+.rating-goal { display:grid; gap:6px; margin:8px 0; color:var(--text); font-size:.875rem; }
+.rating-goal progress { width:min(100%,380px); height:9px; accent-color:var(--accent); }
+.take-features { margin-top:14px; }
+.take-features summary { cursor:pointer; color:var(--accent); font-size:.9375rem; }
+.take-features dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr)); gap:12px; margin:14px 0; }
+.take-features dl div { padding:12px; border-radius:8px; background:#1c2b22; }
+.take-features dt { color:var(--muted); font-size:.875rem; }
+.take-features dd { margin:5px 0 0; font-weight:600; font-variant-numeric:tabular-nums; }
 .rating-export div { flex: 1 1 280px; }
 .rating-export p { color: var(--muted); font-size: .875rem; margin-top: 4px; }
 #rating-error { color: #efbca4; }

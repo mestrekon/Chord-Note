@@ -1,64 +1,114 @@
 "use strict";
 
-// Only explicitly rated takes enter the dataset. No audio, titles or URLs.
 const SoloFeedback = (() => {
+  const features = typeof module !== "undefined" ? require("./solo-features.js") : SoloFeatures;
   const key = "chordnote.feedback.v1";
-  const limit = 300;
+  const limit = 2000;
+
+  function enrich(row) {
+    if (!Array.isArray(row?.take?.events) || !Number.isInteger(row.take.seed) ||
+        ![null,1,-1].includes(row.vote) || ![null,1,2,3,4,5].includes(row.stars)) throw new Error("invalid");
+    const {take,vote,stars,updatedAt} = row;
+    return {take:{...take,features:features.extract(take)},vote,stars,updatedAt};
+  }
   function read(storage) {
     const raw = storage.getItem(key);
     if (raw === null) return [];
     const value = JSON.parse(raw);
-    if (value?.version !== 1 || !Array.isArray(value.rows) || value.rows.length > limit ||
-        value.rows.some(row => !Array.isArray(row?.take?.events) || ![null,1,-1].includes(row.vote) ||
-          ![null,1,2,3,4,5].includes(row.stars))) throw new Error("invalid");
-    return value.rows;
+    if (value?.version !== 1 || !Array.isArray(value.rows) || value.rows.length>limit) throw new Error("invalid");
+    return value.rows.map(enrich);
   }
   function take(variant, results, snapshot, backing, tone) {
-    const notes = variant.events.filter(e=>e.midi!==null);
-    const pitches = notes.map(n=>n.midi);
-    const intervals = pitches.slice(1).map((p,i)=>p-pitches[i]);
-    return {
-      engine:"0.7.0", seed:results.seed, profile:variant.id, mood:results.mood,
+    const data = {
+      engine:"0.7.1", seed:results.seed, profile:variant.id, mood:results.mood,
       genres:results.genres, speed:results.speed, scale:results.scaleId, bars:variant.bars,
       bpm:snapshot.bpm, tuning:snapshot.tuning.id, tone, backing,
       chords:snapshot.steps.map(step=>({root:step.root, midi:step.notes.map(note=>note.midi)})),
-      features:{
-        notesPerBar:notes.length/variant.bars, pitchSpan:Math.max(...pitches)-Math.min(...pitches),
-        strings:new Set(notes.map(n=>n.stringNumber)).size,
-        meanLeap:intervals.reduce((s,n)=>s+Math.abs(n),0)/Math.max(1,intervals.length),
-        restFraction:1-notes.reduce((sum,n)=>sum+n.durationTicks,0)/variant.totalTicks
-      },
       events:variant.events
     };
+    return {...data,features:features.extract(data)};
+  }
+  // Feature revisions do not turn the same performance into a second rating.
+  function identity(t) {
+    return JSON.stringify([t.seed,t.profile,t.mood,t.genres,t.speed,t.scale,t.bars,t.bpm,
+      t.tuning,t.tone,t.backing,t.chords,t.events]);
   }
   function find(rows,take) {
-    const signature = JSON.stringify(take);
-    return rows.find(row=>JSON.stringify(row.take)===signature);
+    const signature = identity(take);
+    return rows.find(row=>identity(row.take)===signature);
   }
-  function toggle(storage,take,field,value) {
+  function change(existing,take,field,value,count) {
     if (!(field==="vote" && [-1,1].includes(value) || field==="stars" && [1,2,3,4,5].includes(value))) throw new Error("invalid");
-    const rows = read(storage);
-    let row = find(rows,take);
-    if (!row) {
-      if (rows.length>=limit) throw new Error("limit");
-      row = {take, vote:null, stars:null};
-      rows.push(row);
-    }
+    if (!existing && count>=limit) throw new Error("limit");
+    const row = existing ? {...existing} : {take,vote:null,stars:null};
     row[field] = row[field]===value ? null : value;
     row.updatedAt = new Date().toISOString();
-    if (!row.stars && !row.vote) rows.splice(rows.indexOf(row),1);
-    storage.setItem(key,JSON.stringify({version:1,rows}));
-    return rows;
+    return row.stars || row.vote ? row : null;
   }
-  function download(storage) {
-    const rows = read(storage);
-    const file = new Blob([JSON.stringify({version:1,rows},null,2)],{type:"application/json"});
+
+  // Import the old localStorage dataset exactly once, atomically with database
+  // creation. A failed upgrade rolls back. The original JSON stays untouched.
+  let connection;
+  function open() {
+    if (!connection) connection = new Promise((resolve,reject)=>{
+      const request = indexedDB.open("chordnote.feedback",1);
+      request.onupgradeneeded = () => {
+        try {
+          const store = request.result.createObjectStore("ratings",{keyPath:"id",autoIncrement:true});
+          store.createIndex("seed","take.seed");
+          store.createIndex("stars","stars");
+          for (const row of read(localStorage)) store.add(row);
+        } catch { request.transaction.abort(); }
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => {db.close();connection=null;};
+        resolve(db);
+      };
+      request.onerror = () => reject(request.error);
+    }).catch(error=>{connection=null;throw error;});
+    return connection;
+  }
+
+  // Read only the candidates sharing the current seed, even for a full dataset.
+  async function query(seed,edit) {
+    const db = await open();
+    return new Promise((resolve,reject)=>{
+      const tx = db.transaction("ratings",edit?"readwrite":"readonly");
+      const store = tx.objectStore("ratings");
+      const count = store.count(), starred = store.index("stars").count();
+      const matches = seed===undefined ? null : store.index("seed").getAll(seed);
+      let failure;
+      if (edit) matches.onsuccess = () => {
+        try {
+          const old = find(matches.result,edit.take);
+          const row = change(old,edit.take,edit.field,edit.value,count.result);
+          if (row) store.put(row);
+          else store.delete(old.id);
+        } catch (error) { failure=error;tx.abort(); }
+      };
+      tx.onabort = ()=>reject(failure ?? tx.error);
+      tx.oncomplete = ()=>resolve({count:count.result,starred:starred.result,rows:matches?.result??[]});
+    });
+  }
+  async function toggle(take,field,value) {
+    await query(take.seed,{take,field,value});
+    try { localStorage.setItem("chordnote.ratingChanged",String(Date.now())); } catch {}
+  }
+  async function download() {
+    const db = await open();
+    const rows = await new Promise((resolve,reject)=>{
+      const request = db.transaction("ratings").objectStore("ratings").getAll();
+      request.onsuccess = ()=>resolve(request.result);
+      request.onerror = ()=>reject(request.error);
+    });
+    const file = new Blob([JSON.stringify({version:1,featureVersion:"0.7.1",rows:rows.map(enrich)})],{type:"application/json"});
     const link = document.createElement("a");
     link.href = URL.createObjectURL(file);
     link.download = "chord-note-feedback.json";
     link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),10000);
   }
-  return Object.freeze({key,read,take,find,toggle,download});
+  return Object.freeze({key,limit,read,take,find,change,query,toggle,download});
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = SoloFeedback;

@@ -299,24 +299,96 @@ test('ratings update one take, persist independently and clear on a second click
   const take=Feedback.take(data.variants[0],data,{bpm:90,tuning:{id:'standard'},steps:input().steps},true,'steel');
   assert.ok(take.features.notesPerBar>0);
   assert.ok(!JSON.stringify(take).includes('Fixture'));
-  Feedback.toggle(store,take,'vote',1);
-  Feedback.toggle(store,take,'stars',4);
-  Feedback.toggle(store,take,'vote',-1);
+  let row=Feedback.change(null,take,'vote',1,0);
+  row=Feedback.change(row,take,'stars',4,1);
+  row=Feedback.change(row,take,'vote',-1,1);
+  store.setItem(Feedback.key,JSON.stringify({version:1,rows:[row]}));
   const rows=Feedback.read(store);
   assert.equal(rows.length,1);
   assert.equal(rows[0].stars,4);
   assert.equal(rows[0].vote,-1);
-  Feedback.toggle(store,take,'stars',4);
-  Feedback.toggle(store,take,'vote',-1);
-  assert.deepEqual(Feedback.read(store),[]);
-  assert.throws(()=>Feedback.toggle(store,take,'stars',6));
+  row=Feedback.change(rows[0],take,'stars',4,1);
+  assert.equal(Feedback.change(row,take,'vote',-1,1),null);
+  assert.throws(()=>Feedback.change(null,take,'stars',6,0));
 });
 
 test('broken and future feedback stores are never overwritten',()=>{
   for(const raw of ['{','{"version":2,"rows":[]}']){
     let writes=0;
     const storage={getItem:()=>raw,setItem:()=>writes++};
-    assert.throws(()=>Feedback.toggle(storage,{},'stars',2));
+    assert.throws(()=>Feedback.read(storage));
     assert.equal(writes,0);
+  }
+});
+
+const Features=require('../solo-features.js');
+test('entropy uses bits and returns zero for empty or constant sequences',()=>{
+  assert.equal(Features.entropy([]),0);
+  assert.equal(Features.entropy([3,3,3]),0);
+  assert.equal(Features.entropy([1,2,2,1]),1);
+  assert.equal(Features.entropy([0,1,2,3]),2);
+});
+
+const exampleTake = {
+  seed:42,bars:4,chords:[{midi:[60,64,67]},{midi:[62,65,69]}],
+  events:Array.from({length:16},(_,i)=>({midi:60+2*(i%2),tick:i*2,durationTicks:2,
+    stringNumber:3,...(i%4===0?{technique:'slide'}:{})}))
+};
+test('constant rhythm, repeating motifs, pitch and technique distributions are distinct',()=>{
+  const f=Features.extract(exampleTake);
+  assert.equal(f.rhythmEntropy,0);
+  assert.equal(f.pitchClassEntropy,1);
+  assert.equal(f.pitchClassDistribution[0],.5);
+  assert.equal(f.pitchClassDistribution[2],.5);
+  assert.equal(f.techniqueRate,.25);
+  assert.equal(f.techniqueRates.slide,.25);
+  assert.equal(f.techniqueRates.bend,0);
+  assert.equal(f.motifRepeatRate,1-2/13);
+  assert.equal(f.chordToneFraction,.5);
+  assert.equal(f.strongBeatChordRate,.5);
+  assert.equal(f.repeatedNoteRate,0);
+});
+test('chord tone fraction weights durations, cycles chords and excludes rests',()=>{
+  const events=[];
+  for(let i=0;i<4;i++){
+    events.push({tick:i*8,midi:null,durationTicks:1},
+      {tick:i*8+1,midi:i%2?62:60,durationTicks:5,stringNumber:3},
+      {tick:i*8+6,midi:61,durationTicks:2,stringNumber:3});
+  }
+  const f=Features.extract({...exampleTake,events});
+  assert.equal(f.chordToneFraction,5/7);
+  assert.equal(f.strongBeatChordRate,0);
+  assert.equal(f.restFraction,1/8);
+  assert.equal(f.offbeatRate,.5);
+  assert.equal(f.durationEntropy,1);
+});
+test('v0.7.0 rows gain features without mutating the legacy JSON or splitting ratings',()=>{
+  const old={...exampleTake,engine:'0.7.0',features:{notesPerBar:4}};
+  const raw=JSON.stringify({version:1,rows:[{take:old,vote:null,stars:5,updatedAt:'2026-01-01'}]});
+  const rows=Feedback.read({getItem:()=>raw});
+  assert.equal(rows[0].take.engine,'0.7.0');
+  assert.equal(rows[0].take.features.pitchClassEntropy,1);
+  assert.equal(Feedback.find(rows,{...old,engine:'0.7.1'}).stars,5);
+  assert.equal(rows[0].updatedAt,'2026-01-01');
+  assert.throws(()=>Feedback.read({getItem:()=>raw.replace('"events"','"bad"')}));
+});
+test('the expanded limit accepts rating 301 and allows editing at capacity',()=>{
+  const row=Feedback.change(null,exampleTake,'stars',4,300);
+  assert.equal(row.stars,4);
+  assert.equal(Feedback.limit,2000);
+  assert.throws(()=>Feedback.change(null,exampleTake,'stars',3,2000),/limit/);
+  assert.equal(Feedback.change(row,exampleTake,'stars',5,2000).stars,5);
+});
+test('all speeds and profiles export finite distributions and preserve chord constraints',()=>{
+  for(const speed of ['slow','medium','fast']){
+    const data=Generator.generate(input({speed}));
+    for(const v of data.variants){
+      const variant=Generator.articulate(v,data.scale,Generator.techniques);
+      const {features:f}=Feedback.take(variant,data,{bpm:90,tuning:{id:'standard'},steps:input().steps},false,'steel');
+      assert.ok(Math.abs(f.pitchClassDistribution.reduce((a,b)=>a+b)-1)<1e-9);
+      assert.ok(Math.abs(Object.values(f.techniqueRates).reduce((a,b)=>a+b)-f.techniqueRate)<1e-9);
+      assert.ok(f.strongBeatChordRate===1 || f.strongBeatChordRate===null);
+      assert.ok(f.chordToneFraction>=0 && f.chordToneFraction<=1);
+    }
   }
 });
