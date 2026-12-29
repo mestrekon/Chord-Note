@@ -45,8 +45,8 @@
   <script src="./studio-audio.js?v=0.8.0-controls1" defer></script>
   <script src="./solo-audio.js?v=0.8.0" defer></script>
   <script src="./solo-ui.js?v=0.8.0-controls3" defer></script>
-  <script src="./script.js?v=0.8.0-controls3" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=0.8.0-controls3">
+  <script src="./script.js?v=0.8.0-controls4" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=0.8.0-controls4">
   <script src="./studio-shell.js?v=0.8.0-controls3" defer></script>
   <script src="./intro.js?v=0.8.0-intro1" defer></script>
 </head>
@@ -203,7 +203,7 @@
           <div class="audio-actions">
             <button type="button" class="button button-primary" id="audio-play" disabled aria-describedby="audio-hint"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 9 6-9 6V4Z" fill="currentColor"/></svg><span data-i18n="playAll">Hepsini çal</span></button>
             <button type="button" class="button button-quiet" id="audio-stop" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12v12H6z"/></svg><span data-i18n="audioStop">Durdur</span></button>
-            <details class="audio-volume" id="audio-volume-disclosure"><summary id="audio-volume-summary" aria-label="Ses düzeyi"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 7h4l4-4v14l-4-4H3V7Zm11-1c3 2 3 6 0 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="audio-volume-panel"><label for="audio-volume" data-i18n="audioVolume">Ses düzeyi</label><input type="range" id="audio-volume" aria-orientation="vertical" min="0" max="100" step="1" value="50"><output id="audio-volume-output" for="audio-volume">%50</output></div></details>
+            <details class="audio-volume" id="audio-volume-disclosure"><summary id="audio-volume-summary" aria-label="Ses düzeyi"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 7h4l4-4v14l-4-4H3V7Zm11-1c3 2 3 6 0 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="audio-volume-panel"><label for="audio-volume" data-i18n="audioVolume">Ses düzeyi</label><input type="range" id="audio-volume" aria-orientation="vertical" min="0" max="100" step="1" value="50"></div></details>
           </div>
           <div class="player-status"><p class="tone-status" id="tone-status" role="status"></p><p class="audio-status" id="audio-status" role="status" aria-live="polite"></p></div></div>
   <footer class="site-footer shell"><p><span class="footer-brand">Chord Note</span><span data-i18n="footer">Merakla tasarlandı. Müzikle gelişiyor.</span></p><span data-i18n="local">Tamamen tarayıcında çalışır.</span></footer>

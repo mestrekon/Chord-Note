@@ -238,7 +238,7 @@ const elements = {
   progressionLoop: document.querySelector("#progression-loop"),
   audioControls: document.querySelector("#audio-controls"), audioPlay: document.querySelector("#audio-play"), audioStop: document.querySelector("#audio-stop"),
   audioVolume: document.querySelector("#audio-volume"),
-  audioVolumeOutput: document.querySelector("#audio-volume-output"), audioVolumeSummary: document.querySelector("#audio-volume-summary"),
+  audioVolumeSummary: document.querySelector("#audio-volume-summary"),
   audioDisclosure: document.querySelector("#audio-volume-disclosure"), audioHint: document.querySelector("#audio-hint"), audioStatus: document.querySelector("#audio-status"),
   libraryToggle: document.querySelector("#library-toggle"), libraryPanel: document.querySelector("#saved-library"), libraryCount: document.querySelector("#library-count"),
   libraryFilters: document.querySelector("#library-filters"), libraryList: document.querySelector("#library-list"), libraryEmpty: document.querySelector("#library-empty"),
@@ -439,8 +439,7 @@ function updateAudioControls() {
   const level = state.audioMuted ? 0 : percentage;
   elements.audioVolume.value = level;
   elements.audioVolume.setAttribute("aria-valuetext", t("audioVolumeValue", level));
-  elements.audioVolumeOutput.textContent = t("audioVolumeValue", level);
-  elements.audioVolumeSummary.title = t("audioVolumeSummary", level);
+  elements.audioVolumeSummary.title = t("audioVolume");
   elements.audioVolumeSummary.setAttribute("aria-label", elements.audioVolumeSummary.title);
   elements.audioVolumeSummary.classList.toggle("silent", level === 0);
   elements.audioHint.textContent = t(state.audioMuted ? "audioMutedHint" : state.audioVolume === 0 ? "audioZeroHint" : "audioHint");

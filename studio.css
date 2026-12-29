@@ -167,13 +167,14 @@ h2 {font-weight:700;font-size:20px}
 .audio-volume[open] summary {color:var(--accent);border-color:var(--accent)}
 .audio-volume-panel {
   position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);
-  display:flex;flex-direction:column-reverse;align-items:center;gap:6px;width:56px;
+  display:flex;justify-content:center;width:52px;
   padding:13px 6px;border-radius:28px;background:#101013;box-shadow:0 9px 32px #0009;
 }
+.audio-volume-panel input:focus {outline:none}
+.audio-volume-panel:has(input:focus-visible) {border-color:#777780}
 .audio-volume-panel input {
   writing-mode:vertical-lr;direction:rtl;width:40px;height:min(150px,32dvh);touch-action:none;
 }
-.audio-volume-panel output {text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
 .solo-transport .solo-choice {color:white;background-color:#1c1c21;border:1px solid #34343b;width:128px;padding-inline:10px 24px;flex-shrink:1;min-width:0}
 .solo-transport .bar-count {font:600 13px/1.2 Consolas,monospace;white-space:nowrap;min-width:8ch;text-align:center;color:var(--muted)}
 .solo-transport.sounding .bar-count {color:var(--tint)}
