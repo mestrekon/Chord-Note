@@ -36,17 +36,17 @@
   <script src="./scales.js?v=0.8.0" defer></script>
   <script src="./progressions.js?v=0.8.0" defer></script>
   <script src="./library.js?v=0.8.0" defer></script>
-  <script src="./tones.js?v=0.8.0" defer></script>
+  <script src="./tones.js?v=0.8.0-controls1" defer></script>
   <script src="./audio.js?v=0.8.0" defer></script>
   <script src="./sequencer.js?v=0.8.0" defer></script>
   <script src="./guitar.js?v=0.8.0" defer></script>
   <script src="./workspace-transfer.js?v=0.8.0" defer></script>
   <script src="./solo.js?v=0.8.0" defer></script>
-  <script src="./studio-audio.js?v=0.8.0" defer></script>
+  <script src="./studio-audio.js?v=0.8.0-controls1" defer></script>
   <script src="./solo-audio.js?v=0.8.0" defer></script>
-  <script src="./solo-ui.js?v=0.8.0" defer></script>
+  <script src="./solo-ui.js?v=0.8.0-controls1" defer></script>
   <script src="./script.js?v=0.8.0" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=0.8.0">
+  <link rel="stylesheet" href="./studio.css?v=0.8.0-controls1">
   <script src="./studio-shell.js?v=0.8.0" defer></script>
   <script src="./intro.js?v=0.8.0-intro1" defer></script>
 </head>
@@ -198,8 +198,8 @@
 
     <details id="guide" class="help panel"><summary><span data-i18n="helpTitle">Küçük bir klavye rehberi</span><span class="details-plus" aria-hidden="true">+</span></summary><div class="help-content"><p data-i18n="helpStrings">Üstte 1. tel, altta 6. tel bulunur. Sağ üstten akort seç; tel adları ve perdeler güncellenir. Her telde aynı anda tek nota seçilir. Seçili perdeye tekrar tıklamak teli susturur.</p><p data-i18n="helpFrets">0 açık teldir. 12 ve 24. perdeler bir ve iki oktav yükseltir. ♯ / ♭ nota yazımını değiştirir. Akor paneli aralığa uygun harfleri kullanır: C♯ majörde E♯, Cdim7 içinde B♭♭ görülebilir.</p><p id="keyboard-help" data-i18n="helpKeyboard">Klavye: Tab ile alana gir, yön tuşlarıyla perdeler arasında ilerle, Home / End ile telin başına / sonuna git. Enter veya Space ile seç.</p><p data-i18n="helpAnalysis">Akorun kökü ve en pes notası farklı olabilir: C/E, basında E olan C majördür. Eksik sesler ayrıca belirtilir. Kökü çalınmayan akorlar tahmin edilmez; iki farklı ses genellikle bir aralık olarak gösterilir.</p></div></details>
   </main>
-        <div class="audio-controls" role="group" aria-label="Gitar sesi" id="audio-controls">
-          <div class="now"><img src="./strings.svg" alt=""><div><strong id="now-chord"></strong><span id="now-tone"></span></div></div>
+        <div class="audio-controls transport" role="group" aria-label="Gitar sesi" id="audio-controls">
+          <div class="now"><div><strong id="now-chord"></strong><span id="now-tone"></span></div></div>
           <div class="audio-actions">
             <button type="button" class="button button-primary" id="audio-play" disabled aria-describedby="audio-hint"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 9 6-9 6V4Z" fill="currentColor"/></svg><span data-i18n="playAll">Hepsini çal</span></button>
             <button type="button" class="button button-quiet" id="audio-stop" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12v12H6z"/></svg><span data-i18n="audioStop">Durdur</span></button>

@@ -178,15 +178,38 @@ const SoloWorkspace = (() => {
     }
     const pitchName = pitch => ChordAnalyzer.getPitchName(pitch, snapshot.accidental);
     const supported = typeof (window.AudioContext ?? window.webkitAudioContext) === "function";
+    const transport = node("div","transport solo-transport");
+    transport.hidden = true;
+    const choice = node("select","solo-choice");
+    const meter = node("span","bar-count");
+    const listen = node("button","button button-primary");
+    const halt = node("button","button button-secondary");
+    listen.type = halt.type = "button";
+    transport.append(choice, meter, listen, halt);
+    choice.addEventListener("change", () => player.stop());
+    halt.addEventListener("click", () => player.stop());
+    listen.addEventListener("click", () => {
+      const button = [...ui.results.querySelectorAll("[data-solo-play]")].find(b => b.dataset.soloPlay === choice.value);
+      button?.click();
+    });
+
     let wasActive = false;
     const player = SoloAudio.createPlayer({ prepare, onState() { updatePlayback(); if(wasActive!==player.active()){wasActive=player.active();onPlayback(); if (!wasActive) ratings();} } });
-    function clear() { player.stop("idle"); results = captured = null; originalVariants = []; ui.results.replaceChildren(); ui.warning.hidden = true; message = "changed"; error = null; }
+    function clear() { player.stop("idle"); transport.hidden = true; results = captured = null; originalVariants = []; ui.results.replaceChildren(); ui.warning.hidden = true; message = "changed"; error = null; }
     function updateMessage() { ui.message.classList.toggle("is-error", Boolean(error)); ui.message.textContent = error ? text("errors")[error] ?? text("errors").generic : text(message); }
     function updatePlayback() {
       const playback = player.status(), active = player.active();
       const variant = results?.variants.find(variant => variant.id === playback.variantId);
       const sounding = playback.state === "playing" ? variant?.events.find(event => event.tick <= playback.tick && event.tick + event.durationTicks > playback.tick) : null;
-      ui.stop.disabled = !active;
+      ui.stop.disabled = halt.disabled = !active;
+      listen.disabled = !supported || snapshot.muted || !snapshot.volume || active;
+      if (results) {
+        const bar = playback.state === "complete" ? results.bars :
+          playback.state === "playing" ? Math.min(results.bars, 1 + Math.floor(playback.tick / 8)) : 0;
+        const label = playback.state === "preparing" ? "…" : bar + " / " + results.bars;
+        if (meter.textContent !== label) meter.textContent = label;
+        transport.classList.toggle("sounding", active);
+      }
       let status = !supported ? text("errors").unsupported : snapshot.muted ? text("muted") : !snapshot.volume ? text("zero") : "";
       if (playback.state === "error") status = text("errors")[playback.error] ?? text("errors").blocked;
       else if (playback.state === "preparing") status = text("preparing");
@@ -414,7 +437,15 @@ const SoloWorkspace = (() => {
 
     function renderResults() {
       ui.results.replaceChildren();
+      transport.hidden = !results;
       if(!results)return;
+      const previous = choice.value;
+      choice.replaceChildren(...results.variants.map(v => new Option(text(v.id),v.id)));
+      if (results.variants.some(v => v.id === previous)) choice.value = previous;
+      choice.setAttribute("aria-label", snapshot.language === "tr" ? "Solo seç" : "Select solo");
+      meter.title = text("barOption",results.bars);
+      listen.textContent = snapshot.language === "tr" ? "Çal" : "Play";
+      halt.textContent = snapshot.language === "tr" ? "Durdur" : "Stop";
       for(const variant of results.variants) {
         const card=node("article","solo-card"), heading=node("div","solo-card-heading"), titles=node("div");
         titles.append(node("h3","",text(variant.id)),node("p","",text(`${variant.id}Hint`)));
@@ -534,7 +565,8 @@ const SoloWorkspace = (() => {
       const button=event.target.closest("[data-solo-play]");if(!button||!results)return;
       if(ui.tempo.getAttribute("aria-invalid")==="true"){error="tempo";updateMessage();return;}
       const variant=results.variants.find(item=>item.id===button.dataset.soloPlay);if(!variant)return;
-      beforePlay();syncAudio();const details=button.closest("article").querySelector("details");details.open=true;
+      choice.value = variant.id;
+      beforePlay();syncAudio();const details=button.closest("article").querySelector(".solo-tab");details.open=true;
       await player.play(variant,getSnapshot().bpm,ui.backing.checked);
     });
     if (saved) {
@@ -548,6 +580,7 @@ const SoloWorkspace = (() => {
       captured = snapshot;
       results = { bars:saved.bars, mood:saved.mood, speed:saved.speed, genres:saved.genres, warnings:[], variants:[saved] };
     }
+    host.append(transport);
     refresh();
     function quick(genre) {
       clear();

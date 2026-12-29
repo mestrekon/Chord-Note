@@ -225,7 +225,7 @@ Use **Guitar type** beside the fretboard title or in the Solo workshop. **Add to
 ### Sample sources and processing
 
 - [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound/tree/a35af6ccc89efbb119778d41d12db03ecafb3889/systems/instruments) steel string (Vel02) and nylon (Vel01Finger), 15 notes each.
-- FreePats FSBS bridge [dist1](https://github.com/freepats/electric-guitar-FSBS-dist1/tree/bbae17f0ad16f5edd7ec22178d181f3e3f6696fa) and [dist2](https://github.com/freepats/electric-guitar-FSBS-dist2/tree/21261b8bcb02d1cbf52dc02f1b1636df52d4a947), 19 notes each. Distortion uses a processed electric bank with stereo doubled guitar. The legacy drive bank remains in the repository. The current warm Overdrive applies soft clipping and filtering to the steel-string bank.
+- FreePats FSBS bridge [dist1](https://github.com/freepats/electric-guitar-FSBS-dist1/tree/bbae17f0ad16f5edd7ec22178d181f3e3f6696fa) and [dist2](https://github.com/freepats/electric-guitar-FSBS-dist2/tree/21261b8bcb02d1cbf52dc02f1b1636df52d4a947), 19 notes each. Distortion uses a processed electric bank with stereo doubled guitar. Overdrive uses its own electric guitar samples with a 3.7 kHz low-pass filter on the fretboard and in solo playback and exports.
 
 All four sources are dedicated under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The isolated notes were trimmed, pitch-adjusted, levelled, faded and packed in ascending order into four-second mono slots at 32 kHz and encoded as 96 kbps MP3. The player interpolates the nearest recorded note for pitches between or beyond samples. The full 24-fret range is playable.
 

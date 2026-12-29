@@ -85,7 +85,7 @@ const StudioAudio = (() => {
   // DC blocking, cabinet filtering, mild compression and stereo reflections.
   function process(track, tone, tick, lead) {
     const metal=tone==="dist", warm=tone==="drive";
-    const hp=pole(lead?96:61), lp=pole(metal?4350:warm?3410:9200);
+    const hp=pole(lead?96:61), lp=pole(metal?4350:warm?3700:9200);
     let energy=0;
     for (let c=0;c<2;c++) {
       const x=track[c];
@@ -100,7 +100,7 @@ const StudioAudio = (() => {
         if(warm){
           env+=.0017*(Math.abs(y)-env);
           y*=Math.sqrt(.085/(.02+env));
-          y=.73*y+.15*Math.tanh(5.8*y);
+          y=.85*y+.08*Math.tanh(4*y);
         }
         a+=lp*(y-a); b+=lp*(a-b);
         y=b;
@@ -147,7 +147,7 @@ const StudioAudio = (() => {
     const rms=process(lead,tone,tick,true);
     await yieldTask();
     if(cancelled()) return null;
-    const ratio=(metal?.91:.62)*rms/Math.max(.0001,process(rhythm,metal?"dist":"steel",tick,false));
+    const ratio=(metal?.91:.62)*rms/Math.max(.0001,process(rhythm,tone,tick,false));
     let peak=.0001;
     for(let c=0;c<2;c++)for(let i=0;i<size;i++){
       const a=lead[c][i], b=rhythm[c][i]*ratio;

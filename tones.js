@@ -8,7 +8,7 @@ const GuitarTones = (() => {
   const tones = {
     steel: {tr:"Akustik", en:"Acoustic", roots:acoustic, size:"0.72"},
     nylon: {tr:"Klasik", en:"Classical", roots:acoustic, size:"0.72"},
-    drive: {tr:"Elektro · Overdrive", en:"Electric · Overdrive", roots:acoustic, size:"0.72"},
+    drive: {tr:"Elektro · Overdrive", en:"Electric · Overdrive", roots:electric, size:"0.91"},
     dist: {tr:"Elektro · Distortion", en:"Electric · Distortion", roots:electric, size:"0.91"},
     synth: {tr:"Sentez · çevrimdışı", en:"Synth · offline"}
   };
@@ -50,7 +50,7 @@ const GuitarTones = (() => {
       const id = savedTone ?? current, tone = tones[id];
       if (!tone.roots) return fallback;
       if (banks.has(id)) return banks.get(id);
-      const permission = key + ".pack1." + id;
+      const permission = key + (id==="drive" ? ".pack2." : ".pack1.") + id;
       if (!allowed.has(id) && read(permission)!=="yes") {
         if (!ask(tone)) {
           if (!savedTone) select("synth");
@@ -62,11 +62,22 @@ const GuitarTones = (() => {
       }
       notify("loading");
       const loading = (async () => {
-        const data = await download("./samples/" + (id==="drive" ? "steel" : id) + ".mp3");
+        const data = await download("./samples/" + id + ".mp3");
         const decoded = await context.decodeAudioData(data);
         const raw = sampler(decoded.getChannelData(0), decoded.sampleRate, tone.roots);
-        // Clean transients feed the solo amp. Chord previews use a mild soft clip.
-        const play = id==="drive" ? (midi,rate)=>raw(midi,rate).map(x=>Math.tanh(3*x)*.65) : raw;
+        // Both the fretboard and studio use the same cabinet roll-off.
+        function play(midi, rate) {
+          const wave = raw(midi, rate);
+          if (id !== "drive") return wave;
+          const cutoff = 1 - Math.exp(-2 * Math.PI * 3700 / rate);
+          let low = 0, cabinet = 0;
+          for (let i = 0; i < wave.length; i++) {
+            low += cutoff * (wave[i] - low);
+            cabinet += cutoff * (low - cabinet);
+            wave[i] = cabinet;
+          }
+          return wave;
+        }
         return Object.assign(play,{studioTone:id,raw});
       })();
       banks.set(id,loading);
