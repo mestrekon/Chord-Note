@@ -31,34 +31,45 @@
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c5ef8a'/%3E%3Cpath d='M20 12v40m12-40v40m12-40v40M12 24h40M12 40h40' stroke='%23101714' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23101714'/%3E%3C/svg%3E">
   <!-- Bump all asset versions together when publishing to avoid mixed cached releases. -->
-  <link rel="stylesheet" href="./style.css?v=0.7.4">
-  <script src="./chords.js?v=0.7.4" defer></script>
-  <script src="./scales.js?v=0.7.4" defer></script>
-  <script src="./progressions.js?v=0.7.4" defer></script>
-  <script src="./library.js?v=0.7.4" defer></script>
-  <script src="./tones.js?v=0.7.4" defer></script>
-  <script src="./audio.js?v=0.7.4" defer></script>
-  <script src="./sequencer.js?v=0.7.4" defer></script>
-  <script src="./guitar.js?v=0.7.4" defer></script>
-  <script src="./workspace-transfer.js?v=0.7.4" defer></script>
-  <script src="./solo.js?v=0.7.4" defer></script>
-  <script src="./studio-audio.js?v=0.7.4" defer></script>
-  <script src="./solo-audio.js?v=0.7.4" defer></script>
-  <script src="./solo-ui.js?v=0.7.4" defer></script>
-  <script src="./script.js?v=0.7.4" defer></script>
-  <script src="./intro.js?v=0.7.4" defer></script>
+  <link rel="stylesheet" href="./style.css?v=0.8.0">
+  <script src="./chords.js?v=0.8.0" defer></script>
+  <script src="./scales.js?v=0.8.0" defer></script>
+  <script src="./progressions.js?v=0.8.0" defer></script>
+  <script src="./library.js?v=0.8.0" defer></script>
+  <script src="./tones.js?v=0.8.0" defer></script>
+  <script src="./audio.js?v=0.8.0" defer></script>
+  <script src="./sequencer.js?v=0.8.0" defer></script>
+  <script src="./guitar.js?v=0.8.0" defer></script>
+  <script src="./workspace-transfer.js?v=0.8.0" defer></script>
+  <script src="./solo.js?v=0.8.0" defer></script>
+  <script src="./studio-audio.js?v=0.8.0" defer></script>
+  <script src="./solo-audio.js?v=0.8.0" defer></script>
+  <script src="./solo-ui.js?v=0.8.0" defer></script>
+  <script src="./script.js?v=0.8.0" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=0.8.0">
+  <script src="./studio-shell.js?v=0.8.0" defer></script>
+  <script src="./intro.js?v=0.8.0" defer></script>
 </head>
-<body>
+<body class="view-0">
   <a class="skip-link" href="#workspace" data-i18n="skip">Klavyeye geç</a>
   <header class="site-header shell">
     <a class="brand" href="./" aria-label="Chord Note">
-      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M13 8v24m7-24v24m7-24v24M8 15h24M8 25h24" stroke="#101714" stroke-width="1.5"/><circle cx="20" cy="20" r="4" fill="#101714"/></svg>
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="currentColor"/><path d="M9 18v5m5-10v14m6-19v24m6-19v14m5-9v5" stroke="#0c1510" stroke-width="3.4" stroke-linecap="round"/></svg>
       <span class="wordmark"><span>C</span><span>Note</span></span>
     </a>
-    <a class="page-switch" id="song-page-link" href="./songs.html" title="Şarkı analizi" aria-label="Şarkı analizi"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 17V5l10-2v12M10 9l10-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.5" cy="17.5" rx="3.5" ry="2.5" stroke="currentColor" stroke-width="1.7"/><ellipse cx="16.5" cy="15.5" rx="3.5" ry="2.5" stroke="currentColor" stroke-width="1.7"/></svg></a>
-    <a class="page-switch solo-switch" id="solo-page-link" data-solo-launch href="./solo.html?source=workspace" title="Solo atölyesi" aria-label="Solo atölyesi"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 29c-4 4-4 9 0 12s10 2 14-2c3-3 3-6 6-7l-7-8c-2 3-6 2-9 3l-4 2Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="15" cy="33" r="3.4" fill="currentColor" opacity=".55"/><path d="m10 38 17-18 5-6 4 4-6 5-17 18M28 18l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M37 2v18M28 11h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
-    <nav class="library-nav" aria-label="Kayıtlar / Library"><button type="button" class="button button-secondary" id="library-toggle" aria-controls="saved-library" aria-expanded="false"><span data-i18n="savedLibrary">Kaydedilenler</span><span class="library-count" id="library-count">0</span></button></nav>
-    <div class="header-meta"><span class="version">v0.7.4 <span data-i18n="version">Solo atölyesi</span></span>
+    <nav class="destinations" aria-label="Chord Note">
+      <a class="page-switch" id="guitar-link" aria-current="page" href="#workspace"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M9 5v14m6-14v14M3 10h18M3 14h18"/></svg><span class="nav-copy"><span lang="tr">Gitar klavyesi</span><span lang="en">Fretboard</span></span></a>
+      <a class="page-switch" id="solo-page-link" data-solo-launch href="./solo.html?source=workspace"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l4-4 4 4-4 4-1-1-4 4c2 6-6 11-10 7s0-11 5-10l6-4z M9 15a1.4 1.4 0 1 1-2.8 0A1.4 1.4 0 0 1 9 15Z M11 13l5-5"/></svg><span class="nav-copy"><span lang="tr">Solo atölyesi</span><span lang="en">Solo workshop</span></span></a>
+      <a class="page-switch" id="song-page-link" href="./songs.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4m4-8v12M12 3v18m5-15v12m4-8v4"/></svg><span class="nav-copy"><span lang="tr">Şarkı analizi</span><span lang="en">Song analysis</span></span></a>
+      <button type="button" class="button button-secondary" id="library-toggle" aria-controls="saved-library" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-7-5-7 5z"/></svg><span data-i18n="savedLibrary">Kaydedilenler</span><span class="library-count" id="library-count">0</span></button>
+    </nav>
+    <nav class="jump-links"><p><span class="nav-copy"><span lang="tr">Kısayollar</span><span lang="en">Shortcuts</span></span></p>
+      <a href="#analysis-title"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">Akor analizi</span><span lang="en">Chord analysis</span></span></a>
+      <a href="#progression"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">Progresyon</span><span lang="en">Progression</span></span></a>
+      <a href="#scale-title"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">Gam ve modlar</span><span lang="en">Scales & modes</span></span></a>
+      <a href="#guide"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">Klavye rehberi</span><span lang="en">Fretboard guide</span></span></a>
+    </nav>
+    <div class="header-meta"><span class="version">v0.8.0 <span data-i18n="version">Solo atölyesi</span></span>
       <div class="segmented language-switch" role="group" aria-label="Dil / Language">
         <button type="button" data-language="tr" aria-pressed="true" lang="tr">TR</button>
         <button type="button" data-language="en" aria-pressed="false" lang="en">EN</button>
@@ -76,16 +87,17 @@
       <ul class="library-list" id="library-list" aria-label="Kaydedilen kayıtlar"></ul>
     </section>
     <section class="intro" aria-labelledby="page-title">
-      <div><p class="eyebrow" data-i18n="eyebrow">GİTAR ÇALIŞMA ALANI</p>
+      <div class="sleeve" aria-hidden="true"><img alt="" src="./strings.svg"></div>
+      <div class="cover-copy"><p class="eyebrow" data-i18n="eyebrow">GİTAR ÇALIŞMA ALANI</p>
         <h1 id="page-title" data-i18n="title">Her perde, yeni bir fikir.</h1>
         <p class="intro-copy" data-i18n="intro">24 perdeli gitar klavyesinde akorları bul; gamları, modları ve nota aralıklarını keşfet.</p>
       </div>
-      <div class="tuning"><span class="tuning-icon" aria-hidden="true">≋</span><div class="tuning-content"><label class="small-label" for="tuning-select" data-i18n="tuningLabel">GİTAR AKORDU</label><select id="tuning-select" aria-describedby="tuning-hint tuning-order"><option value="standard">Standart</option></select><span class="tuning-notes" id="tuning-notes">E · A · D · G · B · E</span><span class="tuning-order" id="tuning-order" data-i18n="tuningOrder">6. telden 1. tele</span><p class="tuning-hint" id="tuning-hint" data-i18n="tuningHint">Akort değişince seçili perdeler korunur; sesler yeniden hesaplanır.</p></div></div>
     </section>
 
     <section class="workspace panel" id="workspace" aria-labelledby="fretboard-title">
       <div class="workspace-toolbar">
-        <div class="section-heading"><span class="section-icon" aria-hidden="true">♮</span><h2 id="fretboard-title" data-i18n="fretboard">Gitar klavyesi</h2><span class="quiet-tag" data-i18n="fretCount">24 perde</span></div>
+        <div class="section-heading"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M9 5v14m6-14v14M3 10h18M3 14h18"/></svg><h2 id="fretboard-title" data-i18n="fretboard">Gitar klavyesi</h2><span class="quiet-tag" data-i18n="fretCount">24 perde</span></div>
+        <div class="tuning"><span class="tuning-icon" aria-hidden="true">≋</span><div class="tuning-content"><label class="small-label" for="tuning-select" data-i18n="tuningLabel">GİTAR AKORDU</label><select id="tuning-select" aria-describedby="tuning-hint tuning-order"><option value="standard">Standart</option></select></div></div>
         <label class="tone-picker"><span data-i18n="toneLabel">Gitar türü</span><select id="guitar-tone"></select></label>
         <div class="display-controls">
           <label class="checkbox-label"><input id="show-notes" type="checkbox" checked><span data-i18n="showNotes">Nota adları</span></label>
@@ -95,6 +107,7 @@
           </div>
         </div>
       </div>
+      <div class="tuning-info"><span class="tuning-notes" id="tuning-notes">E · A · D · G · B · E</span><span class="tuning-order" id="tuning-order" data-i18n="tuningOrder">6. telden 1. tele</span><p class="tuning-hint" id="tuning-hint" data-i18n="tuningHint">Akort değişince seçili perdeler korunur; sesler yeniden hesaplanır.</p></div>
       <p class="board-instruction" id="board-instruction" data-i18n="boardHint">Bir perdeye tıkla. Açık tel için tel adına, susturmak için × işaretine dokun.</p>
       <div class="board-scale-controls">
         <div class="board-scale-picker">
@@ -109,21 +122,12 @@
         </div>
         <label class="checkbox-label"><input id="show-scale-board" type="checkbox"><span data-i18n="modeRings">Mod halkaları</span></label>
         <div class="board-scale-suggestion"><p class="board-scale-status" id="board-scale-status"></p><button type="button" class="button button-secondary board-quick-select" id="select-suggested-scale" aria-describedby="board-scale-status" hidden>Bu modu seç</button></div>
-        <div class="audio-controls" role="group" aria-label="Gitar sesi" id="audio-controls">
-          <div class="audio-actions">
-            <button type="button" class="button button-primary" id="audio-play" disabled aria-describedby="audio-hint"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 9 6-9 6V4Z" fill="currentColor"/></svg><span data-i18n="playAll">Hepsini çal</span></button>
-            <button type="button" class="button button-quiet" id="audio-stop" disabled data-i18n="audioStop">Durdur</button>
-            <button type="button" class="button button-secondary" id="audio-mute" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 7h4l4-4v14l-4-4H3V7Zm11-1c3 2 3 6 0 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="audio-mute-label">Sesi kapat</span></button>
-            <details class="audio-volume" id="audio-volume-disclosure"><summary id="audio-volume-summary">Ses düzeyi · %50</summary><div class="audio-volume-panel"><label for="audio-volume" data-i18n="audioVolume">Ses düzeyi</label><input type="range" id="audio-volume" min="0" max="100" step="1" value="50"><output id="audio-volume-output" for="audio-volume">%50</output></div></details>
-          </div>
-          <p class="tone-status" id="tone-status" role="status"></p>
-          <div class="audio-information"><p class="audio-hint" id="audio-hint">Ses açıkken perde seçerek notayı dinle. Hepsini çal, seçili telleri birlikte çalar.</p><button type="button" class="button button-secondary quick-add" id="quick-add" disabled data-i18n="addProgression">Diziye ekle</button></div>
-          <p class="audio-status" id="audio-status" role="status" aria-live="polite"></p>
-        </div>
+        <button type="button" class="button button-secondary quick-add" id="quick-add" disabled data-i18n="addProgression">Diziye ekle</button>
       </div>
       <div class="fretboard-scroll" id="fretboard-scroll" tabindex="0" role="region" aria-label="Gitar klavyesi, yatay kaydırılabilir" aria-describedby="board-instruction keyboard-help">
         <div class="fretboard" id="fretboard"></div>
       </div>
+      <div class="sound-help"><p class="audio-hint" id="audio-hint">Ses açıkken perde seçerek notayı dinle. Hepsini çal, seçili telleri birlikte çalar.</p></div>
       <div class="board-caption"><div class="legend"><span><i class="legend-dot selected-dot"></i><span data-i18n="selected">Seçili nota</span></span><span><i class="legend-dot open-dot"></i><span data-i18n="open">Açık tel</span></span><span><b class="muted-symbol">×</b><span data-i18n="muted">Susturulmuş</span></span><span id="mode-ring-legend" hidden><i class="legend-dot mode-ring-dot"></i><span data-i18n="modePitch">Gam / mod notası · kalın halka tonik</span></span></div><span class="scroll-hint" data-i18n="scrollHint">24 perde için yatay kaydır</span></div>
       <div class="workspace-actions"><div class="action-group"><button class="button button-primary" type="button" id="load-example"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="7" r="1" fill="currentColor"/><circle cx="13" cy="13" r="1" fill="currentColor"/><circle cx="10" cy="10" r="1" fill="currentColor"/></svg><span data-i18n="example">Örnek şekil</span></button><button class="button button-secondary" type="button" id="open-strings" data-i18n="openAll">Telleri aç</button></div><button class="button button-quiet" type="button" id="clear-selection"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 5v4h4M4.5 8A6 6 0 1 1 4 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="clear">Temizle</span></button></div>
     </section>
@@ -192,8 +196,17 @@
       </div>
     </section>
 
-    <details class="help panel"><summary><span data-i18n="helpTitle">Küçük bir klavye rehberi</span><span class="details-plus" aria-hidden="true">+</span></summary><div class="help-content"><p data-i18n="helpStrings">Üstte 1. tel, altta 6. tel bulunur. Sağ üstten akort seç; tel adları ve perdeler güncellenir. Her telde aynı anda tek nota seçilir. Seçili perdeye tekrar tıklamak teli susturur.</p><p data-i18n="helpFrets">0 açık teldir. 12 ve 24. perdeler bir ve iki oktav yükseltir. ♯ / ♭ nota yazımını değiştirir. Akor paneli aralığa uygun harfleri kullanır: C♯ majörde E♯, Cdim7 içinde B♭♭ görülebilir.</p><p id="keyboard-help" data-i18n="helpKeyboard">Klavye: Tab ile alana gir, yön tuşlarıyla perdeler arasında ilerle, Home / End ile telin başına / sonuna git. Enter veya Space ile seç.</p><p data-i18n="helpAnalysis">Akorun kökü ve en pes notası farklı olabilir: C/E, basında E olan C majördür. Eksik sesler ayrıca belirtilir. Kökü çalınmayan akorlar tahmin edilmez; iki farklı ses genellikle bir aralık olarak gösterilir.</p></div></details>
+    <details id="guide" class="help panel"><summary><span data-i18n="helpTitle">Küçük bir klavye rehberi</span><span class="details-plus" aria-hidden="true">+</span></summary><div class="help-content"><p data-i18n="helpStrings">Üstte 1. tel, altta 6. tel bulunur. Sağ üstten akort seç; tel adları ve perdeler güncellenir. Her telde aynı anda tek nota seçilir. Seçili perdeye tekrar tıklamak teli susturur.</p><p data-i18n="helpFrets">0 açık teldir. 12 ve 24. perdeler bir ve iki oktav yükseltir. ♯ / ♭ nota yazımını değiştirir. Akor paneli aralığa uygun harfleri kullanır: C♯ majörde E♯, Cdim7 içinde B♭♭ görülebilir.</p><p id="keyboard-help" data-i18n="helpKeyboard">Klavye: Tab ile alana gir, yön tuşlarıyla perdeler arasında ilerle, Home / End ile telin başına / sonuna git. Enter veya Space ile seç.</p><p data-i18n="helpAnalysis">Akorun kökü ve en pes notası farklı olabilir: C/E, basında E olan C majördür. Eksik sesler ayrıca belirtilir. Kökü çalınmayan akorlar tahmin edilmez; iki farklı ses genellikle bir aralık olarak gösterilir.</p></div></details>
   </main>
+        <div class="audio-controls" role="group" aria-label="Gitar sesi" id="audio-controls">
+          <div class="now"><img src="./strings.svg" alt=""><div><strong id="now-chord"></strong><span id="now-tone"></span></div></div>
+          <div class="audio-actions">
+            <button type="button" class="button button-primary" id="audio-play" disabled aria-describedby="audio-hint"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 9 6-9 6V4Z" fill="currentColor"/></svg><span data-i18n="playAll">Hepsini çal</span></button>
+            <button type="button" class="button button-quiet" id="audio-stop" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12v12H6z"/></svg><span data-i18n="audioStop">Durdur</span></button>
+            <button type="button" class="button button-secondary" id="audio-mute" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 7h4l4-4v14l-4-4H3V7Zm11-1c3 2 3 6 0 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="audio-mute-label">Sesi kapat</span></button>
+            <details class="audio-volume" id="audio-volume-disclosure"><summary id="audio-volume-summary">Ses düzeyi · %50</summary><div class="audio-volume-panel"><label for="audio-volume" data-i18n="audioVolume">Ses düzeyi</label><input type="range" id="audio-volume" min="0" max="100" step="1" value="50"><output id="audio-volume-output" for="audio-volume">%50</output></div></details>
+          </div>
+          <div class="player-status"><p class="tone-status" id="tone-status" role="status"></p><p class="audio-status" id="audio-status" role="status" aria-live="polite"></p></div></div>
   <footer class="site-footer shell"><p><span class="footer-brand">Chord Note</span><span data-i18n="footer">Merakla tasarlandı. Müzikle gelişiyor.</span></p><span data-i18n="local">Tamamen tarayıcında çalışır.</span></footer>
   <div id="status-message" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <dialog id="solo-viewer" aria-labelledby="saved-solo-title">

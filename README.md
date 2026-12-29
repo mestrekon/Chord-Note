@@ -6,9 +6,11 @@
 
 Chord Note is a personal learning and portfolio project built with HTML, CSS, and vanilla JavaScript. It brings together an interest in music and a background in Data Science and Analytics. The long-term goal is an integrated music analysis tool; this release connects explainable chord recognition, scale and mode exploration, and ordered chord progressions.
 
-**Current release — Chord Note v0.7.4**
+**Current release — Chord Note v0.8.0**
 
-The opening animation shortens Chord Note to CNote in the header. It skips internal navigation and respects reduced motion preferences. Existing saved items and settings keep their original storage keys.
+The fretboard, solo workshop and song analyzer share a sidebar on desktop and bottom navigation on mobile. The fretboard player stays in reach as you scroll.
+
+The opening animation skips internal navigation and respects reduced motion preferences. Existing saved items and settings keep their original storage keys.
 
 **Local recording analysis.** The music-note icon beside the brand opens a separate song-analysis page. Choose an audio file, inspect experimental time-stamped chord estimates, correct them, and save individual chords or selected sections to the existing library. Spotify/YouTube Music/YouTube URLs are optional reference metadata; audio is never fetched from them.
 
@@ -521,6 +523,7 @@ The site map lives under this project URL. No project-level `robots.txt` is prov
 | v0.7.1 | Solo features, rating migration and starred progress | Implemented |
 | v0.7.2 | Optional GuitarJam interval model and reproducible evaluation | Implemented |
 | v0.7.3 | Local preference profile import and optional candidate selection | Experimental |
+| v0.8.0 | Responsive navigation, illustrated covers and persistent fretboard player | Implemented |
 | v0.7.4 | Built-in ranking, quick start, eight genres, stereo stems and TAB downloads | Implemented |
 | v0.6U | Local recording analysis, review, and shared-library saving | Experimental baseline implemented |
 | v0.7 | Microphone / connected guitar input | Research |

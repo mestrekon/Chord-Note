@@ -4,29 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101714">
-  <meta name="description" content="Chord Note v0.7.4: yüklediğin ses dosyasından olası akorları bul, incele ve gitar çalışma alanındaki kitaplığına kaydet.">
+  <meta name="description" content="Chord Note v0.8.0: yüklediğin ses dosyasından olası akorları bul, incele ve gitar çalışma alanındaki kitaplığına kaydet.">
   <link rel="canonical" href="https://mestrekon.github.io/Chord-Note/songs.html">
   <title>Chord Note | Şarkı analizi</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c5ef8a'/%3E%3Cpath d='M20 12v40m12-40v40m12-40v40M12 24h40M12 40h40' stroke='%23101714' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css?v=0.7.4">
-  <script src="./chords.js?v=0.7.4" defer></script>
-  <script src="./library.js?v=0.7.4" defer></script>
-  <script src="./song-analyzer.js?v=0.7.4" defer></script>
-  <script src="./song-tools.js?v=0.7.4" defer></script>
-  <script src="./songs.js?v=0.7.4" defer></script>
-  <script src="./intro.js?v=0.7.4" defer></script>
+  <link rel="stylesheet" href="./style.css?v=0.8.0">
+  <script src="./chords.js?v=0.8.0" defer></script>
+  <script src="./library.js?v=0.8.0" defer></script>
+  <script src="./song-analyzer.js?v=0.8.0" defer></script>
+  <script src="./song-tools.js?v=0.8.0" defer></script>
+  <script src="./songs.js?v=0.8.0" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=0.8.0">
+  <script src="./studio-shell.js?v=0.8.0" defer></script>
+  <script src="./intro.js?v=0.8.0" defer></script>
 </head>
-<body>
+<body class="view-2">
   <a class="skip-link" href="#song-form" data-i18n="skip">Analize geç</a>
   <header class="site-header shell">
-    <a class="brand" href="./" aria-label="Chord Note"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M13 8v24m7-24v24m7-24v24M8 15h24M8 25h24" stroke="#101714" stroke-width="1.5"/><circle cx="20" cy="20" r="4" fill="#101714"/></svg><span class="wordmark"><span>C</span><span>Note</span></span></a>
-    <a class="page-switch" id="guitar-link" href="./" title="Gitar çalışma alanı" aria-label="Gitar çalışma alanı"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M8 4v16m8-16v16M3 10h18M3 15h18" stroke="currentColor" stroke-width="1.2"/></svg></a>
-    <a class="page-switch solo-switch" id="solo-page-link" href="./solo.html" title="Solo atölyesi" aria-label="Solo atölyesi"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 29c-4 4-4 9 0 12s10 2 14-2c3-3 3-6 6-7l-7-8c-2 3-6 2-9 3l-4 2Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="15" cy="33" r="3.4" fill="currentColor" opacity=".55"/><path d="m10 38 17-18 5-6 4 4-6 5-17 18M28 18l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M37 2v18M28 11h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></a>
-    <nav class="library-nav"><a class="button button-secondary" href="./#saved-library"><span data-i18n="saved">Kaydedilenler</span><span class="library-count" id="song-library-count">0</span></a></nav>
-    <div class="header-meta"><span class="version">v0.7.4 <span data-i18n="version">Şarkı analizi</span></span><div class="segmented language-switch" role="group" aria-label="Dil / Language"><button type="button" data-language="tr" aria-pressed="true">TR</button><button type="button" data-language="en" aria-pressed="false">EN</button></div></div>
+    <a class="brand" href="./" aria-label="Chord Note"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="currentColor"/><path d="M9 18v5m5-10v14m6-19v24m6-19v14m5-9v5" stroke="#0c1510" stroke-width="3.4" stroke-linecap="round"/></svg><span class="wordmark"><span>C</span><span>Note</span></span></a>
+    <nav class="destinations" aria-label="Chord Note">
+      <a class="page-switch" id="guitar-link" href="./"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M9 5v14m6-14v14M3 10h18M3 14h18"/></svg><span class="nav-copy"><span lang="tr">Gitar klavyesi</span><span lang="en">Fretboard</span></span></a>
+      <a class="page-switch" id="solo-page-link" href="./solo.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l4-4 4 4-4 4-1-1-4 4c2 6-6 11-10 7s0-11 5-10l6-4z M9 15a1.4 1.4 0 1 1-2.8 0A1.4 1.4 0 0 1 9 15Z M11 13l5-5"/></svg><span class="nav-copy"><span lang="tr">Solo atölyesi</span><span lang="en">Solo workshop</span></span></a>
+      <a class="page-switch" id="song-page-link" aria-current="page" href="#song-form"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4m4-8v12M12 3v18m5-15v12m4-8v4"/></svg><span class="nav-copy"><span lang="tr">Şarkı analizi</span><span lang="en">Song analysis</span></span></a>
+      <a class="button button-secondary" href="./#saved-library"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-7-5-7 5z"/></svg><span data-i18n="saved">Kaydedilenler</span><span class="library-count" id="song-library-count">0</span></a>
+    </nav>
+    <nav class="jump-links"><p><span class="nav-copy"><span lang="tr">Kısayollar</span><span lang="en">Shortcuts</span></span></p>
+      <a href="#song-form"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">Analiz kaynağı</span><span lang="en">Source</span></span></a>
+      <a href="#song-file"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">Ses dosyası</span><span lang="en">Audio file</span></span></a>
+      <a href="#guide"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">Analiz rehberi</span><span lang="en">Analysis guide</span></span></a>
+    </nav>
+    <div class="header-meta"><span class="version">v0.8.0 <span data-i18n="version">Şarkı analizi</span></span><div class="segmented language-switch" role="group" aria-label="Dil / Language"><button type="button" data-language="tr" aria-pressed="true">TR</button><button type="button" data-language="en" aria-pressed="false">EN</button></div></div>
   </header>
   <main class="shell song-workspace">
-    <section class="song-intro" aria-labelledby="song-title"><p class="eyebrow" data-i18n="eyebrow">KAYITTAN AKORLARA</p><h1 id="song-title" data-i18n="title">Kaydı aç. Akorları keşfet.</h1><p class="intro-copy" data-i18n="intro">Ses dosyanı incele, olası akorları düzelt ve gitar çalışma alanındaki kitaplığına kaydet.</p><span class="quiet-tag" data-i18n="experimental">Deneysel analiz · sonuçları kontrol et</span></section>
+    <section class="song-intro" aria-labelledby="song-title">
+      <div class="sleeve" aria-hidden="true"><img alt="" src="./record.svg"></div>
+      <div class="cover-copy"><p class="eyebrow" data-i18n="eyebrow">KAYITTAN AKORLARA</p><h1 id="song-title" data-i18n="title">Kaydı aç. Akorları keşfet.</h1><p class="intro-copy" data-i18n="intro">Ses dosyanı incele, olası akorları düzelt ve gitar çalışma alanındaki kitaplığına kaydet.</p><span class="quiet-tag" data-i18n="experimental">Deneysel analiz · sonuçları kontrol et</span></div>
+    </section>
     <form class="panel song-form" id="song-form" novalidate>
       <div class="result-heading"><h2 data-i18n="inputTitle">Analiz kaynağı</h2><a href="./" class="song-back" data-i18n="back">Gitar çalışma alanı</a></div>
       <label for="song-url" data-i18n="urlLabel">Şarkı bağlantısı · isteğe bağlı</label><input id="song-url" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="Spotify / YouTube Music / YouTube" aria-describedby="song-url-hint"><p class="song-field-hint" id="song-url-hint" data-i18n="urlHint">Bağlantı yalnızca kayda referans olur. Analiz için aşağıdan ses dosyasını seç; bağlantıdan ses indirilmez.</p>
@@ -43,9 +56,9 @@
       <div class="song-save-toolbar"><button class="button button-primary" id="song-save-progression" type="button" disabled data-i18n="saveSequence">Seçimi dizi olarak kaydet</button><button class="button button-secondary" id="song-save-chord" type="button" disabled data-i18n="saveChord">Seçili akoru kaydet</button><a class="song-back" href="./#saved-library" data-i18n="openSaved">Kaydedilenleri aç</a></div>
       <p class="song-field-hint" data-i18n="saveHint">Bir kayıtta en fazla 16 akor bulunur; uzun şarkıları bölümler halinde kaydet. Gitar şekilleri ve oktavları uyarlanır; kaydedilen dizi mevcut dört vuruşluk ritimle çalar.</p>
     </section>
-    <details class="help panel song-help"><summary data-i18n="methodTitle">Analiz nasıl çalışıyor?</summary><div class="song-method"><p data-i18n="method">Kayıt kısa pencerelere ayrılır. FFT ile bulunan frekanslar 12 nota sınıfına toplanır ve 10 temel akor türüyle karşılaştırılır. Zamanlar yaklaşık; kayıt düzeni ve enstrümanlar sonucu etkiler. Tonik ve akor türünü elle düzeltebilirsin.</p><p data-i18n="privacy">Ses dosyası veya PCM verisi kaydedilmez. Yalnızca sen Kaydet dediğinde seçili akorlar, dosya adı ve varsa referans bağlantısı bu tarayıcıda saklanır.</p></div></details>
+    <details id="guide" class="help panel song-help"><summary data-i18n="methodTitle">Analiz nasıl çalışıyor?</summary><div class="song-method"><p data-i18n="method">Kayıt kısa pencerelere ayrılır. FFT ile bulunan frekanslar 12 nota sınıfına toplanır ve 10 temel akor türüyle karşılaştırılır. Zamanlar yaklaşık; kayıt düzeni ve enstrümanlar sonucu etkiler. Tonik ve akor türünü elle düzeltebilirsin.</p><p data-i18n="privacy">Ses dosyası veya PCM verisi kaydedilmez. Yalnızca sen Kaydet dediğinde seçili akorlar, dosya adı ve varsa referans bağlantısı bu tarayıcıda saklanır.</p></div></details>
   </main>
-  <footer class="site-footer shell"><span>Chord Note · v0.7.4</span><p data-i18n="footer">Merakla tasarlandı. Müzikle gelişiyor.</p></footer>
+  <footer class="site-footer shell"><span>Chord Note · v0.8.0</span><p data-i18n="footer">Merakla tasarlandı. Müzikle gelişiyor.</p></footer>
   <dialog class="library-dialog" id="song-save-dialog" aria-labelledby="song-save-title"><form id="song-save-form"><h2 id="song-save-title" data-i18n="saveTitle">Kitaplığa kaydet</h2><p class="library-dialog-preview" id="song-save-preview"></p><label for="song-save-name" data-i18n="name">Kayıt adı</label><input id="song-save-name" type="text" maxlength="80" required autocomplete="off" aria-describedby="song-save-error"><p id="song-save-error" class="library-form-error" role="alert"></p><div class="library-dialog-actions"><button class="button button-quiet" type="button" id="song-save-cancel" data-i18n="cancel">Vazgeç</button><button class="button button-primary" type="submit" data-i18n="save">Kaydet</button></div></form></dialog>
   <noscript>Şarkı analizi için JavaScript gerekir.</noscript>
 </body>
