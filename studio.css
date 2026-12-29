@@ -99,18 +99,18 @@ h2 {font-weight:700;font-size:20px}
 .board-scale-suggestion {flex:1 1 110px}
 .board-scale-suggestion:has(.board-scale-status:empty):has(button[hidden]) {display:none}
 #quick-add {margin-left:auto}
-.fret-cell,.string-row:nth-child(even) .fret-cell {border-color:#55555b;background:#29292e}
-.fret-cell::before {background:#9b9ba5}
-.fret-cell .fret-note {background:#29292e;color:#f0f0f5}
-.fret-cell:hover,.string-row:nth-child(even) .fret-cell:hover,.fret-cell:hover .fret-note {background:#384e45}
-.string-rail {border-color:#86868e}
+.fret-cell,.string-row:nth-child(even) .fret-cell {border-color:#39393f;background:#101013}
+.fret-cell::before {background:#797981;box-shadow:0 1px 1px #070709}
+.fret-cell .fret-note {background:#101013;color:#dedee5}
+.fret-cell:hover,.string-row:nth-child(even) .fret-cell:hover,.fret-cell:hover:not([aria-pressed=true]) .fret-note {background:#20362e}
+.string-rail {border-color:#63636c}
 .string-control {border-color:#47474d}
 .mute-control {border-color:transparent}
 .mute-control[aria-pressed=true] {background:#303035}
 .sound-help {padding:4px 24px}
 .sound-help p {font-size:13px}
 .workspace-actions {background:#141416}
-.fret-markers i {background:#96969f}
+.fret-markers i {background:#74747e}
 .fretboard-scroll {scrollbar-color:#606066 #242428}
 .eyebrow {color:var(--tint)}
 .quick-start {background:linear-gradient(115deg,#332742,#231e2b);border-color:#ffffff12}
