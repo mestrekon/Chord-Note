@@ -8,7 +8,7 @@ const GuitarTones = (() => {
   const tones = {
     steel: {tr:"Akustik", en:"Acoustic", roots:acoustic, size:"0.72"},
     nylon: {tr:"Klasik", en:"Classical", roots:acoustic, size:"0.72"},
-    drive: {tr:"Elektro · Overdrive", en:"Electric · Overdrive", roots:electric, size:"0.91"},
+    drive: {tr:"Elektro · Overdrive", en:"Electric · Overdrive", roots:acoustic, size:"0.72"},
     dist: {tr:"Elektro · Distortion", en:"Electric · Distortion", roots:electric, size:"0.91"},
     synth: {tr:"Sentez · çevrimdışı", en:"Synth · offline"}
   };
@@ -46,14 +46,14 @@ const GuitarTones = (() => {
       write(key,id);
       notify("");
     }
-    async function prepare(context, fallback) {
-      const id = current, tone = tones[id];
+    async function prepare(context, fallback, savedTone) {
+      const id = savedTone ?? current, tone = tones[id];
       if (!tone.roots) return fallback;
       if (banks.has(id)) return banks.get(id);
       const permission = key + ".pack1." + id;
       if (!allowed.has(id) && read(permission)!=="yes") {
         if (!ask(tone)) {
-          select("synth");
+          if (!savedTone) select("synth");
           notify("declined");
           return fallback;
         }
@@ -62,18 +62,21 @@ const GuitarTones = (() => {
       }
       notify("loading");
       const loading = (async () => {
-        const data = await download("./samples/" + id + ".mp3");
+        const data = await download("./samples/" + (id==="drive" ? "steel" : id) + ".mp3");
         const decoded = await context.decodeAudioData(data);
-        return sampler(decoded.getChannelData(0), decoded.sampleRate, tone.roots);
+        const raw = sampler(decoded.getChannelData(0), decoded.sampleRate, tone.roots);
+        // Clean transients feed the solo amp. Chord previews use a mild soft clip.
+        const play = id==="drive" ? (midi,rate)=>raw(midi,rate).map(x=>Math.tanh(3*x)*.65) : raw;
+        return Object.assign(play,{studioTone:id,raw});
       })();
       banks.set(id,loading);
       try {
         const render = await loading;
-        if (current === id) notify("");
+        if (savedTone || current === id) notify("");
         return render;
       } catch {
         banks.delete(id);
-        if (current === id) { select("synth"); notify("failed"); }
+        if (savedTone || current === id) { if (!savedTone) select("synth"); notify("failed"); }
         return fallback;
       }
     }

@@ -3,13 +3,15 @@
 const SoloWorkspace = (() => {
   const copy = {
     tr: {
-      personal:"Kişisel modelimi kullan · Deneysel", importProfile:"Profil yükle",
-      privateHint:"Puanlarını ve modelini içeren JSON dosyasını seç. Yalnızca bu tarayıcıya kaydedilir. Mevcut puanlar korunur.",
-      profileReady:n=>n+" puanla eğitildi · 18 adaydan 3 solo seçer. Yeni puanlar için yeniden eğitim gerekir.",
+      fileType:"İndirme biçimi", mix:"Tam kayıt · WAV", lead:"Solo · WAV", backingFile:"Eşlik · WAV", tabFile:"Gitar TAB · TXT",
+      download:"İndir", sampleRequired:"WAV için kayıtlı bir gitar tonu seç ve indirmeye izin ver.", fileError:"Dosya hazırlanamadı.",
+      personal:"Tercih modelini kullan", importProfile:"Profil yükle",
+      privateHint:"Deneysel model hazır. İstersen kendi profilini yükleyebilirsin. Puanların bu tarayıcıda kalır.",
+      builtIn:"Yerleşik", custom:"Kişisel", profileReady:n=>n+" puanla eğitildi · 18 adaydan 3 solo seçer. Yeni puanlar için yeniden eğitim gerekir.",
       profileAdded:n=>n+" yeni değerlendirme eklendi.", profileError:"Profil yüklenemedi. Dosyayı ve tarayıcı depolama iznini kontrol et.",
       mood:"Duygu", neutral:"Dengeli", melancholy:"Melankolik", aggressive:"Agresif", romantic:"Romantik", energetic:"Enerjik",
       like:"Beğendim", dislike:"Beğenmedim", stars:n=>n+" yıldız", rate:"Soloyu değerlendir",
-      exportData:"JSON indir", ratings:n=>n+" / 2.000 değerlendirme", goal:n=>"Yıldız verilen solo: "+n+" · İlk hedef 150",
+      exportData:"JSON indir", ratings:n=>n+" / 2.000 değerlendirme", goal:n=>"Bu tarayıcıda yıldız verilen solo: "+n+" · İlk hedef 150",
       insights:"Müzikal özellikler", metrics:["Nota / ölçü","Ritim entropisi","Melodik entropi","Motif tekrarı","Teknik kullanımı","Akor seslerinde geçen süre"],
       explain:"Entropi, nota başlangıçları arasındaki sürelerin ve melodik aralıkların çeşitliliğini bit cinsinden ölçer. Yüksek değer daha fazla çeşitlilik gösterir.", local:"Puanladığın soloların notaları ve ayarları bu tarayıcıda kalır. Seçimini kaldırmak için tekrar tıkla.",
       ratingError:"Değerlendirmelere erişilemedi. Tarayıcı depolama alanını kontrol et.", full:"2.000 değerlendirmeye ulaştın. Mevcut verilerini JSON olarak indirebilirsin.",
@@ -17,11 +19,11 @@ const SoloWorkspace = (() => {
       speed: "Solo hızı", slow: "Yavaş", medium: "Orta", fast: "Hızlı",
       speedHint: "Nota sıklığını değiştirir. Eşliğin temposu aynı kalır.",
       fastGrid: "Her sütun çeyrek vuruş.", normalGrid: "Her sütun yarım vuruş.",
-      techniques: "Çalım teknikleri", techniqueHint: "Seçtiğin teknikler uygun notalara uygulanır. Melodiyi değiştirmeden açıp kapatabilirsin.",
+      techniques: "Çalım teknikleri", techniqueHint: "Seçtiğin teknikler uygun notalara uygulanır. Tercih modeli açıksa seçimler sıralamayı etkileyebilir.",
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Aynı telde üst perdeye parmağınla vur.", pull:"Parmağını çekerek alt perdeyi duyur.", slide:"Aynı telde hedef perdeye kay.", bend:"İlk perdedeki teli ikinci perdenin sesine kadar bük.", vibrato:"Notayı tutarken teli hafifçe titreştir.", mute:"Avuç kenarını köprüye yaslayarak sesi kısalt."},
       plain: "Düz çalım",
-      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.7.3", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
+      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.7.4", intro: "Akor dizinden üç farklı solo üret. Gamı seç, dinle ve TAB üzerinden çalış.",
       root: "Gamın toniği", scale: "Gam / mod", bars: "Uzunluk", tempo: "Tempo (BPM)", barOption: n=>`${n} ölçü`, jam: "GuitarJam modelini kullan", jamHint: "Gerçek doğaçlamalardan öğrenilen aralıklarla melodiyi yönlendir. Aynı fikri karşılaştırmak için açıp kapat.", backing: "Akor eşliğiyle dinle", generate: "Üç solo üret", again: "Yeni alternatifler üret", stop: "Soloyu durdur", mute: "Sesi kapat", unmute: "Sesi aç",
       hint: "4/4 · Her akor 1 ölçü. Kısa dizi baştan tekrarlanır. Solo, seçili gitar akordunda 2–19. perdeleri kullanır. Tempo ve ses düzeyi gitar çalışma alanıyla ortaktır.",
       empty: "Gitar çalışma alanında bir dizi oluştur veya bu sayfadan kaydedilmiş bir dizi seç.", ready: "Gamını ve uzunluğu seçip üç alternatif üretebilirsin.", changed: "Dizi, akort veya solo ayarları değişti. Güncel girişlerle yeniden üret.",
@@ -31,16 +33,18 @@ const SoloWorkspace = (() => {
       generated: "Üç alternatif hazır. Beğendiğin soloyu kaydet. Kaydedilmeyenler sayfa yenilendiğinde silinir.",
       warnings: names=>`Gamın dışında akor sesleri var: ${names}. Solo seçilen gamda kalır; güçlü vuruşlarda ortak sesleri hedefler.`,
       preparing: "Solo sesi hazırlanıyor…", playing: (name,n,total)=>`Çalınıyor: ${name} · ${n} / ${total}. ölçü`, complete: "Solo tamamlandı.", stopped: "Solo durduruldu.", muted: "Ses kapalı. Dinlemek için sesi aç.", zero: "Ses düzeyi sıfır. Ses ayarını yükselt.",
-      errors: { empty:"Önce diziye en az bir akor ekle.", length:"Seçilen ölçü sayısı en az akor sayısı kadar olmalı. Bu prototip en fazla 8 akor kullanır; daha uzun diziyi kısalt.", overlap:"En az bir akorun seçilen gamla ortak sesi yok. Başka bir gam seç.", register:"Seçilen gam ve akort için bu perde aralığında uygun nota bulunamadı.", tempo:"Tempo 40–200 arasında bir tam sayı olmalı.", blocked:"Ses başlatılamadı. Yeniden Dinle düğmesine basıp tarayıcının ses iznini kontrol et.", unsupported:"Bu tarayıcı ses çalmayı desteklemiyor.", generic:"Solo oluşturulamadı. Gamı ve diziyi kontrol et." }
+      errors: { empty:"Önce diziye en az bir akor ekle.", length:"Seçilen ölçü sayısı en az akor sayısı kadar olmalı. Solo atölyesi en fazla 12 akor kullanır; daha uzun diziyi kısalt.", overlap:"En az bir akorun seçilen gamla ortak sesi yok. Başka bir gam seç.", register:"Seçilen gam ve akort için bu perde aralığında uygun nota bulunamadı.", tempo:"Tempo 40–200 arasında bir tam sayı olmalı.", blocked:"Ses başlatılamadı. Yeniden Dinle düğmesine basıp tarayıcının ses iznini kontrol et.", unsupported:"Bu tarayıcı ses çalmayı desteklemiyor.", generic:"Solo oluşturulamadı. Gamı ve diziyi kontrol et." }
     },
     en: {
-      personal:"Use my personal model · Experimental", importProfile:"Load profile",
-      privateHint:"Select the JSON file containing your ratings and model. It stays in this browser. Existing ratings are preserved.",
-      profileReady:n=>"Trained on "+n+" ratings · Picks 3 of 18 solos. New ratings require retraining.",
+      fileType:"Download format", mix:"Full mix · WAV", lead:"Lead · WAV", backingFile:"Backing · WAV", tabFile:"Guitar TAB · TXT",
+      download:"Download", sampleRequired:"Select a sampled guitar and allow the download for WAV export.", fileError:"Could not prepare the file.",
+      personal:"Use preference model", importProfile:"Load profile",
+      privateHint:"The experimental model is built in. Optionally load your own profile. Ratings stay in this browser.",
+      builtIn:"Built-in", custom:"Personal", profileReady:n=>"Trained on "+n+" ratings · Picks 3 of 18 solos. New ratings require retraining.",
       profileAdded:n=>n+" new ratings added.", profileError:"Could not load profile. Check the file and browser storage permissions.",
       mood:"Mood", neutral:"Balanced", melancholy:"Melancholic", aggressive:"Aggressive", romantic:"Romantic", energetic:"Energetic",
       like:"Like", dislike:"Dislike", stars:n=>n+" stars", rate:"Rate this solo",
-      exportData:"Download JSON", ratings:n=>n+" / 2,000 ratings", goal:n=>"Star-rated solos: "+n+" · First goal 150",
+      exportData:"Download JSON", ratings:n=>n+" / 2,000 ratings", goal:n=>"Starred in this browser: "+n+" · First goal 150",
       insights:"Musical features", metrics:["Notes / bar","Rhythm entropy","Melodic entropy","Motif repetition","Technique use","Time on chord tones"],
       explain:"Entropy measures the diversity of onset spacing and melodic intervals in bits. Higher values indicate greater variety.", local:"Notes and settings of rated solos stay in this browser. Click a selection again to remove it.",
       ratingError:"Could not access ratings. Check browser storage.", full:"The 2,000-rating limit has been reached. Download your existing data as JSON.",
@@ -48,11 +52,11 @@ const SoloWorkspace = (() => {
       speed: "Solo speed", slow: "Slow", medium: "Medium", fast: "Fast",
       speedHint: "Changes note density while the backing tempo stays the same.",
       fastGrid: "Each column is a quarter beat.", normalGrid: "Each column is half a beat.",
-      techniques: "Playing techniques", techniqueHint: "Techniques apply to suitable notes. Toggle them without changing the melody.",
+      techniques: "Playing techniques", techniqueHint: "Techniques apply to suitable notes. The preference model may change the ranking when techniques change.",
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Tap a higher fret on the same string.", pull:"Pull off to a lower fret on the same string.", slide:"Glide along the string to the target fret.", bend:"Bend the first fret to the pitch of the second.", vibrato:"Gently vary the pitch of a held note.", mute:"Rest your palm near the bridge to shorten the note."},
       plain: "Plain picking",
-      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.7.3", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
+      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.7.4", intro: "Generate three solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
       root: "Scale tonic", scale: "Scale / mode", bars: "Length", tempo: "Tempo (BPM)", barOption: n=>`${n} bars`, jam: "Use the GuitarJam model", jamHint: "Guide pitch changes with intervals learned from improvisations. Toggle to compare the same idea.", backing: "Listen with chord backing", generate: "Generate three solos", again: "Generate new alternatives", stop: "Stop solo", mute: "Mute", unmute: "Unmute",
       hint: "4/4 · One chord per bar. Short sequences repeat. The solo uses frets 2–19 in the selected guitar tuning. Tempo and volume are shared with the guitar workspace.",
       empty: "Build a sequence in the guitar workspace, or select a saved sequence on this page.", ready: "Choose a scale and length, then generate three alternatives.", changed: "The sequence, tuning, or solo settings changed. Generate again with the current inputs.",
@@ -62,13 +66,13 @@ const SoloWorkspace = (() => {
       generated: "Three ideas are ready. Save your favourites before reloading.",
       warnings: names=>`Some chord tones are outside the scale: ${names}. The solo stays in the chosen scale and targets shared tones on strong beats.`,
       preparing: "Preparing solo audio…", playing: (name,n,total)=>`Playing: ${name} · bar ${n} / ${total}`, complete: "Solo complete.", stopped: "Solo stopped.", muted: "Sound is muted. Unmute to listen.", zero: "Volume is zero. Raise the volume in the audio controls.",
-      errors: { empty:"Add at least one chord to the sequence first.", length:"Choose at least as many bars as there are chords. This prototype supports up to 8 chords; shorten a longer sequence.", overlap:"At least one chord has no shared tones with this scale. Choose another scale.", register:"No suitable notes were found in this fret range for the selected scale and tuning.", tempo:"Tempo must be an integer from 40 to 200.", blocked:"Could not start sound. Press Listen again and check the browser's audio permission.", unsupported:"Audio playback is unavailable in this browser.", generic:"Could not generate solos. Check the scale and sequence." }
+      errors: { empty:"Add at least one chord to the sequence first.", length:"Choose at least as many bars as there are chords. Solo Workshop supports up to 12 chords; shorten a longer sequence.", overlap:"At least one chord has no shared tones with this scale. Choose another scale.", register:"No suitable notes were found in this fret range for the selected scale and tuning.", tempo:"Tempo must be an integer from 40 to 200.", blocked:"Could not start sound. Press Listen again and check the browser's audio permission.", unsupported:"Audio playback is unavailable in this browser.", generic:"Could not generate solos. Check the scale and sequence." }
     }
   };
   function create({ host, prepare, getSnapshot, beforePlay, onTempo, onMute, onSave, saved, onPlayback = () => {} }) {
     host.innerHTML = `<div class="result-heading"><div><p class="eyebrow" data-solo-copy="eyebrow"></p><h2 id="solo-title" data-solo-copy="title"></h2></div><span class="quiet-tag" data-solo-copy="prototype"></span></div>
       <p class="solo-intro" data-solo-copy="intro"></p>
-      <div class="solo-controls"><label><span data-solo-copy="root"></span><select id="solo-root"></select></label><label><span data-solo-copy="scale"></span><select id="solo-scale"></select></label><label><span data-solo-copy="bars"></span><select id="solo-bars"><option value="4">4</option><option value="8">8</option></select></label><label><span data-solo-copy="tempo"></span><input id="solo-tempo" type="number" min="40" max="200" step="1" value="90" inputmode="numeric"></label></div>
+      <div class="solo-controls"><label><span data-solo-copy="root"></span><select id="solo-root"></select></label><label><span data-solo-copy="scale"></span><select id="solo-scale"></select></label><label><span data-solo-copy="bars"></span><select id="solo-bars"><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option></select></label><label><span data-solo-copy="tempo"></span><input id="solo-tempo" type="number" min="40" max="200" step="1" value="90" inputmode="numeric"></label></div>
       <div class="solo-style">
         <fieldset><legend data-solo-copy="genres"></legend>
           <div id="solo-genres" class="style-choices"></div>
@@ -120,7 +124,15 @@ const SoloWorkspace = (() => {
     const jamPicker = host.querySelector("#solo-jam");
     const moodPicker = host.querySelector("#solo-mood");
     const personal = host.querySelector("#solo-personal");
-    let preference = null;
+    let preference = saved ? null : SoloPreference.validate(WorkshopForest);
+    if (!saved) {
+      personal.disabled=false;
+      personal.checked=true;
+      try { personal.checked=localStorage.getItem("chordnote.rank")!=="off"; } catch {}
+      personal.addEventListener("change",()=>{
+        try { localStorage.setItem("chordnote.rank",personal.checked?"on":"off"); } catch {}
+      });
+    }
     const recent = [];
     let comparison = [];
     const genrePicker = host.querySelector("#solo-genres");
@@ -182,7 +194,7 @@ const SoloWorkspace = (() => {
       else if (!status && ["complete","stopped"].includes(playback.state)) status = text(playback.state);
       if (ui["play-status"].textContent !== status) ui["play-status"].textContent = status;
       ui.results.querySelectorAll("[data-solo-play]").forEach(button => { button.disabled = !supported || snapshot.muted || !snapshot.volume || active && button.dataset.soloPlay === playback.variantId; });
-      ui.results.querySelectorAll("[data-solo-summary]").forEach(summary => { summary.textContent = [text("summary", results.bars, snapshot.bpm, captured.tuning.names[snapshot.language]), text(results.speed), ...(results.mood ? [text(results.mood)] : []), ...results.genres].join(" · "); });
+      ui.results.querySelectorAll("[data-solo-summary]").forEach(summary => { summary.textContent = [text("summary", results.bars, snapshot.bpm, captured.tuning.names[snapshot.language]), text(results.speed), ...(saved?.tone ? [GuitarTones.tones[saved.tone][snapshot.language]] : []), ...(results.mood ? [text(results.mood)] : []), ...results.genres].join(" · "); });
       const subdivisions = results?.speed === "fast" ? 2 : 1;
       ui.results.querySelectorAll("[data-solo-cell]").forEach(cell => {
         const playing = playback.state === "playing" && cell.dataset.soloVariant === playback.variantId && Math.floor(playback.tick * subdivisions) / subdivisions === Number(cell.dataset.soloCell);
@@ -304,7 +316,7 @@ const SoloWorkspace = (() => {
       if (saved) return;
       personal.disabled = !preference;
       host.querySelector("#profile-status").textContent =
-        [preference ? text("profileReady",preference.count) : "",extra].filter(Boolean).join(" ");
+        [preference ? text(preference===WorkshopForest?"builtIn":"custom")+" · "+text("profileReady",preference.count) : "",extra].filter(Boolean).join(" ");
     }
     if (!saved) {
       const file = host.querySelector("#profile-file");
@@ -324,6 +336,7 @@ const SoloWorkspace = (() => {
           const imported = await SoloFeedback.importProfile(JSON.parse(await selected.text()));
           preference = imported.model;
           personal.checked = true;
+          try { localStorage.setItem("chordnote.rank","on"); } catch {}
           profileStatus(text("profileAdded",imported.added));
           if (results) generate(true);
           await ratings();
@@ -335,6 +348,70 @@ const SoloWorkspace = (() => {
       document.querySelector("#guitar-tone").addEventListener("change",()=>ratings());
       window.addEventListener("storage",e=>{if(e.key==="chordnote.ratingChanged" || e.key===null) ratings();});
     }
+    function downloads(variant) {
+      const box=node("div","solo-files");
+      const menu=node("select");
+      menu.setAttribute("aria-label",text("fileType"));
+      for(const part of ["mix","lead","backingFile","tabFile"]) {
+        const choice=node("option","",text(part));
+        choice.value=part;
+        menu.append(choice);
+      }
+      const button=node("button","button button-secondary",text("download"));
+      button.type="button";
+      const info=node("span","solo-hint");
+      info.setAttribute("role","status");
+      box.append(menu,button,info);
+      button.addEventListener("click",async()=>{
+        if (ui.tempo.getAttribute("aria-invalid")==="true") {ui.tempo.focus();return;}
+        const part=menu.value, bpm=snapshot.bpm, current=results;
+        const title="chord-note-"+variant.id+"-"+bpm+"bpm-"+part;
+        let blob;
+        button.disabled=menu.disabled=true;
+        info.textContent="";
+        try {
+          if (part==="tabFile") {
+            const grid=results.speed==="fast"?.5:1;
+            const lines=[text("summary",variant.bars,bpm,captured.tuning.names[snapshot.language]),
+              text(grid===1?"normalGrid":"fastGrid"),text("legend"),""];
+            for(let bar=0;bar<variant.bars;bar++){
+              lines.push(text("barLabel",bar+1,captured.steps[bar%captured.steps.length].label));
+              for(let string=1;string<=6;string++){
+                let line=string+" "+pitchName(captured.tuning.midi[string-1]%12).padEnd(3)+"|";
+                for(let k=0;k<8;k+=grid){
+                  const e=variant.events.find(event=>event.tick===bar*8+k);
+                  const mark=e?.midi===null?"r":e?.stringNumber===string?fretLabel(e):"";
+                  line+=mark.padEnd(6,"-");
+                }
+                lines.push(line+"|");
+              }
+              lines.push("");
+            }
+            blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
+          } else {
+            info.textContent=text("preparing");
+            const context=new OfflineAudioContext(2,1,44100);
+            const synthesize=await prepare(context,GuitarAudio.synthesize);
+            if (!synthesize.studioTone) {info.textContent=text("sampleRequired");return;}
+            const audio=await StudioAudio.render(variant,{bpm,synthesize,
+              part:part==="backingFile"?"backing":part,
+              cancelled:()=>!box.isConnected || current!==results});
+            if(!audio || !box.isConnected || current!==results)return;
+            blob=new Blob([StudioAudio.wav(audio)],{type:"audio/wav"});
+          }
+          const link=node("a");
+          const url=URL.createObjectURL(blob);
+          link.href=url;
+          link.download=title+(part==="tabFile"?".txt":".wav");
+          link.click();
+          setTimeout(()=>URL.revokeObjectURL(url),30000);
+          info.textContent="";
+        } catch {info.textContent=text("fileError");}
+        finally {button.disabled=menu.disabled=false;}
+      });
+      return box;
+    }
+
     function renderResults() {
       ui.results.replaceChildren();
       if(!results)return;
@@ -350,7 +427,7 @@ const SoloWorkspace = (() => {
           save.addEventListener("click", () => {
             if (ui.tempo.getAttribute("aria-invalid") === "true") { ui.tempo.focus(); return; }
             player.stop("idle");
-            onSave({ id:variant.id, bars:variant.bars, events:variant.events, genres:results.genres,
+            onSave({ tone:document.querySelector("#guitar-tone").value, id:variant.id, bars:variant.bars, events:variant.events, genres:results.genres,
               speed:results.speed, mood:results.mood, bpm:snapshot.bpm, tuningId:captured.tuning.id,
               accidental:captured.accidental, backing:ui.backing.checked }, text(variant.id));
           });
@@ -370,7 +447,7 @@ const SoloWorkspace = (() => {
         details.querySelector("summary").after(key);
         details.addEventListener("toggle",()=>{if(details.open)expanded.add(variant.id);else expanded.delete(variant.id);});card.append(heading,summary);
         if (!saved) card.append(feedbackControls(variant),musicalFeatures(variant));
-        card.append(details);
+        card.append(downloads(variant),details);
         ui.results.append(card);
       }
       ratings();
@@ -382,7 +459,9 @@ const SoloWorkspace = (() => {
       snapshot=getSnapshot();
       const next=JSON.stringify({steps:snapshot.steps.map(step=>({root:step.root,pitchClasses:step.pitchClasses,notes:step.notes})),tuning:snapshot.tuning.midi});
       if(signature!==null&&signature!==next)clear();signature=next;
-      if(!manualBars&&snapshot.steps.length>4&&snapshot.steps.length<=8)ui.bars.value="8";
+      const minBars = Math.max(4,Math.ceil(snapshot.steps.length/2)*2);
+      for (const option of ui.bars.options) option.disabled = Number(option.value)<minBars;
+      if (minBars<=12 && (!manualBars || Number(ui.bars.value)<minBars)) ui.bars.value=String(minBars);
       if(language!==snapshot.language||accidental!==snapshot.accidental) {
         profileStatus();
         language=snapshot.language;accidental=snapshot.accidental;
@@ -402,10 +481,10 @@ const SoloWorkspace = (() => {
       if(lastBpm!==null&&lastBpm!==snapshot.bpm){player.stop();ui.tempo.removeAttribute("aria-invalid");if(error==="tempo")error=null;}lastBpm=snapshot.bpm;
       if(document.activeElement!==ui.tempo)ui.tempo.value=snapshot.bpm;
       ui.source.textContent=snapshot.steps.map(step=>step.label).join(" · ");
-      ui.generate.disabled=!snapshot.steps.length||snapshot.steps.length>8;
+      ui.generate.disabled=!snapshot.steps.length||snapshot.steps.length>12;
       ui.generate.textContent=text(results?"again":"generate");
       if(!snapshot.steps.length)message="empty";else if(!results&&message==="empty")message="ready";
-      if(snapshot.steps.length>8)error="length";
+      if(snapshot.steps.length>12)error="length";
       ui.mute.textContent=text(snapshot.muted?"unmute":"mute");ui.mute.setAttribute("aria-pressed",String(snapshot.muted));ui.mute.disabled=!supported;
       syncAudio();updateMessage();updatePlayback();ratings();
     }
@@ -434,7 +513,7 @@ const SoloWorkspace = (() => {
         results.scaleId = scale.id;
         lastSeed=seed;
         recent.push(...results.variants.map(SoloGenerator.fingerprint));
-        if (recent.length>12) recent.splice(0,recent.length-12);
+        if (recent.length>36) recent.splice(0,recent.length-36);
         captured=structuredClone(snapshot);message="generated";expanded=openCards;originalVariants=results.variants;applyTechniques();ui.generate.textContent=text("again");
       } catch(problem) {error=problem.code??"generic";}
       updateMessage();
@@ -470,7 +549,16 @@ const SoloWorkspace = (() => {
       results = { bars:saved.bars, mood:saved.mood, speed:saved.speed, genres:saved.genres, warnings:[], variants:[saved] };
     }
     refresh();
-    return Object.freeze({refresh,syncAudio,stop:()=>player.stop(),active:player.active,dispose:player.dispose});
+    function quick(genre) {
+      clear();
+      manualScale=false;
+      for (const input of genrePicker.querySelectorAll("input")) input.checked=input.value===genre;
+      ui.tempo.removeAttribute("aria-invalid");
+      refresh();
+      ui.tempo.value=snapshot.bpm;
+      if(genre)generate();
+    }
+    return Object.freeze({refresh,quick,syncAudio,stop:()=>player.stop(),active:player.active,dispose:player.dispose});
   }
   return Object.freeze({create});
 })();

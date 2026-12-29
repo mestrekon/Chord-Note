@@ -1,6 +1,6 @@
 "use strict";
 
-// Original rule-based phrases. No song, lick catalog, or trained model is used.
+// Original phrases with optional learned interval preferences.
 // One tick is an eighth note; every bar contains exactly eight ticks (4/4).
 const SoloGenerator = (() => {
   class SoloError extends Error {
@@ -24,6 +24,10 @@ const SoloGenerator = (() => {
     Rock:  { tones:[0, 7], motion:1.35, rests:.8, accents:[0, 4] },
     Blues: { tones:[3, 5, 6, 10], motion:.95, rests:1.55, accents:[2, 6] },
     Metal: { tones:[0, 1, 7], motion:1.65, rests:.35, accents:[0, 3, 4] },
+    Pop: { tones:[0,4,7,9], motion:.79, rests:1.24, accents:[0,4,6] },
+    Funk: { tones:[0,5,7,10], motion:1.08, rests:1.85, accents:[1,3,5,7] },
+    Flamenco: { tones:[0,1,4,7], motion:1.18, rests:.87, accents:[0,3,6] },
+    Folk: { tones:[0,2,5,7], motion:.87, rests:1.16, accents:[0,2,4] },
     Jazz:  { tones:[3, 4, 10, 11], motion:1.1, rests:1.15, accents:[1, 3, 5, 7] }
   };
   const genres = Object.freeze(Object.keys(styles));
@@ -36,6 +40,10 @@ const SoloGenerator = (() => {
       // the scale and strong-beat rules.
       phrasing(interval, jump, tick, last) {
         return mean(style => {
+          if (style===styles.Funk) return tick%2 && [0,7,10].includes(interval) ? 5 : 0;
+          if (style===styles.Pop) return jump<=3 && [0,4,7].includes(interval) ? 3 : 0;
+          if (style===styles.Flamenco) return jump===1 || last && !interval ? 4 : 0;
+          if (style===styles.Folk) return [2,5,7].includes(interval) && jump<=5 ? 3 : 0;
           if (style===styles.Rock) return last && [0,7].includes(interval) ? 4 : 0;
           if (style===styles.Blues) return tick%2 && [3,6,10].includes(interval) ? 4 : 0;
           if (style===styles.Metal) return tick%2===0 && interval===0 ? 5 : 0;
@@ -54,7 +62,7 @@ const SoloGenerator = (() => {
     if (!["slow", "medium", "fast"].includes(speed)) throw new SoloError("speed");
     if (!Array.isArray(selected) || selected.some(id => !genres.includes(id))) throw new SoloError("genre");
     if (!Array.isArray(steps) || !steps.length) throw new SoloError("empty");
-    if (![4, 8].includes(bars) || steps.length > bars) throw new SoloError("length");
+    if (![4, 6, 8, 10, 12].includes(bars) || steps.length > bars) throw new SoloError("length");
     if (!Array.isArray(scale) || scale.length < 2 || scale.length > 12 || !scale.every(validPitch) || new Set(scale).size !== scale.length) throw new SoloError("scale");
     if (!Array.isArray(tuning) || tuning.length !== 6 || !tuning.every(note => Number.isInteger(note) && note >= 24 && note <= 88)) throw new SoloError("tuning");
     if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new SoloError("seed");
@@ -76,7 +84,7 @@ const SoloGenerator = (() => {
   }
   function positions(scale, tuning) {
     const result = [];
-    // A bounded lead register on all six strings, frets 5–12. These are suggestions,
+    // A bounded lead register on all six strings, frets 2–19. These are suggestions,
     // not an assertion that every transition suits every player's technique.
     tuning.forEach((open, index) => {
       for (let fret = 2; fret <= 19; fret++) if (scale.includes((open + fret) % 12)) result.push({ midi: open + fret, stringNumber: index + 1, fret });
@@ -172,11 +180,11 @@ const SoloGenerator = (() => {
       let previous = null, lastMotion = null;
       // Start phrases in different registers. A soft contour nudges later
       // notes across the neck without imposing any string quota.
-      const startString = Math.floor(rng() * 6);
+      const startString = Math.floor(rng() * (profile.id==="rhythmic"?6:4));
       let hand = 3 + Math.floor(rng()*12);
       let anchor = tuning[startString] + hand + 2;
       let sameString = 0;
-      let motif, call;
+      let motif, call, opening, openingPlan;
       const direction = rng()<.5 ? -1 : 1;
       for (let bar = 0; bar < bars; bar++) {
         const step = steps[bar % steps.length];
@@ -185,13 +193,22 @@ const SoloGenerator = (() => {
         if (!answer) {
           motif = Array.from({length:3+Math.floor(rng()*4)},()=> (rng()<.5?-1:1)*(1+Math.floor(rng()*4)));
         }
+        // Return to the opening gesture after contrasting material.
+        const reprise = bars >= 6 && bar === bars-2;
+        if (!bar) opening = motif;
+        if (reprise) motif = opening;
         if (bar > 0) {
           hand = Math.max(2, Math.min(14, hand + Math.round(rng()*8-4)));
           const shift = (rng() < .5 ? -1 : 1) * (5 + rng() * 6);
           anchor = Math.max(tuning[5] + 6, Math.min(tuning[0] + 10, previous.midi + shift));
         }
+        if (bars >= 6 && bar >= 2) {
+          const lift = Math.sin(Math.PI * bar / bars) * 5;
+          anchor = .65 * anchor + .35 * (tuning[2] + 7 + lift);
+        }
         const common = step.pitchClasses.filter(pitch => scale.includes(pitch));
-        const plan = phraseRhythm(profile,speed,style,mood,rng,answer ? call : null,finalBar);
+        const plan = reprise ? openingPlan : phraseRhythm(profile,speed,style,mood,rng,answer ? call : null,finalBar);
+        if (!bar) openingPlan = plan;
         if (!answer) call = plan;
         const lastAttack = plan.filter(e=>!e.rest).at(-1);
         let attack = 0;
@@ -229,7 +246,7 @@ const SoloGenerator = (() => {
             }
             const cost = Math.abs(position.midi - desired) - bonus + contour + repeat + reach + resolve - style.bonus[interval]
               - style.phrasing(interval,jump,event.tick,event===lastAttack)
-              + travel + Math.max(0, jump - 5) * 2 + (jump === 0 ? 3 : 0) + rng() * 2.4;
+              + travel + Math.max(0, jump - 5) * 2 + (jump === 0 ? 4 : 0) + rng() * 2.4;
             return { ...position, cost };
           }).sort((a, b) => a.cost - b.cost);
           const chosen = ranked[0];
@@ -245,9 +262,9 @@ const SoloGenerator = (() => {
           previous = chosen;
         });
       }
-      return { id: profile.id, bars, totalTicks: bars * 8, events, backing: backing.map(step => ({ ...step, notes: step.notes.map(note => ({ ...note })) })) };
+      return { id: profile.id, genres:genres.filter(id=>input.genres?.includes(id)), bars, totalTicks: bars * 8, events, backing: backing.map(step => ({ ...step, notes: step.notes.map(note => ({ ...note })) })) };
     }
-    const history = [...(input.recent ?? []).slice(-12)];
+    const history = [...(input.recent ?? []).slice(-36)];
     const variants = profiles.map((profile,index)=>{
       let best, lowest = Infinity;
       for(let attempt=0;attempt<5;attempt++) {

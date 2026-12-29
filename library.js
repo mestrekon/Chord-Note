@@ -24,13 +24,13 @@ const SavedLibrary = (() => {
   // Store the performed phrase, not a seed. MIDI and backing are derived
   // from the saved frets and tunings when the viewer opens.
   function soloSnapshot(solo, stepCount) {
-    if (!solo || ![4,8].includes(solo.bars) || stepCount > solo.bars ||
+    if (!solo || ![4,6,8,10,12].includes(solo.bars) || stepCount > solo.bars ||
         !["melodic","flowing","rhythmic"].includes(solo.id) ||
         !Number.isInteger(solo.bpm) || solo.bpm < 40 || solo.bpm > 200 ||
         !text(solo.tuningId,40) || !["sharp","flat"].includes(solo.accidental) ||
         !["slow","medium","fast"].includes(solo.speed) || typeof solo.backing !== "boolean" ||
-        !Array.isArray(solo.genres) || solo.genres.length > 4 ||
-        !solo.genres.every(id => ["Rock","Blues","Jazz","Metal"].includes(id)) ||
+        !Array.isArray(solo.genres) || solo.genres.length > 8 ||
+        !solo.genres.every(id => ["Rock","Blues","Jazz","Metal","Pop","Funk","Flamenco","Folk"].includes(id)) ||
         !Array.isArray(solo.events) || solo.events.length > solo.bars * 16) fail("format");
     let tick = 0;
     const events = [];
@@ -66,7 +66,8 @@ const SavedLibrary = (() => {
     }
     if (tick !== solo.bars * 8 || !events.some(e => e.fret !== null)) fail("format");
     if (solo.mood !== undefined && !["neutral","melancholy","aggressive","romantic","energetic"].includes(solo.mood)) fail("format");
-    return { ...(solo.mood ? {mood:solo.mood} : {}), id:solo.id, bars:solo.bars, bpm:solo.bpm, tuningId:solo.tuningId, accidental:solo.accidental,
+    if (solo.tone !== undefined && !["steel","nylon","drive","dist","synth"].includes(solo.tone)) fail("format");
+    return { ...(solo.tone ? {tone:solo.tone} : {}), ...(solo.mood ? {mood:solo.mood} : {}), id:solo.id, bars:solo.bars, bpm:solo.bpm, tuningId:solo.tuningId, accidental:solo.accidental,
       speed:solo.speed, genres:[...solo.genres], backing:solo.backing, events };
   }
 

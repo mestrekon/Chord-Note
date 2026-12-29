@@ -20,7 +20,7 @@ const SoloFeedback = (() => {
   }
   function take(variant, results, snapshot, backing, tone) {
     const data = {
-      engine:"0.7.3", preferenceCount:results.preferenceCount ?? null, model:results.guitarJam ? "guitarjam-v1" : "rules", seed:results.seed, profile:variant.id, mood:results.mood,
+      engine:"0.7.4", preferenceCount:results.preferenceCount ?? null, model:results.guitarJam ? "guitarjam-v1" : "rules", seed:results.seed, profile:variant.id, mood:results.mood,
       genres:results.genres, speed:results.speed, scale:results.scaleId, bars:variant.bars,
       bpm:snapshot.bpm, tuning:snapshot.tuning.id, tone, backing,
       chords:snapshot.steps.map(step=>({root:step.root, midi:step.notes.map(note=>note.midi)})),

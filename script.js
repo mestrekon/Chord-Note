@@ -698,7 +698,7 @@ function openSavedSolo(item) {
   document.querySelector("#saved-solo-title").textContent = item.title;
   let muted = state.audioMuted;
   savedPlayer = SoloWorkspace.create({
-    prepare:toneBank.prepare,
+    prepare:(context,fallback)=>toneBank.prepare(context,fallback,solo.tone),
     host:document.querySelector("#saved-solo-player"),
     saved:{...solo,events,withBacking:solo.backing,totalTicks:solo.bars*8,backing},
     getSnapshot:() => ({steps, tuning, language:state.language, accidental:solo.accidental,

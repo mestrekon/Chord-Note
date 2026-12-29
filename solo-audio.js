@@ -38,7 +38,11 @@ const SoloAudio = (() => {
   }
   async function render(variant, { bpm, backing = true, sampleRate = 22050, synthesize, cancelled = () => false, yieldTask = () => new Promise(resolve => setTimeout(resolve, 0)) }) {
     const tickSeconds = secondsPerTick(bpm);
-    if (!variant || ![32, 64].includes(variant.totalTicks) || !Array.isArray(variant.events) || !Array.isArray(variant.backing) || !Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 48000) throw new RangeError("timeline");
+    if (!variant || ![32, 48, 64, 80, 96].includes(variant.totalTicks) || !Array.isArray(variant.events) || !Array.isArray(variant.backing) || !Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 48000) throw new RangeError("timeline");
+    if (synthesize?.studioTone) {
+      const studio = typeof module !== "undefined" ? require("./studio-audio.js") : StudioAudio;
+      return studio.render(variant,{bpm,backing,synthesize,cancelled,yieldTask});
+    }
     const duration = variant.totalTicks * tickSeconds;
     const notes = [];
     variant.events.forEach((event, index) => {
@@ -118,7 +122,8 @@ const SoloAudio = (() => {
         if (request !== token) return false;
         const audio = await renderer(variant, { bpm, backing, synthesize, cancelled: () => request !== token });
         if (request !== token || !audio) return false;
-        const buffer = context.createBuffer(1, audio.samples.length, audio.sampleRate);
+        const buffer = context.createBuffer(audio.right ? 2 : 1, audio.samples.length, audio.sampleRate);
+        if (audio.right) buffer.getChannelData(1).set(audio.right);
         buffer.getChannelData(0).set(audio.samples);
         const voice = context.createBufferSource(); voice.buffer = buffer; voice.connect(gain); source = voice;
         const origin = context.currentTime + .03;

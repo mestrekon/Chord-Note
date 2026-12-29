@@ -596,3 +596,15 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 }
 @media (max-width: 380px) { .site-header { column-gap: 7px; } .brand { font-size: 1.2rem; gap: 7px; } .brand-mark { width: 30px; height: 30px; } .page-switch { flex-basis: 36px; height: 36px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+
+/* Solo studio */
+.quick-start { padding: 16px; background: #142219; border: 1px solid #39523f; border-radius: 12px; }
+.quick-start [hidden] { display: none; }
+.solo-files { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block: 14px; }
+.solo-files select { min-width: 0; max-width: 100%; padding: 10px; color: var(--text); background: #121d16; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.solo-files button { min-height: 44px; }
+#solo-results { scroll-margin-top: 16px; }
+@media (max-width:480px) {
+  .quick-start label:first-child { flex-basis: 100%; }
+  .solo-files select { flex: 1 1 145px; font-size: .9rem; }
+}

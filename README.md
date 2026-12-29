@@ -6,7 +6,7 @@
 
 Chord Note is a personal learning and portfolio project built with HTML, CSS, and vanilla JavaScript. It brings together an interest in music and a background in Data Science and Analytics. The long-term goal is an integrated music analysis tool; this release connects explainable chord recognition, scale and mode exploration, and ordered chord progressions.
 
-**Current release — Chord Note v0.7.3**
+**Current release — Chord Note v0.7.4**
 
 The opening animation shortens Chord Note to CNote in the header. It skips internal navigation and respects reduced motion preferences. Existing saved items and settings keep their original storage keys.
 
@@ -16,7 +16,7 @@ This release also includes the first **Solo workshop** prototype on a separate p
 
 ## Features
 
-- Three contrasting solo alternatives (Melodic, Flowing, Rhythmic), 4/8-bar 4/4 phrases, all existing scale/mode choices, and accurate guitar positions for the selected tuning.
+- Three contrasting solo alternatives (Melodic, Flowing, Rhythmic), 4–12-bar 4/4 phrases, all existing scale/mode choices, and accurate guitar positions for the selected tuning.
 - Solo-only or chord-backed listening, shared tempo/mute/volume, current-beat and sustained-note TAB highlighting, and explicit incompatible-scale errors.
 - A separate recording-analysis page with a header navigation icon, Turkish/English interface, and shared saved library.
 - Local file decoding and worker-based FFT/chroma analysis for ten basic chord types in all 12 roots, with approximate segment times and explicit silence/uncertain states.
@@ -80,18 +80,18 @@ The recording page is `songs.html`, and the separate solo workshop is `solo.html
 
 1. Build a working progression, or append one from Saved library. Click the **guitar-plus icon** between the music-note icon and Saved library, or follow **Generate solo** in the progression section. This opens the separate `solo.html` page and transfers a working copy in this tab. You can also select a saved progression directly on that page; the saved entry is never overwritten.
 2. Choose one tonic and one scale/mode. The initial suggestion follows the pinned fretboard collection or the inspected progression key; you can override it independently.
-3. Choose 4 or 8 bars. Each captured chord takes one bar (four beats); short sequences repeat in order. Every input chord must fit, so a five-chord sequence needs eight bars. This prototype supports at most eight input chords and reports an error rather than truncating them.
+3. Choose 4, 6, 8, 10 or 12 bars. Each chord takes one four-beat bar. Short sequences loop. A five-chord sequence needs at least six bars. Quick start generates three solos from a temporary progression, tempo and tone. Return to the original sequence with **Return to my sequence**.
 4. Set 40–200 BPM, shared with sequence playback. Press **Generate three solos** for Melodic, Flowing, and Rhythmic alternatives. Generate again for new candidates.
 5. Press **Listen** on a card. Enable/disable **Listen with chord backing** to compare the solo alone and over the captured progression. Backing preserves each step's actual selected notes and tuning, including omissions, doublings, slash basses, and mixed tunings. It never completes an inferred chord.
 6. Expand **Guitar TAB**. The top row is string 1; labels show captured open-string pitches. Each column is an eighth note or, at Fast speed, a sixteenth note. Fret numbers mark note attacks, `r` marks a rest, and dashes have no new attack. The beat cursor follows the audio clock; the sounding fret stays highlighted for its event duration.
 
 Solo fingerings can use all six strings and frets 2–19 in the currently selected guitar tuning. Each alternative has its own notes, durations, and rests. These are practice suggestions, not an ergonomic or aesthetic guarantee. A moving pitch target and a soft penalty for staying on one string encourage variety without requiring every string. Unsaved solos disappear on reload. The explicitly transferred input sequence stays in session storage for this tab. Return links restore that working sequence atomically; an ordinary main-page reload still resets unsaved work. Existing saved chords/progressions retain their format.
 
-**Genre and solo speed** are independent of backing tempo. Select any combination or leave all four unchecked. Rock favors roots and fifths, Blues favors minor thirds, fourths, tritones and minor sevenths, Metal favors wider moves and root accents, and Jazz favors thirds, sevenths and offbeat accents. The generator averages preferences equally before scoring playable notes within the scale. These are stylistic hints, not genre classifiers.
+**Genre and solo speed** are independent of backing tempo. Select any combination or leave all eight unchecked. Pop favors short melodic steps, Funk favors syncopation, Flamenco favors semitone motion and Folk favors open intervals. Rock favors roots and fifths, Blues favors minor thirds, fourths, tritones and minor sevenths, Metal favors wider moves and root accents, and Jazz favors thirds, sevenths and offbeat accents. The generator averages preferences equally before scoring playable notes within the scale. These are stylistic hints, not genre classifiers.
 
 Slow uses longer notes and space, Medium uses variable eighth-note attack patterns, and Fast introduces sixteenths. Changing either control stops playback and reworks all three ideas using the same seed. Return to the previous settings to recover the previous ideas before generating a fresh set.
 
-**Playing techniques** can be switched independently before or after generation. Toggling stops playback and reuses the same melody, rhythm and backing. Clear all six for plain picking. The TAB key lists only gestures that fit the phrase.
+**Playing techniques** can be switched independently before or after generation. Toggling stops playback. With ranking enabled, the selected candidates may change. Clear all six for plain picking. The TAB key lists only gestures that fit the phrase.
 
 | TAB | Gesture | Rule |
 | --- | --- | --- |
@@ -117,15 +117,15 @@ Rock favors strong phrase endings, Blues highlights available blue notes, Metal 
 
 On first database creation, the app copies existing ratings from `chordnote.feedback.v1` without deleting the original. Download JSON again in the same browser to refresh older exports. Back up the file before clearing site data. Export version 1 includes the generator version, events, settings, chord pitches, rating time and recalculated features (`featureVersion` 0.7.1). It excludes audio, filenames and library titles.
 
-**Personal preference pilot.** In Solo Workshop, choose **Load profile** to import a [locally built profile](training/preference/). It contains ratings and a small random forest. IndexedDB merges new performances, preserves existing ratings and replaces the previous model in one transaction. Importing activates the model. After a reload, check **Use my personal model** to opt in again. The JSON download contains ratings for retraining. Keep the profile file separately.
+**Preference ranking.** The default forest was fitted to 97 ratings from one listener. Its parameters are public. Individual ratings and event logs are excluded. This experimental starting point may not reflect other listeners. Turn ranking off for rule-based selection or use **Load profile** to override the built-in model with a [locally built profile](training/preference/). It contains ratings and a small random forest. IndexedDB merges new performances, preserves existing ratings and replaces the previous model in one transaction. Importing activates the model. The ranking switch is remembered in this browser. The local progress counter measures browser ratings independently of the training count. The JSON download contains ratings for retraining. Keep the profile file separately.
 
-With personalization enabled, six seeded batches yield 18 candidates. The forest scores 21 features after the selected techniques are applied. A similarity penalty discourages repetition across the melodic, flowing and rhythmic picks. GuitarJam still controls interval generation independently. The forest changes selection only. The engine still generates four or eight bars. Historical ratings can span two to twelve bars in even increments. No recordings, private profiles or trained personal weights ship with this site.
+With personalization enabled, six seeded batches yield 18 candidates. The forest scores 21 features after the selected techniques are applied. A similarity penalty discourages repetition across the melodic, flowing and rhythmic picks. GuitarJam still controls interval generation independently. The forest changes selection only. The engine generates even lengths from four to twelve bars. Historical ratings can span two to twelve bars in even increments. New ratings do not automatically retrain the forest.
 
 **Musical features.** Each take includes notes per bar, pitch span, strings used, mean leap, rest fraction, pitch-class frequencies from C through B, technique rates, offbeat attacks and repeated notes. Entropy in bits describes pitch classes, signed intervals, onset gaps and note lengths. Four-note motifs are compared by intervals across transpositions. Chord-tone coverage measures sounding time on pitches in the backing chord. The separate beat-alignment measure checks attacks on quarter-note beats. These describe a performance without assigning it a quality score.
 
 Candidate positions come from the selected scale on the bounded fretboard region. Sounded notes on strong beats belong to the actual chord/scale intersection. Weak beats can use other scale notes. Only the final resolution targets the chord root when it is a shared tone, otherwise another shared tone. Candidate costs favor nearby pitches and manageable fret/string movement, penalize larger leaps and excessive repetitions, and add bounded variation. If a chord has no shared tone, generation stops explicitly. Partial conflicts remain visible, and no out-of-scale tones are silently inserted.
 
-`solo-audio.js` mixes the generated events and optional captured chord notes using the selected instrument. Each attempt builds a bounded mono buffer locally at 22,050 Hz, applies note gates/releases and peak limiting, then starts a single Web Audio source. Audio timing is independent of UI timers. Preparation yields between pitch renders, and generation tokens prevent cancelled activation/render promises from later starting sound. The same guitar selection applies to fretboard notes, chords, sequences and solos. `solo-ui.js` owns translations, controls, TAB, and the playback lifecycle. `solo-page.js` restores the transferred or selected saved sequence and manages the separate page. `workspace-transfer.js` validates a bounded versioned session document, while shared `guitar.js` keeps tunings, fret-to-pitch math, and snapshot reconstruction identical on both pages. The guitar-plus icon is an inline SVG inspired by the user-provided sketch.
+`solo-audio.js` mixes the generated events and optional captured chord notes using the selected instrument. Studio playback renders sampled guitars at 44.1 kHz in stereo. The optional synth fallback uses mono at 22.05 kHz. Export the full mix, isolated lead or backing as aligned 16-bit WAV files, or download plain-text TAB. Keep tempo and tone unchanged across stem exports. Each new saved solo remembers its guitar tone. Audio timing is independent of UI timers. Preparation yields between pitch renders, and generation tokens prevent cancelled activation/render promises from later starting sound. The same guitar selection applies to fretboard notes, chords, sequences and solos. `solo-ui.js` owns translations, controls, TAB, and the playback lifecycle. `solo-page.js` restores the transferred or selected saved sequence and manages the separate page. `workspace-transfer.js` validates a bounded versioned session document, while shared `guitar.js` keeps tunings, fret-to-pitch math, and snapshot reconstruction identical on both pages. The guitar-plus icon is an inline SVG inspired by the user-provided sketch.
 
 ## Analyze a recording (v0.6U)
 
@@ -216,14 +216,14 @@ Use the audio row inside the scale/mode controls above the fretboard. With sound
 
 Loading examples or saved shapes does not automatically play them. Use **Play all** after loading. Retuning, replacing/clearing the shape, leaving the page, or hiding its tab stops the old audio. Returning to the page never starts playback automatically. If the browser blocks audio or lacks Web Audio, the controls explain the issue while the rest of the application remains usable.
 
-**Download size:** No sound files load at startup. The first playback of each recorded guitar asks for permission to fetch the selected MP3 from this site. Acoustic and Classical are 0.72 MB each, Overdrive and Distortion are 0.91 MB each. The browser remembers consent and the selected instrument where local storage is available. The browser may evict cached audio. Declining or failing to load a bank selects Synth. You can select a recorded instrument again to retry.
+**Download size:** No sound files load at startup. The first playback of each recorded guitar asks for permission to fetch the selected MP3 from this site. Acoustic, Classical and warm Overdrive use 0.72 MB banks. Distortion uses 0.91 MB. The browser remembers consent and the selected instrument where local storage is available. The browser may evict cached audio. Declining or failing to load a bank selects Synth. You can select a recorded instrument again to retry.
 
 Use **Guitar type** beside the fretboard title or in the Solo workshop. **Add to sequence** in the audio row uses the current chord interpretation and the same 16-step limit as the progression toolbar.
 
 ### Sample sources and processing
 
 - [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound/tree/a35af6ccc89efbb119778d41d12db03ecafb3889/systems/instruments) steel string (Vel02) and nylon (Vel01Finger), 15 notes each.
-- FreePats FSBS bridge [dist1](https://github.com/freepats/electric-guitar-FSBS-dist1/tree/bbae17f0ad16f5edd7ec22178d181f3e3f6696fa) and [dist2](https://github.com/freepats/electric-guitar-FSBS-dist2/tree/21261b8bcb02d1cbf52dc02f1b1636df52d4a947), 19 notes each. These two processed electric tones are labelled Overdrive and Distortion in the app.
+- FreePats FSBS bridge [dist1](https://github.com/freepats/electric-guitar-FSBS-dist1/tree/bbae17f0ad16f5edd7ec22178d181f3e3f6696fa) and [dist2](https://github.com/freepats/electric-guitar-FSBS-dist2/tree/21261b8bcb02d1cbf52dc02f1b1636df52d4a947), 19 notes each. Distortion uses a processed electric bank with stereo doubled guitar. The legacy drive bank remains in the repository. The current warm Overdrive applies soft clipping and filtering to the steel-string bank.
 
 All four sources are dedicated under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The isolated notes were trimmed, pitch-adjusted, levelled, faded and packed in ascending order into four-second mono slots at 32 kHz and encoded as 96 kbps MP3. The player interpolates the nearest recorded note for pitches between or beyond samples. The full 24-fret range is playable.
 
@@ -271,6 +271,8 @@ Chord-Note/
 ├── solo-features.js # Rhythm, melody, technique and harmony metrics
 ├── solo-feedback.js # Optional local rating dataset and JSON export
 ├── solo.js        # Pure seeded phrase generation, scale/chord rules, fingerings
+├── studio-audio.js # Stereo rendering and WAV export
+├── preference-model.js # Frozen forest, without training examples
 ├── solo-audio.js  # Local timeline mixing, audio-clock playback, cancellation
 ├── solo-ui.js     # Solo controls, bilingual feedback, synchronized guitar TAB
 ├── songs.html     # Local recording analysis page
@@ -519,6 +521,7 @@ The site map lives under this project URL. No project-level `robots.txt` is prov
 | v0.7.1 | Solo features, rating migration and starred progress | Implemented |
 | v0.7.2 | Optional GuitarJam interval model and reproducible evaluation | Implemented |
 | v0.7.3 | Local preference profile import and optional candidate selection | Experimental |
+| v0.7.4 | Built-in ranking, quick start, eight genres, stereo stems and TAB downloads | Implemented |
 | v0.6U | Local recording analysis, review, and shared-library saving | Experimental baseline implemented |
 | v0.7 | Microphone / connected guitar input | Research |
 | v0.8 | Audio-to-MIDI conversion | Research |
@@ -541,6 +544,6 @@ This project is developed with AI assistance for scaffolding, implementation, ex
 
 The focus is incremental learning, readable algorithms, small meaningful commits, and honest documentation of implemented and planned features. The idea is inspired by guitar-theory tools such as Oolimo; this implementation and visual design are independently developed.
 
-Solo tests cover seeded reproducibility and three distinct alternatives, all 336 rooted scales, strong-beat intersections, exact 4/4 coverage, all eight guitar tunings, 4/8-bar boundaries, captured backing preservation, explicit conflicts, invalid inputs, finite bounded mixing, rests, tempo, lazy context creation, cancellation during activation/rendering, and stale failures. Browser QA covers generation/TAB, local playback state, Stop, 4/8-bar changes, scale conflicts, shared tempo/mute, language changes, alternate tuning, sequence invalidation, and mobile overflow. These checks establish musical/data consistency, not human-rated solo quality.
+Solo tests cover seeded reproducibility and three distinct alternatives, all 336 rooted scales, strong-beat intersections, exact 4/4 coverage, all eight guitar tunings, 4–12-bar boundaries, captured backing preservation, explicit conflicts, invalid inputs, finite bounded mixing, rests, tempo, lazy context creation, cancellation during activation/rendering, and stale failures. Browser QA covers generation/TAB, local playback state, Stop, 4–12-bar changes, scale conflicts, shared tempo/mute, language changes, alternate tuning, sequence invalidation, and mobile overflow. These checks establish musical/data consistency, not human-rated solo quality.
 
 Separate-page checks cover the guitar-plus navigation icon, main-to-solo sequence transfer, return-to-workspace restoration, existing saved progression selection without library writes, independent solo tuning, local volume, and 320-pixel layout. Session tests check bounded snapshots, malformed/future data preservation, and explicit blocked-storage failures. System-output recording was unavailable in the QA environment; browser playback state/audio-clock highlighting and generated PCM were checked, rather than claiming a physical-speaker listening test.
