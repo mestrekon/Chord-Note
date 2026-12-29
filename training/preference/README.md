@@ -22,3 +22,15 @@ $python = "training/preference/.venv/Scripts/python.exe"
 - This exploratory comparison does not measure top-three ranking quality. Before deploying a selected model, validate it on newly collected ratings and check whether its ranking improves on unseen sessions.
 
 Tests generate synthetic cases in memory. Their scores provide no evidence of real listener preferences.
+
+## Build a browser profile
+
+Use the same virtual environment as above. Keep both files outside the public project folder. The command refuses to overwrite an existing profile.
+
+```powershell
+& $python training/preference/build_profile.py "$env:USERPROFILE\Downloads\chord-note-feedback.json" "$env:USERPROFILE\Downloads\chord-note-profile.json" --holdout 10
+```
+
+The default minimum is 150 stars. An explicit `--pilot` allows exploratory fitting from 30 stars and at least five development seeds. The optional holdout takes the last N starred rows in export order. All siblings of those seeds stay out of development. Export order can differ from rating time. Five-fold grouped MAE and holdout MAE are reported separately. Unlike the general benchmark, the portable forest uses 64 trees capped at depth five, with at least five rows per leaf. The median and boosting estimators are comparisons. After evaluation the fixed forest is refitted on all starred rows.
+
+The portable JSON includes the original rating data. Load it only on a trusted device. The model cannot learn tone or genre directly and is not updated by new ratings until you rebuild and reload. Studio examples and browser-generated phrases can have different feature distributions. Star error alone cannot establish that listeners prefer the three selected solos.

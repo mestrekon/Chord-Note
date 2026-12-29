@@ -3,6 +3,10 @@
 const SoloWorkspace = (() => {
   const copy = {
     tr: {
+      personal:"Kişisel modelimi kullan · Deneysel", importProfile:"Profil yükle",
+      privateHint:"Puanlarını ve modelini içeren JSON dosyasını seç. Yalnızca bu tarayıcıya kaydedilir. Mevcut puanlar korunur.",
+      profileReady:n=>n+" puanla eğitildi · 18 adaydan 3 solo seçer. Yeni puanlar için yeniden eğitim gerekir.",
+      profileAdded:n=>n+" yeni değerlendirme eklendi.", profileError:"Profil yüklenemedi. Dosyayı ve tarayıcı depolama iznini kontrol et.",
       mood:"Duygu", neutral:"Dengeli", melancholy:"Melankolik", aggressive:"Agresif", romantic:"Romantik", energetic:"Enerjik",
       like:"Beğendim", dislike:"Beğenmedim", stars:n=>n+" yıldız", rate:"Soloyu değerlendir",
       exportData:"JSON indir", ratings:n=>n+" / 2.000 değerlendirme", goal:n=>"Yıldız verilen solo: "+n+" · İlk hedef 150",
@@ -17,7 +21,7 @@ const SoloWorkspace = (() => {
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Aynı telde üst perdeye parmağınla vur.", pull:"Parmağını çekerek alt perdeyi duyur.", slide:"Aynı telde hedef perdeye kay.", bend:"İlk perdedeki teli ikinci perdenin sesine kadar bük.", vibrato:"Notayı tutarken teli hafifçe titreştir.", mute:"Avuç kenarını köprüye yaslayarak sesi kısalt."},
       plain: "Düz çalım",
-      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.7.2", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
+      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.7.3", intro: "Mevcut akor dizisinden üç kısa solo önerisi üret. Gamı seç, dinle ve TAB üzerinden çalış.",
       root: "Gamın toniği", scale: "Gam / mod", bars: "Uzunluk", tempo: "Tempo (BPM)", barOption: n=>`${n} ölçü`, jam: "GuitarJam modelini kullan", jamHint: "Gerçek doğaçlamalardan öğrenilen aralıklarla melodiyi yönlendir. Aynı fikri karşılaştırmak için açıp kapat.", backing: "Akor eşliğiyle dinle", generate: "Üç solo üret", again: "Yeni alternatifler üret", stop: "Soloyu durdur", mute: "Sesi kapat", unmute: "Sesi aç",
       hint: "4/4 · Her akor 1 ölçü. Kısa dizi baştan tekrarlanır. Solo, seçili gitar akordunda 2–19. perdeleri kullanır. Tempo ve ses düzeyi gitar çalışma alanıyla ortaktır.",
       empty: "Gitar çalışma alanında bir dizi oluştur veya bu sayfadan kaydedilmiş bir dizi seç.", ready: "Gamını ve uzunluğu seçip üç alternatif üretebilirsin.", changed: "Dizi, akort veya solo ayarları değişti. Güncel girişlerle yeniden üret.",
@@ -30,6 +34,10 @@ const SoloWorkspace = (() => {
       errors: { empty:"Önce diziye en az bir akor ekle.", length:"Seçilen ölçü sayısı en az akor sayısı kadar olmalı. Bu prototip en fazla 8 akor kullanır; daha uzun diziyi kısalt.", overlap:"En az bir akorun seçilen gamla ortak sesi yok. Başka bir gam seç.", register:"Seçilen gam ve akort için bu perde aralığında uygun nota bulunamadı.", tempo:"Tempo 40–200 arasında bir tam sayı olmalı.", blocked:"Ses başlatılamadı. Yeniden Dinle düğmesine basıp tarayıcının ses iznini kontrol et.", unsupported:"Bu tarayıcı ses çalmayı desteklemiyor.", generic:"Solo oluşturulamadı. Gamı ve diziyi kontrol et." }
     },
     en: {
+      personal:"Use my personal model · Experimental", importProfile:"Load profile",
+      privateHint:"Select the JSON file containing your ratings and model. It stays in this browser. Existing ratings are preserved.",
+      profileReady:n=>"Trained on "+n+" ratings · Picks 3 of 18 solos. New ratings require retraining.",
+      profileAdded:n=>n+" new ratings added.", profileError:"Could not load profile. Check the file and browser storage permissions.",
       mood:"Mood", neutral:"Balanced", melancholy:"Melancholic", aggressive:"Aggressive", romantic:"Romantic", energetic:"Energetic",
       like:"Like", dislike:"Dislike", stars:n=>n+" stars", rate:"Rate this solo",
       exportData:"Download JSON", ratings:n=>n+" / 2,000 ratings", goal:n=>"Star-rated solos: "+n+" · First goal 150",
@@ -44,7 +52,7 @@ const SoloWorkspace = (() => {
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Tap a higher fret on the same string.", pull:"Pull off to a lower fret on the same string.", slide:"Glide along the string to the target fret.", bend:"Bend the first fret to the pitch of the second.", vibrato:"Gently vary the pitch of a held note.", mute:"Rest your palm near the bridge to shorten the note."},
       plain: "Plain picking",
-      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.7.2", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
+      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.7.3", intro: "Generate three short solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
       root: "Scale tonic", scale: "Scale / mode", bars: "Length", tempo: "Tempo (BPM)", barOption: n=>`${n} bars`, jam: "Use the GuitarJam model", jamHint: "Guide pitch changes with intervals learned from improvisations. Toggle to compare the same idea.", backing: "Listen with chord backing", generate: "Generate three solos", again: "Generate new alternatives", stop: "Stop solo", mute: "Mute", unmute: "Unmute",
       hint: "4/4 · One chord per bar. Short sequences repeat. The solo uses frets 2–19 in the selected guitar tuning. Tempo and volume are shared with the guitar workspace.",
       empty: "Build a sequence in the guitar workspace, or select a saved sequence on this page.", ready: "Choose a scale and length, then generate three alternatives.", changed: "The sequence, tuning, or solo settings changed. Generate again with the current inputs.",
@@ -91,6 +99,13 @@ const SoloWorkspace = (() => {
         <label class="checkbox-label"><input type="checkbox" id="solo-jam"><span data-solo-copy="jam"></span></label>
         <p class="solo-hint" data-solo-copy="jamHint"></p>
       </div>
+      <div class="solo-techniques">
+        <label class="checkbox-label"><input type="checkbox" id="solo-personal" disabled><span data-solo-copy="personal"></span></label>
+        <p class="solo-hint" data-solo-copy="privateHint"></p>
+        <button type="button" id="profile-load" class="button button-secondary" data-solo-copy="importProfile"></button>
+        <input hidden type="file" id="profile-file" accept=".json,application/json">
+        <p class="solo-hint" id="profile-status" role="status"></p>
+      </div>
       <div class="solo-actions"><button id="solo-generate" class="button button-primary" type="button"></button><button id="solo-stop" class="button button-secondary" type="button" disabled data-solo-copy="stop"></button><button id="solo-mute" class="button button-quiet" type="button" aria-pressed="false"></button><label class="checkbox-label"><input type="checkbox" id="solo-backing" checked><span data-solo-copy="backing"></span></label></div>
       <p class="solo-hint" data-solo-copy="hint"></p><p class="solo-source" id="solo-source"></p><p class="solo-warning" id="solo-warning" hidden></p><p id="solo-message" class="solo-message" role="status" aria-live="polite"></p><p id="solo-play-status" class="solo-play-status" role="status" aria-live="polite"></p><div class="rating-export"><div><strong id="rating-count"></strong><label class="rating-goal"><span id="rating-target"></span><progress max="150" value="0"></progress></label><p data-solo-copy="local"></p></div>
         <button class="button button-secondary" type="button" id="rating-download" disabled data-solo-copy="exportData"></button>
@@ -104,6 +119,8 @@ const SoloWorkspace = (() => {
     const symbols = { hammer:"h", pull:"p", slide:"/ \\", bend:"b", vibrato:"~", mute:"PM" };
     const jamPicker = host.querySelector("#solo-jam");
     const moodPicker = host.querySelector("#solo-mood");
+    const personal = host.querySelector("#solo-personal");
+    let preference = null;
     const recent = [];
     let comparison = [];
     const genrePicker = host.querySelector("#solo-genres");
@@ -134,6 +151,7 @@ const SoloWorkspace = (() => {
     }
     options.addEventListener("change", () => {
       if (!results) return;
+      if (personal.checked && preference) return generate(true);
       player.stop("idle");
       expanded = new Set([...ui.results.querySelectorAll(".solo-tab[open]")].map(el => el.closest("article").querySelector("button").dataset.soloPlay));
       applyTechniques();
@@ -282,7 +300,37 @@ const SoloWorkspace = (() => {
         issue.textContent = text(error.message==="limit"?"full":"ratingError");
       }
     }
+    function profileStatus(extra="") {
+      if (saved) return;
+      personal.disabled = !preference;
+      host.querySelector("#profile-status").textContent =
+        [preference ? text("profileReady",preference.count) : "",extra].filter(Boolean).join(" ");
+    }
     if (!saved) {
+      const file = host.querySelector("#profile-file");
+      const load = host.querySelector("#profile-load");
+      const ready = SoloFeedback.loadModel().then(model => {
+        if (model) preference = SoloPreference.validate(model);
+        profileStatus();
+      }).catch(() => profileStatus(text("profileError")));
+      load.addEventListener("click",()=>file.click());
+      file.addEventListener("change",async()=>{
+        const selected = file.files[0];
+        if (!selected) return;
+        load.disabled = true;
+        try {
+          await ready;
+          if (selected.size > 32*1024*1024) throw new Error("profile");
+          const imported = await SoloFeedback.importProfile(JSON.parse(await selected.text()));
+          preference = imported.model;
+          personal.checked = true;
+          profileStatus(text("profileAdded",imported.added));
+          if (results) generate(true);
+          await ratings();
+        } catch (err) {
+          profileStatus(text(err.message==="limit" ? "full" : "profileError"));
+        } finally { file.value=""; load.disabled=false; }
+      });
       host.querySelector("#rating-download").addEventListener("click",()=>ratings(()=>SoloFeedback.download()));
       document.querySelector("#guitar-tone").addEventListener("change",()=>ratings());
       window.addEventListener("storage",e=>{if(e.key==="chordnote.ratingChanged" || e.key===null) ratings();});
@@ -336,6 +384,7 @@ const SoloWorkspace = (() => {
       if(signature!==null&&signature!==next)clear();signature=next;
       if(!manualBars&&snapshot.steps.length>4&&snapshot.steps.length<=8)ui.bars.value="8";
       if(language!==snapshot.language||accidental!==snapshot.accidental) {
+        profileStatus();
         language=snapshot.language;accidental=snapshot.accidental;
         host.querySelectorAll("[data-solo-copy]").forEach(el=>{el.textContent=text(el.dataset.soloCopy);});
         options.querySelectorAll("input").forEach(input => {
@@ -378,8 +427,10 @@ const SoloWorkspace = (() => {
         const speed = speedPicker.querySelector(":checked").value;
         const mood = moodPicker.querySelector(":checked").value;
         if (!reuseSeed) comparison = recent.slice();
-        results=SoloGenerator.generate({steps:snapshot.steps,scale:scale.pitchClasses,tuning:snapshot.tuning.midi,
-          bars:Number(ui.bars.value),genres,speed,mood,seed,recent:comparison, guitarJam:jamPicker.checked});
+        results=SoloPreference.select({steps:snapshot.steps,scale:scale.pitchClasses,tuning:snapshot.tuning.midi,
+          bars:Number(ui.bars.value),genres,speed,mood,seed,recent:comparison, guitarJam:jamPicker.checked},
+          personal.checked ? preference : null,
+          [...options.querySelectorAll("input:checked")].map(input=>input.value), SoloGenerator, SoloFeatures);
         results.scaleId = scale.id;
         lastSeed=seed;
         recent.push(...results.variants.map(SoloGenerator.fingerprint));
@@ -389,7 +440,7 @@ const SoloWorkspace = (() => {
       updateMessage();
     }
     ui.generate.addEventListener("click", () => generate());
-    for (const picker of [genrePicker, speedPicker, moodPicker, jamPicker]) {
+    for (const picker of [genrePicker, speedPicker, moodPicker, jamPicker, personal]) {
       picker.addEventListener("change", () => {
         if (results) generate(true);
       });

@@ -20,7 +20,7 @@ const SoloFeedback = (() => {
   }
   function take(variant, results, snapshot, backing, tone) {
     const data = {
-      engine:"0.7.2", model:results.guitarJam ? "guitarjam-v1" : "rules", seed:results.seed, profile:variant.id, mood:results.mood,
+      engine:"0.7.3", preferenceCount:results.preferenceCount ?? null, model:results.guitarJam ? "guitarjam-v1" : "rules", seed:results.seed, profile:variant.id, mood:results.mood,
       genres:results.genres, speed:results.speed, scale:results.scaleId, bars:variant.bars,
       bpm:snapshot.bpm, tuning:snapshot.tuning.id, tone, backing,
       chords:snapshot.steps.map(step=>({root:step.root, midi:step.notes.map(note=>note.midi)})),
@@ -51,9 +51,11 @@ const SoloFeedback = (() => {
   let connection;
   function open() {
     if (!connection) connection = new Promise((resolve,reject)=>{
-      const request = indexedDB.open("chordnote.feedback",1);
+      const request = indexedDB.open("chordnote.feedback",2);
       request.onupgradeneeded = () => {
         try {
+          request.result.createObjectStore("models");
+          if (request.result.objectStoreNames.contains("ratings")) return;
           const store = request.result.createObjectStore("ratings",{keyPath:"id",autoIncrement:true});
           store.createIndex("seed","take.seed");
           store.createIndex("stars","stars");
@@ -95,6 +97,70 @@ const SoloFeedback = (() => {
     await query(take.seed,{take,field,value});
     try { localStorage.setItem("chordnote.ratingChanged",String(Date.now())); } catch {}
   }
+  function mergeRows(existing, incoming) {
+    const seen = new Set(existing.map(row => identity(row.take)));
+    const added = [];
+    for (const row of incoming) {
+      const signature = identity(row.take);
+      if (seen.has(signature)) continue;
+      seen.add(signature);
+      added.push(row);
+    }
+    if (existing.length + added.length > limit) throw new Error("limit");
+    return added;
+  }
+
+  async function loadModel() {
+    const db = await open();
+    return new Promise((resolve,reject) => {
+      const request = db.transaction("models").objectStore("models").get("personal");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function importProfile(bundle) {
+    const model = SoloPreference.validate(bundle?.preference);
+    if (bundle.version !== 1 || bundle.featureVersion !== "0.7.1" ||
+        !Array.isArray(bundle.rows) || bundle.rows.length > limit) throw new Error("profile");
+    const rows = bundle.rows.map(row => {
+      const t = row?.take;
+      if (!Array.isArray(t?.events) || t.events.length > 192 || !Array.isArray(t.chords) ||
+          t.chords.length > 12 || t.chords.some(c => !Array.isArray(c.midi) ||
+            !c.midi.length || c.midi.length > 6 || c.midi.some(m => !Number.isInteger(m) || m<0 || m>127)) ||
+          t.events.some(e => !Number.isFinite(e.tick) || e.tick<0 ||
+            !Number.isFinite(e.durationTicks) || e.durationTicks<=0 || e.tick+e.durationTicks>t.bars*8 ||
+            (e.midi!==null && (!Number.isInteger(e.midi) || e.midi<0 || e.midi>127)))) {
+        throw new Error("profile");
+      }
+      return enrich(row);
+    });
+    if (rows.filter(row => row.stars).length !== model.count ||
+        mergeRows([],rows).length !== rows.length) throw new Error("profile");
+
+    const db = await open();
+    return new Promise((resolve,reject) => {
+      const tx = db.transaction(["ratings","models"],"readwrite");
+      const store = tx.objectStore("ratings");
+      const request = store.getAll();
+      let failure, added;
+      request.onsuccess = () => {
+        try {
+          const fresh = mergeRows(request.result,rows);
+          added = fresh.length;
+          for (const row of fresh) store.add(row);
+          tx.objectStore("models").put(model,"personal");
+        } catch (err) { failure=err; tx.abort(); }
+      };
+      tx.onabort = () => reject(failure ?? tx.error);
+      tx.oncomplete = () => {
+        try { localStorage.setItem("chordnote.ratingChanged",String(Date.now())); } catch {}
+        resolve({model,added});
+      };
+    });
+  }
+
+
   async function download() {
     const db = await open();
     const rows = await new Promise((resolve,reject)=>{
@@ -109,6 +175,6 @@ const SoloFeedback = (() => {
     link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),10000);
   }
-  return Object.freeze({key,limit,read,take,find,change,query,toggle,download});
+  return Object.freeze({key,limit,read,take,find,change,query,toggle,download,mergeRows,loadModel,importProfile});
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = SoloFeedback;

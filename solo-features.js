@@ -16,7 +16,7 @@ const SoloFeatures = (() => {
   function extract({events, chords, bars}) {
     const notes = events.filter(event => event.midi !== null);
     const count = notes.length;
-    if (!count || !chords?.length || ![4,8].includes(bars)) throw new Error("invalid take");
+    if (!count || !chords?.length || ![2,4,6,8,10,12].includes(bars)) throw new Error("invalid take");
     const pitchClasses = Array(12).fill(0);
     const techniqueRates = { hammer:0, pull:0, slide:0, bend:0, vibrato:0, mute:0 };
     const intervals = [], gaps = [], motifs = new Set();

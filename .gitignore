@@ -4,3 +4,5 @@
 Thumbs.db
 *.log
 chord-note-feedback*.json
+chord-note-profile*.json
+feedback-*.json
