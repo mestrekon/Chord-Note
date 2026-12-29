@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+<defs><linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#76dfff"/><stop offset="1" stop-color="#3444a0"/></linearGradient>
+<pattern id="grid" width="16" height="12" patternUnits="userSpaceOnUse"><path d="M16 0H0V12" fill="none" stroke="#eaffff" opacity=".35"/></pattern></defs>
+<rect width="160" height="160" fill="url(#sky)"/><rect width="160" height="160" fill="url(#grid)"/>
+<g transform="rotate(-24 80 80)"><path fill="#f5f1d5" d="M-30 96h220v96H-30z"/>
+<path stroke="#101941" stroke-width="2" d="M10 96v100m20-100v100m20-100v100m20-100v100m20-100v100m20-100v100m20-100v100m20-100v100"/>
+<path stroke="#101941" stroke-width="12" d="M10 96v40m40-40v40m20-40v40m40-40v40m20-40v40m20-40v40"/></g>
+<path stroke="#11234e" stroke-width="8" stroke-linecap="round" d="M16 78h22m5-18h26m9-18h24m9-18h30"/>
+<path stroke="#ffe39a" stroke-width="8" stroke-linecap="round" d="M16 42h15m14-16h10m21 34h17"/></svg>

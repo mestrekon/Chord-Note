@@ -8,11 +8,13 @@ Chord Note is a personal learning and portfolio project built with HTML, CSS, an
 
 **Current release — Chord Note v0.8.0**
 
-The fretboard, solo workshop and song analyzer share a sidebar on desktop and bottom navigation on mobile. The fretboard player stays in reach as you scroll.
+The fretboard, solo workshop, song analyzer and MIDI converter share a sidebar on desktop and bottom navigation on mobile. The fretboard player stays in reach as you scroll.
 
 The opening animation skips internal navigation and respects reduced motion preferences. Existing saved items and settings keep their original storage keys.
 
-**Local recording analysis.** The music-note icon beside the brand opens a separate song-analysis page. Choose an audio file, inspect experimental time-stamped chord estimates, correct them, and save individual chords or selected sections to the existing library. Spotify/YouTube Music/YouTube URLs are optional reference metadata; audio is never fetched from them.
+**[Audio to MIDI](https://mestrekon.github.io/Chord-Note/midi.html)** accepts local MP3, MP4, AAC and M4A recordings up to 100 MB and eight minutes, subject to browser codec support. Choose Melody or experimental Polyphonic mode. A worker uses windowed FFT peaks to estimate pitch, timing and velocity. Preview the notes and download a single-track MIDI file. A fixed 120 BPM grid preserves elapsed time. Dense mixes, repeated notes and harmonics can cause transcription errors.
+
+**Local recording analysis.** Open Song analysis from the navigation menu. Choose an audio file, inspect experimental time-stamped chord estimates, correct them, and save individual chords or selected sections to the existing library. Spotify/YouTube Music/YouTube URLs are optional reference metadata; audio is never fetched from them.
 
 This release also includes the first **Solo workshop** prototype on a separate page (`solo.html`): three rule-based solo ideas from the working progression, with scale selection, local playback, optional captured chord backing, and synchronized guitar TAB. Enable **Use the GuitarJam model** to compare pitch choices with the same seed. The switch starts off.
 

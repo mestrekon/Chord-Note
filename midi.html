@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101714">
+  <meta name="description" content="MP3, MP4 ve AAC dosyalarındaki notaları cihazında MIDI dosyasına dönüştür.">
+  <link rel="canonical" href="https://mestrekon.github.io/Chord-Note/midi.html">
+  <title>Chord Note | Ses → MIDI</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c5ef8a'/%3E%3Cpath d='M20 12v40m12-40v40m12-40v40M12 24h40M12 40h40' stroke='%23101714' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css?v=0.8.0-intro1">
+  <script src="./chords.js?v=0.8.0" defer></script>
+  <script src="./library.js?v=0.8.0" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=midi1">
+  <script src="./studio-shell.js?v=0.8.0-controls3" defer></script>
+  <script src="./midi.js?v=1" defer></script>
+  <script src="./intro.js?v=0.8.0-intro1" defer></script>
+</head>
+<body class="view-3">
+  <a class="skip-link" href="#convert">Dönüştürücüye geç</a>
+  <header class="site-header shell">
+    <a class="brand" href="./" aria-label="Chord Note"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="currentColor"/><g stroke="#0c1510" stroke-width="3.4" stroke-linecap="round"><path d="M9 18v5"/><path d="M14 13v14"/><path d="M20 8v24"/><path d="M26 13v14"/><path d="M31 18v5"/></g></svg><span class="wordmark"><span>C</span><span>Note</span></span></a>
+    <nav class="destinations" aria-label="Chord Note">
+      <a class="page-switch" id="guitar-link" href="./"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M9 5v14m6-14v14M3 10h18M3 14h18"/></svg><span class="nav-copy"><span lang="tr">Gitar klavyesi</span><span lang="en">Fretboard</span></span></a>
+      <a class="page-switch" id="solo-page-link" href="./solo.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l4-4 4 4-4 4-1-1-4 4c2 6-6 11-10 7s0-11 5-10l6-4z M9 15a1.4 1.4 0 1 1-2.8 0A1.4 1.4 0 0 1 9 15Z M11 13l5-5"/></svg><span class="nav-copy"><span lang="tr">Solo atölyesi</span><span lang="en">Solo workshop</span></span></a>
+      <a class="page-switch" id="song-page-link" href="./songs.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4m4-8v12M12 3v18m5-15v12m4-8v4"/></svg><span class="nav-copy"><span lang="tr">Şarkı analizi</span><span lang="en">Song analysis</span></span></a>
+      <a class="page-switch" id="midi-page-link" aria-current="page" href="#convert"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 5v14m5-14v14m5-14v14M7 5v7m10-7v7"/><path stroke-width="3.4" d="M7 6v5m10-5v5"/></svg><span class="nav-copy"><span lang="tr">Ses → MIDI</span><span lang="en">Audio → MIDI</span></span></a>
+      <a class="button button-secondary" href="./#saved-library"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-7-5-7 5z"/></svg><span class="nav-copy"><span lang="tr">Kaydedilenler</span><span lang="en">Saved library</span></span><span class="library-count" id="song-library-count">0</span></a>
+    </nav>
+
+    <nav class="jump-links"><p><span class="nav-copy"><span lang="tr">Kısayollar</span><span lang="en">Shortcuts</span></span></p>
+      <a href="#convert"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">Dönüştürücü</span><span lang="en">Converter</span></span></a>
+      <a href="#guide"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">MIDI rehberi</span><span lang="en">MIDI guide</span></span></a>
+    </nav>
+    <div class="header-meta"><span class="version">v0.8.0 · MIDI</span><div class="segmented language-switch" role="group" aria-label="Dil / Language"><button type="button" data-language="tr" aria-pressed="true">TR</button><button type="button" data-language="en" aria-pressed="false">EN</button></div></div>
+  </header>
+  <main class="shell song-workspace">
+    <section class="song-intro">
+      <div class="sleeve"><img src="./midi.svg" alt=""></div>
+      <div class="cover-copy"><p class="eyebrow"><span class="nav-copy"><span lang="tr">SES → MIDI</span><span lang="en">AUDIO → MIDI</span></span></p>
+        <h1><span class="nav-copy"><span lang="tr">Kaydı notalara dönüştür.</span><span lang="en">Turn recordings into notes.</span></span></h1>
+        <p class="intro-copy"><span class="nav-copy"><span lang="tr">Ses veya videondaki notaları çıkar ve müzik programında düzenle.</span><span lang="en">Extract notes from audio or video and edit them in your music software.</span></span></p>
+      </div>
+    </section>
+    <form class="panel song-form" id="convert">
+      <div class="result-heading"><h2><span class="nav-copy"><span lang="tr">Kaynak dosya</span><span lang="en">Source file</span></span></h2><span class="quiet-tag">MP3 · MP4 · AAC · M4A</span></div>
+      <div class="song-file-zone">
+        <label for="file"><span class="nav-copy"><span lang="tr">Ses veya video seç</span><span lang="en">Choose audio or video</span></span></label>
+        <input type="file" id="file" accept=".mp3,.mp4,.aac,.acc,.m4a,audio/mpeg,audio/aac,audio/mp4,video/mp4" required>
+        <p class="song-field-hint"><span class="nav-copy"><span lang="tr">En fazla 100 MB ve 8 dakika. Dosyan bu cihazda kalır. MP4 için yalnızca ses kanalı işlenir.</span><span lang="en">Up to 100 MB and 8 minutes. Files stay on this device. Only the audio track of MP4 videos is processed.</span></span></p>
+      </div>
+      <fieldset class="midi-modes">
+        <legend><span class="nav-copy"><span lang="tr">Nota algılama</span><span lang="en">Note detection</span></span></legend>
+        <label><input type="radio" name="mode" value="single" checked><span><b><span class="nav-copy"><span lang="tr">Melodi</span><span lang="en">Melody</span></span></b><span class="nav-copy"><span lang="tr">Solo gitar, vokal veya tek sesli kayıt</span><span lang="en">Solo guitar, vocals or one note at a time</span></span></span></label>
+        <label><input type="radio" name="mode" value="poly"><span><b><span class="nav-copy"><span lang="tr">Çok sesli</span><span lang="en">Polyphonic</span></span></b><span class="nav-copy"><span lang="tr">Akorlar ve eş zamanlı notalar · deneysel</span><span lang="en">Chords and overlapping notes · experimental</span></span></span></label>
+      </fieldset>
+      <div class="song-form-actions">
+        <button id="start" class="button button-primary" disabled><span class="nav-copy"><span lang="tr">MIDI’ye dönüştür</span><span lang="en">Convert to MIDI</span></span></button>
+        <button type="button" class="button button-secondary" id="cancel" hidden><span class="nav-copy"><span lang="tr">İptal</span><span lang="en">Cancel</span></span></button>
+      </div>
+      <progress id="progress" max="100" hidden aria-label="MIDI"></progress>
+      <p id="status" role="status" class="song-status"></p>
+    </form>
+    <section id="result" class="panel song-results" hidden>
+      <div class="result-heading"><h2><span class="nav-copy"><span lang="tr">Nota önizlemesi</span><span lang="en">Note preview</span></span></h2><span id="stats"></span></div>
+      <canvas id="roll" width="1600" height="240" aria-label="MIDI piano roll"></canvas>
+      <a class="button button-primary" id="download"><span class="nav-copy"><span lang="tr">MIDI indir</span><span lang="en">Download MIDI</span></span> (.mid)</a>
+    </section>
+    <details id="guide" class="help panel song-help"><summary><span class="nav-copy"><span lang="tr">Nasıl daha iyi sonuç alırım?</span><span lang="en">How can I improve the results?</span></span></summary>
+      <div class="song-method"><p><span class="nav-copy"><span lang="tr">En iyi sonuç için tek enstrümanlı, temiz bir kayıt seç. Yoğun mikslerde, davullarda ve üst üste binen seslerde notalar eksik veya hatalı çıkabilir. Enstrümanlar ayrı kanallara ayrılmaz.</span><span lang="en">Use a clean recording of one instrument. Dense mixes, drums and overlapping sounds may produce incorrect or missing notes. Instruments are not separated into tracks.</span></span></p>
+      <p><span class="nav-copy"><span lang="tr">MIDI, sesin yerine nota yüksekliği, süre ve şiddet bilgisini taşır. Zamanlamayı korumak için dosya sabit 120 BPM ile yazılır. Kaydın temposu tahmin edilmez. Biçim desteği tarayıcının ses çözücüsüne bağlıdır.</span><span lang="en">MIDI stores pitch, duration and velocity. A fixed 120 BPM grid preserves timing without estimating the original tempo. Supported codecs depend on your browser.</span></span></p></div>
+    </details>
+  </main>
+  <footer class="site-footer shell">Chord Note · MIDI</footer>
+</body>
+</html>
