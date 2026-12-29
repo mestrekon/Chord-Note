@@ -15,7 +15,7 @@ const translations = {
     audioControls: "Gitar sesi", playAll: "Hepsini çal", audioStop: "Durdur", audioMute: "Sesi kapat", audioUnmute: "Sesi aç", audioVolume: "Ses düzeyi",
     audioVolumeValue: value => `%${value}`, audioVolumeSummary: value => `Ses düzeyi · %${value}`,
     audioHint: "Ses açıkken perde seçerek notayı dinle. Hepsini çal, seçili telleri birlikte çalar.",
-    audioMutedHint: "Ses kapalı. Dinlemek için Sesi aç düğmesine bas.", audioZeroHint: "Ses düzeyi 0. Dinlemek için ses düzeyini artır.",
+    audioMutedHint: "Ses kapalı. Hoparlör simgesinden ses düzeyini artır.", audioZeroHint: "Ses düzeyi 0. Dinlemek için ses düzeyini artır.",
     audioPreparing: "Ses hazırlanıyor…", audioPlaying: count => `${count} tel çalınıyor.`,
     audioErrors: { unsupported: "Bu tarayıcı ses çalmayı desteklemiyor. Güncel bir tarayıcıyla deneyebilirsin.", blocked: "Ses başlatılamadı. Hepsini çal düğmesine tekrar bas; tarayıcının bu sekme için ses iznini kontrol et." },
     toneLabel:"Gitar türü", savedLibrary: "Kaydedilenler", libraryEyebrow: "MÜZİK DEFTERİN", libraryTitle: "Kayıt kitaplığı", librarySolos:"Sololar", openSolo:"Dinle ve TAB’ı gör", closeLibrary: "Kapat",
@@ -111,7 +111,7 @@ const translations = {
     audioControls: "Guitar audio", playAll: "Play all", audioStop: "Stop", audioMute: "Mute", audioUnmute: "Unmute", audioVolume: "Volume",
     audioVolumeValue: value => `${value}%`, audioVolumeSummary: value => `Volume · ${value}%`,
     audioHint: "Pick a fret to hear its note while sound is on. Play all sounds the selected strings together.",
-    audioMutedHint: "Sound is muted. Press Unmute to listen.", audioZeroHint: "Volume is 0. Increase the volume to listen.",
+    audioMutedHint: "Sound is muted. Use the speaker control to raise the volume.", audioZeroHint: "Volume is 0. Increase the volume to listen.",
     audioPreparing: "Preparing audio…", audioPlaying: count => `Playing ${count} ${count === 1 ? "string" : "strings"}.`,
     audioErrors: { unsupported: "Audio playback is unavailable in this browser. Try a current browser.", blocked: "Could not start audio. Press Play all again and check this tab’s browser sound permission." },
     toneLabel:"Guitar type", savedLibrary: "Saved library", libraryEyebrow: "YOUR MUSIC NOTEBOOK", libraryTitle: "Saved music", librarySolos:"Solos", openSolo:"Listen and view TAB", closeLibrary: "Close",
@@ -237,7 +237,7 @@ const elements = {
   progressionPlaybackStatus: document.querySelector("#progression-playback-status"),
   progressionLoop: document.querySelector("#progression-loop"),
   audioControls: document.querySelector("#audio-controls"), audioPlay: document.querySelector("#audio-play"), audioStop: document.querySelector("#audio-stop"),
-  audioMute: document.querySelector("#audio-mute"), audioMuteLabel: document.querySelector("#audio-mute-label"), audioVolume: document.querySelector("#audio-volume"),
+  audioVolume: document.querySelector("#audio-volume"),
   audioVolumeOutput: document.querySelector("#audio-volume-output"), audioVolumeSummary: document.querySelector("#audio-volume-summary"),
   audioDisclosure: document.querySelector("#audio-volume-disclosure"), audioHint: document.querySelector("#audio-hint"), audioStatus: document.querySelector("#audio-status"),
   libraryToggle: document.querySelector("#library-toggle"), libraryPanel: document.querySelector("#saved-library"), libraryCount: document.querySelector("#library-count"),
@@ -435,14 +435,14 @@ function updateAudioControls() {
   elements.audioControls.setAttribute("aria-label", t("audioControls"));
   elements.audioPlay.disabled = !audioSupported || !state.selection.some(fret => fret !== null) || state.audioMuted || state.audioVolume === 0 || audioState.preparing;
   elements.audioStop.disabled = !audioState.playing && !audioState.preparing && !sequencePlayer.active();
-  elements.audioMute.disabled = !audioSupported;
   elements.audioVolume.disabled = !audioSupported;
-  elements.audioMute.setAttribute("aria-pressed", String(state.audioMuted));
-  elements.audioMuteLabel.textContent = t(state.audioMuted ? "audioUnmute" : "audioMute");
-  elements.audioVolume.value = percentage;
-  elements.audioVolume.setAttribute("aria-valuetext", t("audioVolumeValue", percentage));
-  elements.audioVolumeOutput.textContent = t("audioVolumeValue", percentage);
-  elements.audioVolumeSummary.textContent = t("audioVolumeSummary", percentage);
+  const level = state.audioMuted ? 0 : percentage;
+  elements.audioVolume.value = level;
+  elements.audioVolume.setAttribute("aria-valuetext", t("audioVolumeValue", level));
+  elements.audioVolumeOutput.textContent = t("audioVolumeValue", level);
+  elements.audioVolumeSummary.title = t("audioVolumeSummary", level);
+  elements.audioVolumeSummary.setAttribute("aria-label", elements.audioVolumeSummary.title);
+  elements.audioVolumeSummary.classList.toggle("silent", level === 0);
   elements.audioHint.textContent = t(state.audioMuted ? "audioMutedHint" : state.audioVolume === 0 ? "audioZeroHint" : "audioHint");
   elements.audioStatus.textContent = !audioSupported ? t("audioErrors").unsupported : state.audioError ? t("audioErrors")[state.audioError] : audioState.preparing ? t("audioPreparing") : audioState.playing ? t("audioPlaying", audioState.voices) : "";
   updateProgressionPlayback();
@@ -1324,18 +1324,28 @@ elements.audioStop.addEventListener("click", () => {
   if (sequencePlayer.active()) sequencePlayer.stop();
   audioPlayer.stop();
 });
-[elements.audioMute, elements.progressionMute].forEach(button => button.addEventListener("click", () => {
+elements.progressionMute.addEventListener("click", () => {
   state.audioMuted = !state.audioMuted;
   state.audioError = null;
   if (state.audioMuted && sequencePlayer.active()) sequencePlayer.stop();
   audioPlayer.setMuted(state.audioMuted);
   savePreferences();
-}));
+});
 elements.audioVolume.addEventListener("input", () => {
   state.audioVolume = Number(elements.audioVolume.value) / 100;
   state.audioError = null;
   if (state.audioVolume === 0 && sequencePlayer.active()) sequencePlayer.stop();
   audioPlayer.setVolume(state.audioVolume);
+  if (state.audioMuted && state.audioVolume > 0) {
+    state.audioMuted = false;
+    audioPlayer.setMuted(false);
+  }
+});
+document.addEventListener("pointerdown", event => {
+  if (!elements.audioDisclosure.contains(event.target)) elements.audioDisclosure.open = false;
+});
+elements.audioDisclosure.addEventListener("focusout", event => {
+  if (event.relatedTarget && !elements.audioDisclosure.contains(event.relatedTarget)) elements.audioDisclosure.open = false;
 });
 elements.audioVolume.addEventListener("change", savePreferences);
 elements.audioDisclosure.addEventListener("keydown", event => {

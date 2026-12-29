@@ -445,7 +445,8 @@ const SoloWorkspace = (() => {
       choice.setAttribute("aria-label", snapshot.language === "tr" ? "Solo seç" : "Select solo");
       meter.title = text("barOption",results.bars);
       listen.textContent = snapshot.language === "tr" ? "Çal" : "Play";
-      halt.textContent = snapshot.language === "tr" ? "Durdur" : "Stop";
+      listen.title = listen.textContent;
+      halt.textContent = halt.title = snapshot.language === "tr" ? "Durdur" : "Stop";
       for(const variant of results.variants) {
         const card=node("article","solo-card"), heading=node("div","solo-card-heading"), titles=node("div");
         titles.append(node("h3","",text(variant.id)),node("p","",text(`${variant.id}Hint`)));

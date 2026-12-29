@@ -14,10 +14,10 @@
     const chord=find("chord-name").textContent.trim();
     find("now-chord").textContent=chord || (pitches && pitches!=="—" ? pitches : tr?"Gitar klavyesi":"Fretboard");
     find("now-tone").textContent=find("guitar-tone").selectedOptions[0]?.textContent || "";
-    for(const id of ["audio-play","audio-stop","audio-mute"]) find(id).title=find(id).textContent.trim();
+    for(const id of ["audio-play","audio-stop"]) find(id).title=find(id).textContent.trim();
   };
   const observer = new MutationObserver(sync);
-  for (const id of ["pitch-classes","chord-name","guitar-tone","audio-mute-label"]) {
+  for (const id of ["pitch-classes","chord-name","guitar-tone"]) {
     observer.observe(find(id),{childList:true,characterData:true,subtree:true});
   }
   find("guitar-tone").addEventListener("change",sync);
