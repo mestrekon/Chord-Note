@@ -438,6 +438,7 @@ function updateAudioControls() {
   elements.audioVolume.disabled = !audioSupported;
   const level = state.audioMuted ? 0 : percentage;
   elements.audioVolume.value = level;
+  elements.audioVolume.parentElement.style.setProperty("--level", level + "%");
   elements.audioVolume.setAttribute("aria-valuetext", t("audioVolumeValue", level));
   elements.audioVolumeSummary.title = t("audioVolume");
   elements.audioVolumeSummary.setAttribute("aria-label", elements.audioVolumeSummary.title);
