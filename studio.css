@@ -135,32 +135,32 @@ h2 {font-weight:700;font-size:20px}
   display:flex;align-items:center;gap:7px;position:fixed;z-index:35;
   inset:auto 0 calc(var(--dock) + 12px) var(--sidebar);margin-inline:auto;
   width:max-content;max-width:calc(100% - var(--sidebar) - 20px);padding:7px;
-  background:#202024;border:1px solid #444449;border-radius:12px;
+  background:#0c0c0f;border:1px solid #343438;border-radius:999px;
   box-shadow:0 5px 22px #0007;color:var(--text);
 }
 .transport .button,.transport select,.transport summary {
-  min-height:38px;height:38px;padding:0 13px;border-radius:7px;
+  min-height:38px;height:38px;padding:0 13px;border-radius:999px;
   font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0;
 }
 .transport .button:disabled {opacity:.55}
 .transport .button-primary {background:var(--tint);color:#121215}
 .transport .button-primary:enabled:hover {background:white}
-.transport .button-secondary,#audio-stop,.transport summary {background:#303036;border:1px solid #49494f;color:white}
-.transport .button-secondary:enabled:hover,#audio-stop:enabled:hover,.transport summary:hover {background:#404047}
+.transport .button-secondary,#audio-stop,.transport summary {background:#1c1c21;border:1px solid #34343b;color:white}
+.transport .button-secondary:enabled:hover,#audio-stop:enabled:hover,.transport summary:hover,.transport #audio-mute:enabled:hover {background:#2c2c33}
 .audio-actions {display:contents}
-.now {min-width:0;width:150px;margin-inline:7px 4px}
+.now {min-width:0;width:150px;margin-inline:13px 4px}
 .now span,.now strong {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
 .now span {font-size:12px;color:var(--muted)}
 .now strong {font-size:14px}
 .transport button svg {display:block;width:16px;height:16px;flex:none}
 #audio-stop svg {fill:currentColor;width:14px}
-.transport #audio-mute {position:relative;padding:0;width:38px;background:transparent;border-color:transparent}
+.transport #audio-mute {position:relative;padding:0;width:38px;background:#1c1c21;border-color:#34343b}
 #audio-mute svg {width:20px;height:20px}
 #audio-mute[aria-pressed=true]::after {content:"";height:2px;width:22px;background:var(--accent);transform:rotate(-45deg);position:absolute}
 #audio-mute span,.audio-volume-panel label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .audio-volume {position:relative;flex:none}
-.audio-volume-panel {position:absolute;right:0;bottom:50px;width:245px;box-shadow:0 9px 32px #0009}
-.solo-transport .solo-choice {color:white;background-color:#17171a;border:1px solid #444449;width:128px;padding-inline:10px 24px;flex-shrink:1;min-width:0}
+.audio-volume-panel {position:absolute;right:0;bottom:50px;width:245px;border-radius:20px;background:#101013;box-shadow:0 9px 32px #0009}
+.solo-transport .solo-choice {color:white;background-color:#1c1c21;border:1px solid #34343b;width:128px;padding-inline:10px 24px;flex-shrink:1;min-width:0}
 .solo-transport .bar-count {font:600 13px/1.2 Consolas,monospace;white-space:nowrap;min-width:8ch;text-align:center;color:var(--muted)}
 .solo-transport.sounding .bar-count {color:var(--tint)}
 .solo-transport .button-primary::before {content:"";border:5px solid transparent;border-left:8px solid currentColor;border-right:none}
