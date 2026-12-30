@@ -96,9 +96,15 @@ function createTabPlayer(editor,tuning,tr) {
     toggle.textContent=tr(enabled?"Önizleme açık · K":"Önizleme kapalı · K",enabled?"Preview on · K":"Preview off · K");
     summary.classList.toggle("silent",!level.valueAsNumber && !enabled);
   }
+  let pendingPreview;
+  function cancelPreview() {
+    clearTimeout(pendingPreview);
+    preview.stop();
+  }
   function volumeChanged() {
     const tab=level.valueAsNumber, audition=previewLevel.valueAsNumber;
     if(audition)lastLevel=audition;
+    else cancelPreview();
     for(const slider of [level,previewLevel])slider.parentElement.style.setProperty("--level",slider.value+"%");
     guitar.setVolume(tab/100);
     preview.setVolume(audition/100);
@@ -129,35 +135,39 @@ function createTabPlayer(editor,tuning,tr) {
     e.preventDefault();
     togglePreview();
   });
-  $("tab-grid").addEventListener("tab-preview",async e=>{
-    preview.stop();
-    const {row,col,fret}=e.detail;
+  $("tab-grid").addEventListener("tab-preview",e=>{
+    cancelPreview();
+    const {row,col,fret,pending}=e.detail;
     if(fret==null || !previewLevel.valueAsNumber)return;
     const steps=tabTiming(editor.snapshot(),getTuning(tuning.value).midi,editor.expression());
     const note=steps[col].voices.find(n=>n.stringNumber===row+1);
     const voice={...note,beats:1};
     message.textContent="";
-    try {
-      await preview.play([voice],{articulate:tabArticulation([voice],.55)});
-    } catch {message.textContent=tr("Nota çalınamadı.","Preview unavailable.");}
+    const sound=()=>preview.play([voice],{articulate:tabArticulation([voice],.55)})
+      .catch(()=>{message.textContent=tr("Nota çalınamadı.","Preview unavailable.");});
+    // Allow the second digit of frets 10–24 to replace the first before sounding.
+    if(pending)pendingPreview=setTimeout(sound,170);
+    else sound();
   });
   // The audio clock may start later than the page clock on the first gesture.
   const clock = () => context ? context.currentTime*1000 : performance.now();
 
   function controls() {
-    play.disabled = active || !editor.hasNotes();
+    $("tab-midi").disabled = !editor.hasNotes();
+    play.disabled = active || $("tab-midi").disabled;
     halt.disabled = !active;
   }
   function stop() {
     generation++;
     clearTimeout(timer);
     guitar.stop();
-    preview.stop();
+    cancelPreview();
     if (active) editor.mark(null);
     active=false;
     controls();
   }
   function refresh() {
+    clearTimeout(pendingPreview);
     message.textContent="";
     controls();
   }
@@ -177,7 +187,7 @@ function createTabPlayer(editor,tuning,tr) {
       level.focus();
       return;
     }
-    preview.stop();
+    cancelPreview();
     const steps=tabTiming(editor.snapshot(),getTuning(tuning.value).midi,editor.expression());
     if(!steps.length) return;
     const token=++generation;

@@ -178,6 +178,9 @@ function createTabEditor({input,tuning,clear,tr}) {
     if(rect.left<box.left+48) frame.scrollLeft+=rect.left-box.left-48;
     if(rect.right>box.right-4) frame.scrollLeft+=rect.right-box.right+4;
   }
+  function audition(pending=false) {
+    grid.dispatchEvent(new CustomEvent("tab-preview",{detail:{row,col,fret:rows[row][col],pending}}));
+  }
   function put(value,advance=true,continueFret=false) {
     following=false;
     if(!current())render();
@@ -199,6 +202,7 @@ function createTabEditor({input,tuning,clear,tr}) {
     target.value=value??"";
     target.classList.toggle("filled",value!==null);
     decorate(target,row,col);tools();
+    audition(!advance && (value===1 || value===2));
     if (advance) move(row,col+1);
   }
   function keypad() {
@@ -274,7 +278,7 @@ function createTabEditor({input,tuning,clear,tr}) {
             const [dr,dc]=moves[e.key], oldRow=row, oldCol=col;
             move(row+dr,col+dc);
             if(e.key.startsWith("Arrow") && (oldRow!==row || oldCol!==col)) {
-              grid.dispatchEvent(new CustomEvent("tab-preview",{detail:{row,col,fret:rows[row][col]}}));
+              audition();
             }
           } else if(e.key==="Backspace" || e.key==="Delete") {
             e.preventDefault();

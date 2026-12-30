@@ -153,6 +153,21 @@
     editor.focusCell();
     $("edit-feedback").textContent=target.textContent;
   }
+  $("tab-midi").onclick=()=>{
+    if (!$("tab-bpm").reportValidity()) return;
+    const timing=tabTiming(editor.snapshot(),getTuning(tuning.value).midi,editor.expression());
+    if (!timing.length) return;
+    const data=TabMidi.encode(timing,playback.settings());
+    const url=URL.createObjectURL(new Blob([data],{type:"audio/midi"}));
+    const a=document.createElement("a");
+    a.href=url;
+    const name=$("name").value.trim() || opened?.title || "Chord-Note-TAB";
+    a.download=name.replace(/[\\/:*?"<>|]/g,"_").replace(/\.mid$/i,"")+".mid";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  };
   $("quick-save").onclick=quickSave;
   $("name").oninput=fileTitle;
   $("save").onsubmit=e=>{

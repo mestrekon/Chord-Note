@@ -126,3 +126,10 @@
  .view-4 .tab-player:not([hidden]) :is(.button,summary) {width:36px;min-height:36px;height:36px}
  .view-4 #tab-tone {font-size:12px}
 }
+
+@media(max-width:600px) {
+  .view-4 #convert .result-heading {flex-wrap:wrap;gap:12px}
+  .tab-file-actions {width:100%;gap:6px}
+  .tab-file-actions .button {flex:1;padding-inline:7px;line-height:1.2}
+  #tab-midi svg {display:none}
+}
