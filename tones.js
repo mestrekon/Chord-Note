@@ -40,10 +40,10 @@ const GuitarTones = (() => {
     let current = Object.hasOwn(tones,preferred) ? preferred : "steel";
     const banks = new Map();
     const allowed = new Set();
-    function select(id) {
+    function select(id, persist = true) {
       if (!Object.hasOwn(tones,id)) throw new RangeError("tone");
       current = id;
-      write(key,id);
+      if (persist) write(key,id);
       notify("");
     }
     async function prepare(context, fallback, savedTone) {
@@ -94,7 +94,7 @@ const GuitarTones = (() => {
     return {select, prepare, selected:()=>current};
   }
 
-  function bind(picker, status, stop) {
+  function bind(picker, status, stop, compact = false) {
     let message = "";
     const tr = () => document.documentElement.lang === "tr";
     const copy = {
@@ -104,7 +104,10 @@ const GuitarTones = (() => {
     };
     function update() {
       picker.value = bank.selected();
-      for (const option of picker.options) option.textContent = tones[option.value][tr()?"tr":"en"];
+      for (const option of picker.options) {
+        const label = tones[option.value][tr()?"tr":"en"];
+        option.textContent = compact ? (option.value==="synth" ? label.split(" · ")[0] : label.split(" · ").at(-1)) : label;
+      }
       status.textContent = message ? copy[message][tr()?0:1] : "";
     }
     const bank = create({
@@ -122,7 +125,7 @@ const GuitarTones = (() => {
     for (const id of Object.keys(tones)) picker.add(new Option("",id));
     picker.addEventListener("change",()=>{stop();bank.select(picker.value);});
     update();
-    return {update, prepare:bank.prepare};
+    return {update, prepare:bank.prepare, restore:id=>bank.select(id,false)};
   }
   return {create, sampler, bind, tones};
 })();

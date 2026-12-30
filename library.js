@@ -81,7 +81,9 @@ const SavedLibrary = (() => {
           !text(tab.label,120) || typeof tab.suggest !== "boolean") fail("format");
       return { id:value.id, kind:"tab", title:value.title.trim(), createdAt:value.createdAt,
         updatedAt:value.updatedAt, steps:[], keyId:null, tab:{body:tab.body, tuningId:tab.tuningId,
-          scaleId:tab.scaleId, label:tab.label, suggest:tab.suggest} };
+          scaleId:tab.scaleId, label:tab.label, suggest:tab.suggest,
+          ...(Number.isInteger(tab.bpm) && tab.bpm>=40 && tab.bpm<=200 ? {bpm:tab.bpm} : {}),
+          ...(["steel","nylon","drive","dist","synth"].includes(tab.tone) ? {tone:tab.tone} : {})} };
     }
     if (!Array.isArray(value.steps) || value.steps.length < 1 || value.steps.length > 16 || value.kind === "chord" && value.steps.length !== 1) fail("format");
     if (value.keyId !== null && (typeof value.keyId !== "string" || !/^(?:[0-9]|1[01]):(?:major|minor)$/.test(value.keyId))) fail("format");

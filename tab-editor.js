@@ -162,5 +162,13 @@ function createTabEditor({input,tuning,clear,tr}) {
     }
   };
   input.value=TabAnalysis.serialize(rows);
-  return {render,load};
+  function mark(index) {
+    grid.querySelectorAll(".tab-sounding").forEach(el=>el.classList.remove("tab-sounding"));
+    if (index===null) return;
+    move(row,index,false);
+    grid.querySelector('[data-step="'+index+'"]').classList.add("tab-sounding");
+    for(let r=0;r<6;r++) cell(r,index).classList.add("tab-sounding");
+  }
+  return {render,load,mark,position:()=>col,restore:c=>move(row,c,false),
+    snapshot:()=>rows.map(r=>r.slice()),hasNotes:()=>rows.some(r=>r.some(n=>n!=null))};
 }

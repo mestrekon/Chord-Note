@@ -50,3 +50,24 @@ test("grid restores old TAB blocks, chords and fret positions after page boundar
   assert.equal(restored[4][31],12);
   assert.deepEqual(A.parse(A.serialize(restored),standard).slice(-3),[88,59,57]);
 });
+
+test("TAB playback preserves open strings, chords, rests and page boundaries",()=>{
+  const {tabSteps}=require("../tab-player.js");
+  const rows=Array.from({length:6},()=>[]);
+  rows[0][0]=0; rows[5][0]=3; rows[3][16]=2; rows[1][20]=null;
+  const steps=tabSteps(rows,[64,59,55,50,45,38]);
+  assert.equal(steps.length,17);
+  assert.deepEqual(steps[0],[{midi:64,stringNumber:1},{midi:41,stringNumber:6}]);
+  assert.deepEqual(steps[1],[]);
+  assert.deepEqual(steps[16],[{midi:52,stringNumber:4}]);
+});
+test("TAB library keeps valid playback settings and tolerates old entries",()=>{
+  let raw;
+  const storage={getItem:()=>raw??null,setItem:(_,value)=>raw=value};
+  const tab={body,tuningId:"standard",scaleId:"9:aeolian",label:"A minor",suggest:true,bpm:128,tone:"nylon"};
+  lib.add(storage,{kind:"tab",id:"a",title:"Test",tab,createdAt:1,updatedAt:1});
+  assert.deepEqual(lib.read(storage).items[0].tab,tab);
+  lib.add(storage,{kind:"tab",id:"b",title:"Other",tab:{...tab,bpm:0,tone:"unknown"},createdAt:1,updatedAt:1});
+  assert.equal(lib.read(storage).items[1].tab.bpm,undefined);
+  assert.equal(lib.read(storage).items[1].tab.tone,undefined);
+});

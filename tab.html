@@ -10,15 +10,18 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c5ef8a'/%3E%3Cpath d='M20 12v40m12-40v40m12-40v40M12 24h40M12 40h40' stroke='%23101714' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css?v=0.8.0-intro1">
   <script src="./chords.js?v=0.8.0" defer></script>
-  <script src="./library.js?v=tab1" defer></script>
+  <script src="./library.js?v=tabplay1" defer></script>
   <link rel="stylesheet" href="./studio.css?v=editor1">
-  <link rel="stylesheet" href="./tab-editor.css?v=1">
+  <link rel="stylesheet" href="./tab-editor.css?v=play1">
   <script src="./studio-shell.js?v=0.8.0-controls3" defer></script>
   <script src="./guitar.js?v=tab1" defer></script>
   <script src="./scales.js?v=tab1" defer></script>
   <script src="./tab-analysis.js?v=editor1" defer></script>
-  <script src="./tab-editor.js?v=1" defer></script>
-  <script src="./tab.js?v=editor1" defer></script>
+  <script src="./tab-editor.js?v=play1" defer></script>
+  <script src="./audio.js?v=tabplay1" defer></script>
+  <script src="./tones.js?v=tabplay1" defer></script>
+  <script src="./tab-player.js?v=1" defer></script>
+  <script src="./tab.js?v=play1" defer></script>
   <script src="./intro.js?v=0.8.0-intro1" defer></script>
 </head>
 <body class="view-4">
@@ -91,10 +94,17 @@
       <p id="notice" class="song-status" role="status"></p>
     </section>
     <details id="guide" class="help panel song-help"><summary><span class="nav-copy"><span lang="tr">TAB nasıl okunuyor?</span><span lang="en">How is TAB interpreted?</span></span></summary>
-      <div class="song-method"><p><span class="nav-copy"><span lang="tr">Tek tele birden fazla perdeyi boşlukla ayırıp yapıştırabilirsin. Ok tuşlarıyla ilerle. 1 veya 2 yazdıktan sonra ikinci rakamı gir ya da boşlukla ilerle. Hazır TAB’da her altı satır bir bloktur. En üst satır 1. teldir. Tel adları isteğe bağlıdır, sesleri seçilen akort belirler. 0–24 arası perdeler okunur. Teknik işaretleri ve ritim değerlendirilmez.</span><span lang="en">Paste space-separated frets into any string. Move with the arrows. After 1 or 2, add a second digit or press Space to advance. Imported TAB uses blocks of six rows, starting with string 1. Labels are optional. Selected tuning determines pitch. Frets 0–24 are read. Technique symbols and rhythm are ignored.</span></span></p>
+      <div class="song-method"><p><span class="nav-copy"><span lang="tr">Tek tele birden fazla perdeyi boşlukla ayırıp yapıştırabilirsin. Ok tuşlarıyla ilerle. 1 veya 2 yazdıktan sonra ikinci rakamı gir ya da boşlukla ilerle. Hazır TAB’da her altı satır bir bloktur. En üst satır 1. teldir. Tel adları isteğe bağlıdır, sesleri seçilen akort belirler. 0–24 arası perdeler okunur. Her sütun bir sekizlik notadır. Boş sütunlar sustur. İçe aktarılan TAB’da teknik işaretleri ve özgün süreler yorumlanmaz.</span><span lang="en">Paste space-separated frets into any string. Move with the arrows. After 1 or 2, add a second digit or press Space to advance. Imported TAB uses blocks of six rows, starting with string 1. Labels are optional. Selected tuning determines pitch. Frets 0–24 are read. Each column lasts one eighth note. Empty columns are rests. Imported technique marks and original timing are not interpreted.</span></span></p>
       <p><span class="nav-copy"><span lang="tr">Bir melodi birden fazla gama uyabilir. İlk, son ve tekrarlanan notalar sıralamayı etkiler. Akor önerileri tüm TAB’ın ortak notalarına dayanır, ölçü sırası değildir.</span><span lang="en">Several scales can fit. Starting, ending and repeated notes influence the ranking. Chords are ranked by shared notes across the TAB, not assigned to bars.</span></span></p></div>
     </details>
   </main>
+  <div class="transport tab-player" role="group" aria-label="TAB">
+    <label class="tab-tone"><span class="nav-copy"><span lang="tr">Gitar türü</span><span lang="en">Guitar type</span></span><select id="tab-tone"></select></label>
+    <label class="tab-speed"><span>BPM</span><input type="number" id="tab-bpm" inputmode="numeric" min="40" max="200" step="1" value="90" required></label>
+    <button class="button button-primary" id="tab-play" type="button" aria-label="Çal" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3L17 10 6 17Z" fill="currentColor"/></svg></button>
+    <button class="button button-secondary" id="tab-stop" type="button" aria-label="Durdur" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1" fill="currentColor"/></svg></button>
+    <div class="player-status" role="status"><p id="tab-tone-status"></p><p id="tab-audio-status"></p></div>
+  </div>
   <footer class="site-footer shell">Chord Note · TAB</footer>
 </body>
 </html>

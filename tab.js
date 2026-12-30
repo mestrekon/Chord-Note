@@ -48,6 +48,7 @@
     if (!list.childElementCount) block(list,"p",tr("Bu gamda uygun üçlü bulunamadı. Diğer gamları dene.","No matching triad. Try another scale."));
   }
   function clear() {
+    playback.refresh();
     $("status").textContent = $("notice").textContent = "";
     $("result").hidden = true;
   }
@@ -80,6 +81,7 @@
     const current=tuning.value;
     tuning.replaceChildren(...Tunings.map(t=>new Option(t.names[lang],t.id)));
     if(current) tuning.value=current;
+    playback.language();
     editor.render();
     if (!$("result").hidden) analyze(select.value);
   }
@@ -91,6 +93,7 @@
     try { localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)),language:btn.dataset.language})); } catch {}
   };
   const editor = createTabEditor({input,tuning,clear,tr});
+  const playback = createTabPlayer(editor,tuning,tr);
   $("source-tab").placeholder=example;
   tuning.onchange=()=>{clear();editor.render();};
   $("demo").onclick=()=>{editor.load(example,true);analyze();};
@@ -105,13 +108,14 @@
   };
   $("save").onsubmit=e=>{
     e.preventDefault();
+    if (!$("tab-bpm").reportValidity()) return;
     const now=Date.now();
     try {
       SavedLibrary.add(localStorage,{id:crypto.randomUUID(),kind:"tab",title:$("name").value.trim(),
-        createdAt:now,updatedAt:now,tab:{body:input.value,tuningId:tuning.value,scaleId:select.value,
+        createdAt:now,updatedAt:now,tab:{...playback.settings(),body:input.value,tuningId:tuning.value,scaleId:select.value,
         label:label(options.find(s=>s.id===select.value)),suggest:suggest.checked}});
       count();
-      $("notice").textContent=tr("TAB, seçili gam ve öneri ayarı kaydedildi.","TAB, scale and suggestion setting saved.");
+      $("notice").textContent=tr("TAB, gam, gitar türü ve tempo kaydedildi.","TAB, scale, guitar type and tempo saved.");
     } catch (error) {
       $("notice").textContent=error.code==="duplicate"?tr("Bu ad kullanılıyor. Başka bir ad gir.","Name already used. Choose another."):
         tr("Kaydedilemedi. Kayıt adını ve tarayıcı depolama alanını kontrol et.","Could not save. Check the name and browser storage.");
@@ -129,6 +133,7 @@
     if(item) {
       tuning.value=item.tab.tuningId;
       editor.load(item.tab.body);
+      playback.restore(item.tab);
       suggest.checked=item.tab.suggest;
       $("name").value=item.title;
       analyze(item.tab.scaleId);
