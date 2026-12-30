@@ -217,7 +217,7 @@ h2 {font-weight:700;font-size:20px}
   .brand {padding:0;font-size:21px;gap:8px}
   .brand-mark {width:30px;height:30px}
   .jump-links {display:none}
-  .destinations {position:fixed;inset:auto 0 0;z-index:40;height:var(--dock);background:#0a0a0cfb;border-top:1px solid #323236;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding-bottom:env(safe-area-inset-bottom)}
+  .destinations {position:fixed;inset:auto 0 0;z-index:40;height:var(--dock);background:#0a0a0cfb;border-top:1px solid #323236;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding-bottom:env(safe-area-inset-bottom)}
   .destinations > :is(.page-switch,.button) {padding:0 2px;font-size:11px;font-weight:500;gap:4px;flex-direction:column;justify-content:center;text-align:center;border-radius:0;height:100%;min-height:0;position:relative;background:none;line-height:1.15}
   .destinations>[aria-current=page] {color:var(--tint)}
   .destinations .library-count {display:none}
@@ -291,4 +291,35 @@ h2 {font-weight:700;font-size:20px}
 @media(max-width:600px){
   .destinations > :is(.button,.page-switch) {min-width:0;font-size:clamp(9px,2.35vw,11px);overflow-wrap:anywhere}
   .destinations .nav-copy {max-width:100%}
+}
+
+.view-4 {--wash:#71364a;--tint:#ffcb9b}
+.view-4 .button-primary {background:var(--tint)}
+.view-4 :is(textarea,select,input:not([type=checkbox])) {display:block;background:#101013;border:1px solid #434349;color:white;padding:11px 14px;border-radius:10px;max-width:100%;margin-top:7px}
+.view-4 textarea {width:100%;resize:vertical;font:16px/1.6 Consolas,monospace;min-height:182px;white-space:pre}
+.view-4 textarea::placeholder {color:#81818b}
+.tab-controls {display:flex;align-items:end;flex-wrap:wrap;gap:16px;margin-top:18px}
+.tab-controls label {color:var(--muted);font-size:14px;max-width:100%}
+.tab-controls :is(.checkbox-label,a) {min-height:44px;display:flex;align-items:center}
+.tab-controls .button {margin-left:auto}
+.view-4 #notes {font:16px/1.7 Consolas,monospace;margin:6px 0 18px;max-height:130px;overflow:auto}
+.view-4 #scales {width:min(420px,100%)}
+.view-4 #harmony {margin-top:23px}
+#chord-list {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));margin-top:15px}
+#chord-list article {background:#101013;border:1px solid var(--line);border-radius:12px;padding:16px}
+#chord-list h3 {margin:0 0 6px;color:var(--tint);font-size:25px}
+#chord-list small {display:block;color:var(--muted);margin:6px 0 14px}
+#chord-list article div {border-top:1px solid var(--line);padding-top:8px;margin-top:9px}
+#chord-list article span {display:block;color:var(--muted);font-size:13px}
+#library-filters {gap:5px;max-width:100%;border-radius:18px}
+#library-filters button:disabled {opacity:.65}
+@media(max-width:520px) {
+ .destinations > :is(.button,.page-switch) {font-size:10px;gap:3px}
+ .destinations .nav-copy {line-height:1.1}
+ .destinations > :last-child > span:not(.library-count) {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .destinations > :last-child::after {content:"Kayıtlar"}
+ html:lang(en) .destinations > :last-child::after {content:"Saved"}
+ .tab-controls .button {width:100%}
+ .view-4 textarea {font-size:14px}
+ .view-4 .result-heading {flex-wrap:wrap}
 }

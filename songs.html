@@ -10,11 +10,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c5ef8a'/%3E%3Cpath d='M20 12v40m12-40v40m12-40v40M12 24h40M12 40h40' stroke='%23101714' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css?v=0.8.0-intro1">
   <script src="./chords.js?v=0.8.0" defer></script>
-  <script src="./library.js?v=0.8.0" defer></script>
+  <script src="./library.js?v=tab1" defer></script>
   <script src="./song-analyzer.js?v=0.8.0" defer></script>
   <script src="./song-tools.js?v=0.8.0" defer></script>
   <script src="./songs.js?v=0.8.0" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=midi1">
+  <link rel="stylesheet" href="./studio.css?v=tab1">
   <script src="./studio-shell.js?v=0.8.0-controls3" defer></script>
   <script src="./intro.js?v=0.8.0-intro1" defer></script>
 </head>
@@ -26,6 +26,7 @@
       <a class="page-switch" id="guitar-link" href="./"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M9 5v14m6-14v14M3 10h18M3 14h18"/></svg><span class="nav-copy"><span lang="tr">Gitar klavyesi</span><span lang="en">Fretboard</span></span></a>
       <a class="page-switch" id="solo-page-link" href="./solo.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l4-4 4 4-4 4-1-1-4 4c2 6-6 11-10 7s0-11 5-10l6-4z M9 15a1.4 1.4 0 1 1-2.8 0A1.4 1.4 0 0 1 9 15Z M11 13l5-5"/></svg><span class="nav-copy"><span lang="tr">Solo atölyesi</span><span lang="en">Solo workshop</span></span></a>
       <a class="page-switch" id="song-page-link" aria-current="page" href="#song-form"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4m4-8v12M12 3v18m5-15v12m4-8v4"/></svg><span class="nav-copy"><span lang="tr">Şarkı analizi</span><span lang="en">Song analysis</span></span></a>
+      <a class="page-switch" id="tab-page-link" href="./tab.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h18M3 10h18M3 15h18M3 20h18"/><circle cx="8" cy="10" r="2.6" fill="currentColor"/><circle cx="16" cy="15" r="2.6" fill="currentColor"/></svg><span class="nav-copy"><span lang="tr">TAB analizi</span><span lang="en">TAB analysis</span></span></a>
       <a class="page-switch" id="midi-page-link" href="./midi.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 5v14m5-14v14m5-14v14M7 5v7m10-7v7"/><path stroke-width="3.4" d="M7 6v5m10-5v5"/></svg><span class="nav-copy"><span lang="tr">Ses → MIDI</span><span lang="en">Audio → MIDI</span></span></a>
       <a class="button button-secondary" href="./#saved-library"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-7-5-7 5z"/></svg><span data-i18n="saved">Kaydedilenler</span><span class="library-count" id="song-library-count">0</span></a>
     </nav>

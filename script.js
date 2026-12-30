@@ -20,7 +20,7 @@ const translations = {
     audioErrors: { unsupported: "Bu tarayıcı ses çalmayı desteklemiyor. Güncel bir tarayıcıyla deneyebilirsin.", blocked: "Ses başlatılamadı. Hepsini çal düğmesine tekrar bas; tarayıcının bu sekme için ses iznini kontrol et." },
     toneLabel:"Gitar türü", savedLibrary: "Kaydedilenler", libraryEyebrow: "MÜZİK DEFTERİN", libraryTitle: "Kayıt kitaplığı", librarySolos:"Sololar", openSolo:"Dinle ve TAB’ı gör", closeLibrary: "Kapat",
     libraryLocal: "Kayıtlar bu cihaz ve tarayıcıda saklanır. Tarayıcı verilerini temizlemek kayıtları siler; cihazlar arasında eşitlenmez.",
-    libraryAll: "Tümü", libraryChords: "Akorlar", libraryProgressions: "Progresyonlar", libraryFilters: "Kayıt türü",
+    libraryAll: "Tümü", libraryChords: "Akorlar", libraryProgressions: "Diziler", libraryTabs:"TAB’lar", libraryIdeas:"Melodi fikirleri (yakında)", openTab:"TAB’ı aç", libraryFilters: "Kayıt türü",
     libraryEmpty: "Henüz kayıt yok. Akor analizi bölümünden bir akoru veya progresyon bölümünden dizini kaydet.", libraryFilterEmpty: "Bu türde henüz kayıt yok.",
     libraryCapacity: (count, limit) => `${count} / ${limit} kayıt`, librarySteps: count => `${count} akor`, libraryChord: "Akor", libraryProgression: "Progresyon",
     saveChord: "Akoru kaydet", saveProgression: "Diziyi kaydet", libraryName: "Kayıt adı", libraryCancel: "Vazgeç", librarySave: "Kaydet",
@@ -116,7 +116,7 @@ const translations = {
     audioErrors: { unsupported: "Audio playback is unavailable in this browser. Try a current browser.", blocked: "Could not start audio. Press Play all again and check this tab’s browser sound permission." },
     toneLabel:"Guitar type", savedLibrary: "Saved library", libraryEyebrow: "YOUR MUSIC NOTEBOOK", libraryTitle: "Saved music", librarySolos:"Solos", openSolo:"Listen and view TAB", closeLibrary: "Close",
     libraryLocal: "Saved in this browser on this device. Clearing browser data removes your library; it does not sync between devices.",
-    libraryAll: "All", libraryChords: "Chords", libraryProgressions: "Progressions", libraryFilters: "Saved item type",
+    libraryAll: "All", libraryChords: "Chords", libraryProgressions: "Sequences", libraryTabs:"TABs", libraryIdeas:"Melody ideas (coming soon)", openTab:"Open TAB", libraryFilters: "Saved item type",
     libraryEmpty: "Nothing saved yet. Save a chord from Chord analysis or a sequence from Chord progression.", libraryFilterEmpty: "No saved items of this type yet.",
     libraryCapacity: (count, limit) => `${count} / ${limit} saved`, librarySteps: count => `${count} chords`, libraryChord: "Chord", libraryProgression: "Progression",
     saveChord: "Save chord", saveProgression: "Save sequence", libraryName: "Name", libraryCancel: "Cancel", librarySave: "Save",
@@ -597,14 +597,14 @@ function renderSavedLibrary() {
     const card = makeElement("li", "library-card");
     card.dataset.libraryId = item.id;
     const heading = makeElement("div", "library-card-heading");
-    heading.append(makeElement("span", "quiet-tag", item.kind === "solo" ? "Solo" : t(item.kind === "chord" ? "libraryChord" : "libraryProgression")), makeElement("h3", "", item.title));
-    const symbols = item.steps.map(step => step.label).join(" → ");
+    heading.append(makeElement("span", "quiet-tag", item.tab ? "TAB" : item.kind === "solo" ? "Solo" : t(item.kind === "chord" ? "libraryChord" : "libraryProgression")), makeElement("h3", "", item.title));
+    const symbols = item.tab?.label ?? item.steps.map(step => step.label).join(" → ");
     const tunings = [...new Set(item.steps.map(step => Tunings.find(tuning => tuning.id === step.tuningId)?.names[state.language] ?? step.tuningId))];
-    const details = item.solo
+    const details = item.tab ? Tunings.find(t=>t.id===item.tab.tuningId)?.names[state.language] : item.solo
       ? [item.solo.bpm+" BPM", Tunings.find(t => t.id === item.solo.tuningId)?.names[state.language], ...item.solo.genres].join(" · ")
       : [item.kind === "progression" ? t("librarySteps", item.steps.length) : "", tunings.join(" / ")].filter(Boolean).join(" · ");
     const actions = makeElement("div", "library-card-actions");
-    [["load", item.kind === "solo" ? "openSolo" : item.kind === "chord" ? "libraryLoad" : "libraryAppend"], ["rename", "libraryRename"], ["delete", "libraryDelete"]].forEach(([action, label]) => {
+    [["load", item.tab ? "openTab" : item.kind === "solo" ? "openSolo" : item.kind === "chord" ? "libraryLoad" : "libraryAppend"], ["rename", "libraryRename"], ["delete", "libraryDelete"]].forEach(([action, label]) => {
       const button = makeElement("button", `button ${action === "load" ? "button-secondary" : "button-quiet"}`, t(label));
       button.type = "button";
       button.dataset.libraryAction = action;
@@ -661,7 +661,7 @@ function openLibraryDialog(kind, existing = null) {
   else return;
   library.pending = existing ? { id: existing.id } : { kind, steps, keyId: kind === "progression" ? state.progressionKey : null };
   elements.libraryDialogTitle.textContent = t(existing ? "libraryRenameTitle" : kind === "chord" ? "librarySaveChord" : "librarySaveProgression");
-  elements.libraryPreview.textContent = steps.map(step => step.label).join(" → ");
+  elements.libraryPreview.textContent = existing?.tab?.label ?? steps.map(step => step.label).join(" → ");
   elements.libraryName.value = existing?.title ?? steps.map(step => step.label).join(" – ").slice(0, 80);
   elements.libraryFormError.textContent = "";
   elements.libraryName.removeAttribute("aria-invalid");
@@ -710,6 +710,7 @@ function openSavedSolo(item) {
 }
 
 function loadLibraryItem(item) {
+  if (item.tab) return location.assign("./tab.html?id=" + encodeURIComponent(item.id));
   if (item.kind === "solo") return openSavedSolo(item);
   if (item.kind === "progression" && state.progression.length + item.steps.length > progressionLimit) throw new SavedLibrary.LibraryError("full");
   // Decode every step before changing anything: an unavailable reading must
@@ -1573,6 +1574,7 @@ if (new URLSearchParams(location.search).get("from") === "solo") {
 buildFretboard();
 render();
 if (location.hash === "#saved-library") {
+  if (new URLSearchParams(location.search).get("view") === "tabs") library.filter = "tab";
   if (new URLSearchParams(location.search).get("view") === "solos") library.filter = "solo";
   setLibraryOpen(true, false);
 }

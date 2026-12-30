@@ -73,8 +73,16 @@ const SavedLibrary = (() => {
 
   function item(value) {
     if (!value || !text(value.id, 100) || !/^[a-zA-Z0-9_-]+$/.test(value.id)) fail("format");
-    if (!["chord", "progression", "solo"].includes(value.kind) || !text(value.title, 80)) fail("format");
+    if (!["chord", "progression", "solo", "tab"].includes(value.kind) || !text(value.title, 80)) fail("format");
     if (!Number.isSafeInteger(value.createdAt) || value.createdAt < 0 || !Number.isSafeInteger(value.updatedAt) || value.updatedAt < value.createdAt) fail("format");
+    if (value.kind === "tab") {
+      const tab = value.tab;
+      if (!tab || !text(tab.body,12000) || !text(tab.tuningId,40) || !text(tab.scaleId,80) ||
+          !text(tab.label,120) || typeof tab.suggest !== "boolean") fail("format");
+      return { id:value.id, kind:"tab", title:value.title.trim(), createdAt:value.createdAt,
+        updatedAt:value.updatedAt, steps:[], keyId:null, tab:{body:tab.body, tuningId:tab.tuningId,
+          scaleId:tab.scaleId, label:tab.label, suggest:tab.suggest} };
+    }
     if (!Array.isArray(value.steps) || value.steps.length < 1 || value.steps.length > 16 || value.kind === "chord" && value.steps.length !== 1) fail("format");
     if (value.keyId !== null && (typeof value.keyId !== "string" || !/^(?:[0-9]|1[01]):(?:major|minor)$/.test(value.keyId))) fail("format");
     const record = { id: value.id, kind: value.kind, title: value.title.trim(), createdAt: value.createdAt,

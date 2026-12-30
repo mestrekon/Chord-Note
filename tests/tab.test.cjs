@@ -1,0 +1,39 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const A=require("../tab-analysis.js");
+const lib=require("../library.js");
+const standard=[64,59,55,50,45,40];
+const body="e|------0---5\nB|----1------\nG|--2--------\nD|-----------\nA|0----------\nE|-----------";
+test("TAB follows columns, frets and tuning across blocks",()=>{
+  assert.deepEqual(A.parse(body, standard),[45,57,60,64,69]);
+  const second="1--12h14\n---\n---\n---\n---\n---";
+  assert.deepEqual(A.parse(second, standard),[65,76,78]);
+  assert.equal(A.parse(body+"\n\n"+body, standard).length,10);
+  assert.equal(A.parse("---\n---\n---\n---\n---\n0--",[64,59,55,50,45,38])[0],38);
+  assert.throws(()=>A.parse(body.replace("5","25"),standard),/fret/);
+  assert.throws(()=>A.parse("bad",standard),/rows/);
+});
+test("arpeggio keeps alternative scales and only recommends in-scale notes",()=>{
+  const notes=A.parse(body,standard);
+  const scales=A.rank(notes);
+  assert.equal(scales[0].id,"9:aeolian");
+  assert.ok(scales.some(s=>s.id==="0:ionian"));
+  const chords=A.chords(notes,scales[0]);
+  assert.equal(chords[0].name,"Am");
+  assert.ok(chords[0].variants.some(v=>v.name==="Am7"));
+  for(const s of scales) for(const c of A.chords(notes,s))
+    assert.ok([...c.tones,...c.variants.map(v=>v.pitch)].every(n=>s.pitchClasses.includes(n)));
+});
+test("saved TAB retains its tuning, choice and toggle through rename and undo",()=>{
+  let raw;
+  const storage={getItem:()=>raw??null,setItem:(_,value)=>raw=value};
+  const tab={body,tuningId:"standard",scaleId:"9:aeolian",label:"A minor",suggest:false};
+  const item={kind:"tab",id:"t1",title:"Idea",tab,createdAt:1,updatedAt:1};
+  lib.add(storage,item);
+  lib.rename(storage,item.id,"Idea 2");
+  const {removed}=lib.remove(storage,item.id);
+  lib.add(storage,removed);
+  assert.deepEqual(lib.read(storage).items[0].tab,tab);
+  assert.throws(()=>lib.add(storage,{...item,tab:{...tab,body:""}}));
+});

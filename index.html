@@ -35,7 +35,7 @@
   <script src="./chords.js?v=0.8.0" defer></script>
   <script src="./scales.js?v=0.8.0" defer></script>
   <script src="./progressions.js?v=0.8.0" defer></script>
-  <script src="./library.js?v=0.8.0" defer></script>
+  <script src="./library.js?v=tab1" defer></script>
   <script src="./tones.js?v=0.8.0-controls1" defer></script>
   <script src="./audio.js?v=0.8.0" defer></script>
   <script src="./sequencer.js?v=0.8.0" defer></script>
@@ -45,8 +45,8 @@
   <script src="./studio-audio.js?v=0.8.0-controls1" defer></script>
   <script src="./solo-audio.js?v=0.8.0" defer></script>
   <script src="./solo-ui.js?v=0.8.0-controls3" defer></script>
-  <script src="./script.js?v=0.8.0-controls5" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=midi1">
+  <script src="./script.js?v=tab1" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=tab1">
   <script src="./studio-shell.js?v=0.8.0-controls3" defer></script>
   <script src="./intro.js?v=0.8.0-intro1" defer></script>
 </head>
@@ -61,6 +61,7 @@
       <a class="page-switch" id="guitar-link" aria-current="page" href="#workspace"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M9 5v14m6-14v14M3 10h18M3 14h18"/></svg><span class="nav-copy"><span lang="tr">Gitar klavyesi</span><span lang="en">Fretboard</span></span></a>
       <a class="page-switch" id="solo-page-link" data-solo-launch href="./solo.html?source=workspace"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l4-4 4 4-4 4-1-1-4 4c2 6-6 11-10 7s0-11 5-10l6-4z M9 15a1.4 1.4 0 1 1-2.8 0A1.4 1.4 0 0 1 9 15Z M11 13l5-5"/></svg><span class="nav-copy"><span lang="tr">Solo atölyesi</span><span lang="en">Solo workshop</span></span></a>
       <a class="page-switch" id="song-page-link" href="./songs.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4m4-8v12M12 3v18m5-15v12m4-8v4"/></svg><span class="nav-copy"><span lang="tr">Şarkı analizi</span><span lang="en">Song analysis</span></span></a>
+      <a class="page-switch" id="tab-page-link" href="./tab.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 5h18M3 10h18M3 15h18M3 20h18"/><circle cx="8" cy="10" r="2.6" fill="currentColor"/><circle cx="16" cy="15" r="2.6" fill="currentColor"/></svg><span class="nav-copy"><span lang="tr">TAB analizi</span><span lang="en">TAB analysis</span></span></a>
       <a class="page-switch" id="midi-page-link" href="./midi.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 5v14m5-14v14m5-14v14M7 5v7m10-7v7"/><path stroke-width="3.4" d="M7 6v5m10-5v5"/></svg><span class="nav-copy"><span lang="tr">Ses → MIDI</span><span lang="en">Audio → MIDI</span></span></a>
       <button type="button" class="button button-secondary" id="library-toggle" aria-controls="saved-library" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-7-5-7 5z"/></svg><span data-i18n="savedLibrary">Kaydedilenler</span><span class="library-count" id="library-count">0</span></button>
     </nav>
@@ -82,7 +83,7 @@
     <section class="saved-library panel" id="saved-library" aria-labelledby="library-title" hidden>
       <div class="result-heading"><div><p class="eyebrow" data-i18n="libraryEyebrow">MÜZİK DEFTERİN</p><h2 id="library-title" tabindex="-1" data-i18n="libraryTitle">Kaydedilen akorlar ve progresyonlar</h2></div><button type="button" class="button button-quiet" id="library-close" data-i18n="closeLibrary">Kapat</button></div>
       <p class="library-intro" data-i18n="libraryLocal">Kayıtlar bu cihaz ve tarayıcıda saklanır. Tarayıcı verilerini temizlemek kayıtları siler; cihazlar arasında eşitlenmez.</p>
-      <div class="library-toolbar"><div class="segmented" id="library-filters" role="group" aria-label="Kayıt türü"><button type="button" data-library-filter="all" aria-pressed="true" data-i18n="libraryAll">Tümü</button><button type="button" data-library-filter="chord" aria-pressed="false" data-i18n="libraryChords">Akorlar</button><button type="button" data-library-filter="progression" aria-pressed="false" data-i18n="libraryProgressions">Progresyonlar</button><button type="button" data-library-filter="solo" aria-pressed="false" data-i18n="librarySolos">Sololar</button></div><span id="library-capacity" class="small-label"></span></div>
+      <div class="library-toolbar"><div class="segmented" id="library-filters" role="group" aria-label="Kayıt türü"><button type="button" data-library-filter="all" aria-pressed="true" data-i18n="libraryAll">Tümü</button><button type="button" data-library-filter="solo" aria-pressed="false" data-i18n="librarySolos">Sololar</button><button type="button" data-library-filter="chord" aria-pressed="false" data-i18n="libraryChords">Akorlar</button><button type="button" data-library-filter="progression" aria-pressed="false" data-i18n="libraryProgressions">Diziler</button><button type="button" data-library-filter="tab" aria-pressed="false" data-i18n="libraryTabs">TAB’lar</button><button type="button" disabled data-i18n="libraryIdeas">Melodi fikirleri (yakında)</button></div><span id="library-capacity" class="small-label"></span></div>
       <p class="library-notice" id="library-notice" role="status"></p><button type="button" class="button button-secondary" id="library-undo" data-i18n="undoLibraryDelete" hidden>Silme işlemini geri al</button>
       <p class="library-empty" id="library-empty" data-i18n="libraryEmpty">Henüz kayıt yok. Akor analizi bölümünden bir akoru veya progresyon bölümünden dizini kaydet.</p>
       <ul class="library-list" id="library-list" aria-label="Kaydedilen kayıtlar"></ul>
