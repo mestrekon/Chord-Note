@@ -10,6 +10,9 @@ function createTabEditor({input,tuning,clear,tr}) {
   const current = () => cell(row,col);
 
   const tech=$("tab-tech"), lengths=[...document.querySelectorAll("[data-length]")];
+  const lengthKeys="qwerty";
+  const techniqueKeys={h:"hammer",p:"pull",s:"slide",b:"bend",v:"vibrato",m:"mute",n:""};
+  const applyAll=$("all-lengths"), feedback=$("edit-feedback");
   const symbols={hammer:"H",pull:"P",slide:"S",vibrato:"~",bend:"B",mute:"PM"};
   let attrs=new Map(), duration=8, technique="", following=false;
   const key=(r,c)=>r+":"+c;
@@ -25,9 +28,12 @@ function createTabEditor({input,tuning,clear,tr}) {
     el.title=text;
   }
   function tools() {
+    feedback.textContent="";
+    applyAll.disabled=!rows.some(r=>r.some(n=>n!=null));
     const existing=rows[row][col]!=null;
     const spec=attrs.get(key(row,col));
     const d=existing ? spec?.[2]??8 : duration;
+    applyAll.title=tr("Tüm notaları 1/"+d+" yap (A)","Set all notes to 1/"+d+" (A)");
     tech.value=existing ? spec?.[3]??"" : technique;
     for(const b of lengths)b.setAttribute("aria-pressed",String(+b.dataset.length===d));
     $("edit-hint").textContent=tr((row+1)+". tel · "+(col+1)+". konum · ","String "+(row+1)+" · Step "+(col+1)+" · ")+
@@ -44,19 +50,58 @@ function createTabEditor({input,tuning,clear,tr}) {
         $("edit-hint").textContent=hint[tech.value];
     }
   }
+  function selectedLength() {
+    return +lengths.find(b=>b.getAttribute("aria-pressed")==="true").dataset.length;
+  }
   function change(d,t) {
     following=false;
     if(!current())render();
+    const spec=attrs.get(key(row,col));
     if(rows[row][col]!=null) {
+      if ((spec?.[2]??8)!==d || (spec?.[3]??"")!==t) {
+        remember();
+        assign(row,col,d,t);
+        decorate(current(),row,col);
+        $("notice").textContent="";
+      }
+    } else if(duration!==d || technique!==t) {
       remember();
-      assign(row,col,d,t);
-      decorate(current(),row,col);
-      $("notice").textContent="";
-    } else {duration=d;technique=t;}
+      duration=d;technique=t;
+    }
     tools();focusCell();
   }
-  for(const b of lengths)b.onclick=()=>change(+b.dataset.length,tech.value);
-  tech.onchange=()=>change(+lengths.find(b=>b.getAttribute("aria-pressed")==="true").dataset.length,tech.value);
+  lengths.forEach((b,i)=>{
+    const shortcut=lengthKeys[i].toUpperCase();
+    const kbd=document.createElement("kbd");
+    kbd.textContent=shortcut;
+    b.setAttribute("aria-keyshortcuts",shortcut);
+    b.append(kbd);
+    b.onclick=()=>change(+b.dataset.length,tech.value);
+  });
+  for(const [shortcut,value] of Object.entries(techniqueKeys)) {
+    const option=tech.querySelector('[value="'+value+'"]');
+    option.textContent+=" · "+shortcut.toUpperCase();
+    option.setAttribute("aria-keyshortcuts",shortcut.toUpperCase());
+  }
+  tech.onchange=()=>change(selectedLength(),tech.value);
+  applyAll.onclick=()=>{
+    following=false;
+    const d=selectedLength();
+    let count=0;
+    rows.forEach((line,r)=>line.forEach((fret,c)=>{
+      if(fret==null)return;
+      const spec=attrs.get(key(r,c));
+      if((spec?.[2]??8)===d)return;
+      if(!count)remember();
+      assign(r,c,d,spec?.[3]??"");
+      count++;
+    }));
+    if(!count && duration!==d)remember();
+    duration=d;
+    $("notice").textContent="";
+    render();focusCell();reveal(current());
+    feedback.textContent=tr("Tüm notalar 1/"+d+" · "+count+" nota değişti.","All notes set to 1/"+d+" · "+count+" changed.");
+  };
   function focusCell() {
     if(!current())render();
     if(document.activeElement!==current()) {
@@ -76,10 +121,29 @@ function createTabEditor({input,tuning,clear,tr}) {
     if(e.key==="Enter" && e.target.reportValidity()) { e.preventDefault();focusCell(); }
   });
   document.addEventListener("keydown",e=>{
-    if (e.altKey || e.metaKey || e.ctrlKey || e.isComposing ||
-        e.target.closest("input,textarea,select,[contenteditable=true]"))return;
-    if (!/^[0-9]$/.test(e.key)) return;
-    e.preventDefault();focusCell();put(+e.key,!/^[12]$/.test(e.key));
+    if(e.defaultPrevented || e.altKey || e.isComposing)return;
+    const slot=e.target.matches(".tab-slot");
+    if(!slot && e.target.closest("input,textarea,select,[contenteditable=true]"))return;
+    const letter=e.key.toLowerCase();
+    if(e.ctrlKey || e.metaKey) {
+      if(letter==="z" && !e.shiftKey) {
+        e.preventDefault();
+        if(!e.repeat)$("undo-tab").click();
+      }
+      return;
+    }
+    if(!slot && /^[0-9]$/.test(e.key)) {
+      e.preventDefault();focusCell();put(+e.key,!/^[12]$/.test(e.key));
+      return;
+    }
+    if(letter.length!==1)return;
+    const index=lengthKeys.indexOf(letter);
+    if(index<0 && letter!=="a" && !Object.hasOwn(techniqueKeys,letter))return;
+    e.preventDefault();
+    if(e.repeat)return;
+    if(index>=0) change(+lengths[index].dataset.length,tech.value);
+    else if(letter==="a")applyAll.click();
+    else change(selectedLength(),techniqueKeys[letter]);
   });
   document.addEventListener("pointerdown",e=>{
     if(e.target.closest("#tab-grid,#fret-keys,#expression,.edit-tools"))following=false;
@@ -114,7 +178,7 @@ function createTabEditor({input,tuning,clear,tr}) {
     if(rect.left<box.left+48) frame.scrollLeft+=rect.left-box.left-48;
     if(rect.right>box.right-4) frame.scrollLeft+=rect.right-box.right+4;
   }
-  function put(value,advance=true) {
+  function put(value,advance=true,continueFret=false) {
     following=false;
     if(!current())render();
     const target=current();
@@ -125,7 +189,7 @@ function createTabEditor({input,tuning,clear,tr}) {
       return;
     }
     if ((rows[row][col]??null)!==value) {
-      remember();
+      if (!continueFret) remember();
       const empty=rows[row][col]==null;
       rows[row][col]=value;
       if(empty || value===null)assign(row,col,duration,technique);
@@ -173,11 +237,16 @@ function createTabEditor({input,tuning,clear,tr}) {
         el.value=rows[r][c]??"";
         el.className="tab-slot"+(el.value!==""?" filled":"");
         el.setAttribute("aria-label",tr((r+1)+". tel "+name+", "+(c+1)+". konum","String "+(r+1)+" "+name+", step "+(c+1)));
+        let firstDigit=false;
         el.onfocus=()=>{row=r;col=c;highlight();el.select();};
+        el.onblur=()=>{firstDigit=false;};
         el.onclick=()=>el.select();
         el.oninput=()=>{
+          // Treat both digits of a typed fret as one undoable edit.
+          const second=firstDigit && el.value.length===2;
+          firstDigit=/^[12]$/.test(el.value) && rows[r][c]!==Number(el.value);
           if(!el.value) put(null,false);
-          else put(/^\d{1,2}$/.test(el.value)?Number(el.value):NaN,!/^[12]$/.test(el.value));
+          else put(/^\d{1,2}$/.test(el.value)?Number(el.value):NaN,!/^[12]$/.test(el.value),second);
         };
         el.onpaste=e=>{
           const text=e.clipboardData.getData("text").trim();
@@ -197,6 +266,7 @@ function createTabEditor({input,tuning,clear,tr}) {
           sync();render();move(row,col+frets.length);
         };
         el.onkeydown=e=>{
+          if(!/^[0-9]$/.test(e.key))firstDigit=false;
           if(e.code!=="Space")following=false;
           const moves={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0],Enter:[0,1],"-":[0,1]};
           if(Object.hasOwn(moves,e.key)) {
@@ -205,8 +275,6 @@ function createTabEditor({input,tuning,clear,tr}) {
             e.preventDefault();
             if(e.key==="Backspace" && rows[row][col]==null && col>0) move(row,col-1);
             put(null,false);
-          } else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z") {
-            e.preventDefault();$("undo-tab").click();
           }
         };
         const wrapper=document.createElement("div");
@@ -242,9 +310,14 @@ function createTabEditor({input,tuning,clear,tr}) {
   $("undo-tab").onclick=()=>{
     const prev=history.pop();
     if(!prev)return;
+    following=false;
+    const contentChanged=input.value!==prev.source || tuning.value!==prev.tuning;
     ({rows,row,col,attrs,duration,technique}=prev);
     input.value=prev.source;tuning.value=prev.tuning;
-    clear();render();move(row,col,false);
+    if(contentChanged)clear();
+    else $("notice").textContent="";
+    render();move(row,col);
+    feedback.textContent=tr("Son işlem geri alındı.","Last action undone.");
   };
   $("import-tab").onclick=()=>{
     try {

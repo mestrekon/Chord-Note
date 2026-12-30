@@ -77,3 +77,22 @@
  #expression label {justify-content:space-between;width:100%}
  #expression #tab-tech {flex:1}
 }
+
+#expression {gap:10px 14px}
+.lengths button,#all-lengths,#undo-tab {display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.lengths button {padding-inline:8px}
+#all-lengths {min-height:36px;border-radius:9px;background:#342a25;color:var(--tint);border:1px solid #604737;padding:0 12px;font-size:13px;font-weight:600}
+#all-lengths:enabled:hover {background:#4a372d}
+.lengths kbd,#all-lengths kbd,#undo-tab kbd {font:600 11px/1.4 Consolas,monospace;color:inherit;opacity:.7}
+#edit-feedback:not(:empty) {color:var(--accent);font-size:13px;margin:0 0 9px}
+@media(max-width:720px) {
+  .lengths button {padding:0;gap:2px;flex-direction:column;line-height:1.1;height:42px}
+  #undo-tab kbd {display:none}
+  #expression label {width:auto;flex:1}
+}
+@media(max-width:440px) {
+  #expression label .nav-copy {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #expression #tab-tech {font-size:12px;padding-inline:5px}
+  #all-lengths {font-size:12px;padding-inline:7px}
+  #expression {column-gap:5px}
+}

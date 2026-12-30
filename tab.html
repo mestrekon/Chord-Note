@@ -12,12 +12,12 @@
   <script src="./chords.js?v=0.8.0" defer></script>
   <script src="./library.js?v=expression1" defer></script>
   <link rel="stylesheet" href="./studio.css?v=editor1">
-  <link rel="stylesheet" href="./tab-editor.css?v=expression1">
+  <link rel="stylesheet" href="./tab-editor.css?v=keys1">
   <script src="./studio-shell.js?v=0.8.0-controls3" defer></script>
   <script src="./guitar.js?v=tab1" defer></script>
   <script src="./scales.js?v=tab1" defer></script>
   <script src="./tab-analysis.js?v=editor1" defer></script>
-  <script src="./tab-editor.js?v=expression1" defer></script>
+  <script src="./tab-editor.js?v=keys1" defer></script>
   <script src="./audio.js?v=expression1" defer></script>
   <script src="./tones.js?v=tabplay1" defer></script>
   <script src="./tab-player.js?v=expression1" defer></script>
@@ -59,7 +59,7 @@
         <button type="button" id="prev-step" aria-label="Önceki">‹</button>
         <strong id="step-range"></strong>
         <button type="button" id="next-step" aria-label="Sonraki">›</button>
-        <button type="button" id="undo-tab"><span class="nav-copy"><span lang="tr">Geri al</span><span lang="en">Undo</span></span></button>
+        <button type="button" id="undo-tab" aria-keyshortcuts="Control+z Meta+z" title="Ctrl+Z / ⌘Z"><span class="nav-copy"><span lang="tr">Geri al</span><span lang="en">Undo</span></span> <kbd>Ctrl+Z</kbd></button>
         <button type="button" id="reset-tab"><span class="nav-copy"><span lang="tr">Temizle</span><span lang="en">Clear</span></span></button>
       </div>
       <div id="expression">
@@ -72,6 +72,7 @@
           <button type="button" data-length="16">1/16</button>
           <button type="button" data-length="32">1/32</button>
         </div>
+        <button id="all-lengths" aria-keyshortcuts="A" type="button"><span class="nav-copy"><span lang="tr">Tümüne uygula</span><span lang="en">Apply to all</span></span><kbd>A</kbd></button>
         <label><span class="nav-copy"><span lang="tr">Teknik</span><span lang="en">Technique</span></span>
           <select id="tab-tech">
             <option value="">Normal</option><option value="hammer">Hammer-on</option>
@@ -83,6 +84,7 @@
         <span class="space-tip"><kbd>Space</kbd> <span class="nav-copy"><span lang="tr">Çal / Durdur</span><span lang="en">Play / Stop</span></span></span>
       </div>
       <p id="edit-hint"></p>
+      <p id="edit-feedback" role="status"></p>
       <div id="strings"><div id="tab-grid"></div></div>
       <div id="fret-keys"></div>
       <details id="paste-tab">
@@ -115,7 +117,7 @@
       <p id="notice" class="song-status" role="status"></p>
     </section>
     <details id="guide" class="help panel song-help"><summary><span class="nav-copy"><span lang="tr">TAB nasıl okunuyor?</span><span lang="en">How is TAB interpreted?</span></span></summary>
-      <div class="song-method"><p><span class="nav-copy"><span lang="tr">Tek tele birden fazla perdeyi boşlukla ayırıp yapıştırabilirsin. Ok tuşlarıyla ilerle. 1 veya 2 yazdıktan sonra ikinci rakamı gir ya da Enter ile ilerle. Hazır TAB’da her altı satır bir bloktur. En üst satır 1. teldir. Tel adları isteğe bağlıdır, sesleri seçilen akort belirler. 0–24 arası perdeler okunur. Space ile çal veya durdur. Boş sütunlar sekizlik sustur. Aynı sütunda en kısa süre bir sonraki başlangıcı belirler. Hammer-on, pull-off ve slide için aynı teldeki hedef notayı seç. İçe aktarılan TAB’da teknik işaretleri ve özgün süreler yorumlanmaz.</span><span lang="en">Paste space-separated frets into any string. Move with the arrows. After 1 or 2, add a second digit or press Enter to advance. Imported TAB uses blocks of six rows, starting with string 1. Labels are optional. Selected tuning determines pitch. Frets 0–24 are read. Space toggles playback. Empty columns are eighth rests. The shortest duration controls the next onset. Apply hammer-on, pull-off and slide to the target note on the same string. Imported technique marks and original timing are not interpreted.</span></span></p>
+      <div class="song-method"><p><span class="nav-copy"><span lang="tr">Süre için Q W E R T Y, teknik için H P S B V M, normal çalım için N kullan. A seçili süreyi tüm notalara uygular. Ctrl+Z son işlemi geri alır. Tek tele birden fazla perdeyi boşlukla ayırıp yapıştırabilirsin. Ok tuşlarıyla ilerle. 1 veya 2 yazdıktan sonra ikinci rakamı gir ya da Enter ile ilerle. Hazır TAB’da her altı satır bir bloktur. En üst satır 1. teldir. Tel adları isteğe bağlıdır, sesleri seçilen akort belirler. 0–24 arası perdeler okunur. Space ile çal veya durdur. Boş sütunlar sekizlik sustur. Aynı sütunda en kısa süre bir sonraki başlangıcı belirler. Hammer-on, pull-off ve slide için aynı teldeki hedef notayı seç. İçe aktarılan TAB’da teknik işaretleri ve özgün süreler yorumlanmaz.</span><span lang="en">Use Q W E R T Y for duration, H P S B V M for techniques and N for normal playing. A applies the selected duration to every note. Ctrl+Z undoes the last action. Paste space-separated frets into any string. Move with the arrows. After 1 or 2, add a second digit or press Enter to advance. Imported TAB uses blocks of six rows, starting with string 1. Labels are optional. Selected tuning determines pitch. Frets 0–24 are read. Space toggles playback. Empty columns are eighth rests. The shortest duration controls the next onset. Apply hammer-on, pull-off and slide to the target note on the same string. Imported technique marks and original timing are not interpreted.</span></span></p>
       <p><span class="nav-copy"><span lang="tr">Bir melodi birden fazla gama uyabilir. İlk, son ve tekrarlanan notalar sıralamayı etkiler. Akor önerileri tüm TAB’ın ortak notalarına dayanır, ölçü sırası değildir.</span><span lang="en">Several scales can fit. Starting, ending and repeated notes influence the ranking. Chords are ranked by shared notes across the TAB, not assigned to bars.</span></span></p></div>
     </details>
   </main>
