@@ -24,8 +24,40 @@ function createTabEditor({input,tuning,clear,tr}) {
   function decorate(el,r,c) {
     const spec=attrs.get(key(r,c));
     const text=el.value ? "1/"+(spec?.[2]??8)+(spec?.[3]?" "+symbols[spec[3]]:"") : "";
-    el.parentElement.dataset.label=text;
+    el.parentElement.dataset.label=isLink(spec?.[3]) ? text.split(" ")[0] : text;
     el.title=text;
+  }
+  const isLink=t=>["hammer","pull","slide"].includes(t);
+  // Saved links belong to their destination. Draw them in the gap instead.
+  function links(r) {
+    const start=page*width, line=rows[r];
+    let prev=line.slice(0,start).findLastIndex(n=>n!=null);
+    for(let c=start;c<start+width;c++) {
+      const wrap=cell(r,c).parentElement;
+      wrap.querySelector(".tab-link")?.remove();
+      if(line[c]==null)continue;
+      const from=prev;
+      prev=c;
+      const t=attrs.get(key(r,c))?.[3]??"";
+      if(from<0 || line[from]===line[c] || (t && !isLink(t)))continue;
+      const finger=line[from]<line[c]?"hammer":"pull";
+      const active=t===finger || t==="slide";
+      const next=!active ? finger : t==="slide" ? "" : "slide";
+      const names={hammer:"Hammer-on",pull:"Pull-off",slide:"Slide","":"Normal"};
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="tab-link"+(active?" linked":"")+(c===start?" incoming":"");
+      button.textContent=active?symbols[t]:"+";
+      button.title=tr((r+1)+". tel","String "+(r+1))+" · "+line[from]+" → "+line[c]+" · "+
+        names[active?t:""]+tr(" · Değiştir → "," · Change to ")+names[next];
+      button.setAttribute("aria-label",button.title);
+      button.onclick=()=>{
+        move(r,c);
+        change(selectedLength(),next);
+        audition();
+      };
+      wrap.append(button);
+    }
   }
   function tools() {
     feedback.textContent="";
@@ -40,7 +72,7 @@ function createTabEditor({input,tuning,clear,tr}) {
       (existing?tr("Seçili notayı düzenle","Edit selected note"):tr("Sonraki nota","Next note"));
     const prev=rows[row].slice(0,col).findLast(n=>n!=null);
     const delta=rows[row][col]-prev;
-    if(["hammer","pull","slide"].includes(tech.value)) {
+    if(isLink(tech.value)) {
       const hint={
         hammer:tr("Aynı telde daha yüksek perdeye geç.","Move to a higher fret on the same string."),
         pull:tr("Aynı telde daha düşük perdeye geç.","Move to a lower fret on the same string."),
@@ -62,6 +94,7 @@ function createTabEditor({input,tuning,clear,tr}) {
         remember();
         assign(row,col,d,t);
         decorate(current(),row,col);
+        links(row);
         $("notice").textContent="";
       }
     } else if(duration!==d || technique!==t) {
@@ -201,7 +234,7 @@ function createTabEditor({input,tuning,clear,tr}) {
     }
     target.value=value??"";
     target.classList.toggle("filled",value!==null);
-    decorate(target,row,col);tools();
+    decorate(target,row,col);links(row);tools();
     audition(!advance && (value===1 || value===2));
     if (advance) move(row,col+1);
   }
@@ -294,6 +327,7 @@ function createTabEditor({input,tuning,clear,tr}) {
       }
     });
     grid.replaceChildren(frag);
+    rows.forEach((_,r)=>links(r));
     $("step-range").textContent=(start+1)+" – "+(start+width);
     $("prev-step").disabled=page===0;
     $("next-step").disabled=start+width>=Math.max(limit,...rows.map(r=>r.length));

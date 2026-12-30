@@ -6,9 +6,9 @@
 #undo-tab {margin-left:auto}
 #prev-step,#next-step {font-size:22px}
 #strings {overflow-x:auto;scrollbar-width:thin;scrollbar-color:#59595f #111114;border:1px solid #35353b;border-radius:13px;background:#101013;scroll-padding-left:48px}
-#tab-grid {display:grid;grid-template-columns:48px repeat(16,minmax(40px,1fr));min-width:688px;align-items:center}
+#tab-grid {display:grid;grid-template-columns:48px repeat(16,minmax(56px,1fr));min-width:944px;align-items:center}
 #tab-grid .step,#tab-grid .string-id {display:grid;place-items:center;font-size:12px;color:#9999a4;height:32px}
-#tab-grid .string-id {position:sticky;left:0;background:#1e1e23;z-index:1}
+#tab-grid .string-id {position:sticky;left:0;background:#1e1e23;z-index:3}
 #tab-grid .string-id:not(.step) {height:42px;color:#f3e7d9;white-space:pre;font:600 14px Consolas,monospace}
 #tab-grid .step.here {color:var(--tint);background:#382924}
 #tab-grid .step:nth-child(4n+2),#tab-grid .slot-wrap:nth-child(17n+2),
@@ -133,3 +133,14 @@
   .tab-file-actions .button {flex:1;padding-inline:7px;line-height:1.2}
   #tab-midi svg {display:none}
 }
+
+/* Incoming technique at the string line, separate from note duration. */
+#tab-grid .tab-link {
+  position:absolute;left:0;top:21px;transform:translate(-50%,-50%);z-index:2;
+  display:grid;place-items:center;width:24px;min-width:0;height:24px;padding:0;
+  border:1px solid #484850;border-radius:50%;background:#1c1c21;color:#b8b8c2;
+  font:600 14px/1 system-ui;cursor:pointer;touch-action:manipulation;
+}
+#tab-grid .tab-link.incoming {left:12px;top:41px}
+#tab-grid .tab-link.linked {background:#402921;border-color:#9c6245;color:var(--tint)}
+#tab-grid .tab-link:is(:hover,:focus-visible) {background:var(--tint);color:#151516}

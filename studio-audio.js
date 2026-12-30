@@ -45,7 +45,7 @@ const StudioAudio = (() => {
 
   function voice(track, note, source, tick, metal, index) {
     const articulation = note.technique;
-    const connected = ["slide","hammer","pull"].includes(articulation);
+    const hammer=articulation==="hammer", pull=articulation==="pull", slide=articulation==="slide";
     const muted = articulation==="mute";
     const time = note.tick*tick+(note.delayMs||0)/1000;
     const start = Math.round(time*rate);
@@ -55,26 +55,27 @@ const StudioAudio = (() => {
     const pan = note.pan ?? 0;
     const gain = note.gain ?? note.accent ?? 1;
     const left=gain*Math.sqrt((1-pan)/2), right=gain*Math.sqrt((1+pan)/2);
-    const glide = Math.min(length*.58,rate*(articulation==="bend"?.245:articulation==="slide"?.14:.038));
+    const glide = Math.min(length*.58,rate*(articulation==="bend"?.245:.14));
     const release = Math.min(length*.32,rate*.135);
-    const attack = rate*(connected?.015:.002);
+    const attack = rate*(hammer ? .003 : pull ? .0015 : slide ? .015 : .002);
     const variation = Math.sin(index*13.3+note.midi+pan*3);
     const detune = 2**((variation*.023+pan*.043)/12);
-    let pos = connected ? rate*(metal?.037:.015) : 0;
+    let pos = rate*(hammer ? .042 : pull ? .014 : slide ? (metal?.037:.015) : 0);
     let low=0;
-    const cutoff=pole(muted?1050:metal?4600:7300+variation*1350);
+    const cutoff=pole(hammer ? 1850 : pull ? 3700 : muted?1050:metal?4600:7300+variation*1350);
     for(let i=0;i<length && pos<source.length-1;i++){
       const k=Math.floor(pos);
       low+=cutoff*(source[k]+(pos-k)*(source[k+1]-source[k])-low);
       const t=i/rate;
       let delta=0;
-      if (connected || articulation==="bend") {
+      if (slide || articulation==="bend") {
         delta=(note.fromFret-note.fret)*(1-smooth((i-(articulation==="bend"?rate*.035:0))/glide));
       }
       if (articulation==="vibrato" || articulation==="bend" || metal && duration>.75) {
         delta+=smooth((t-.19)/.38)*(metal?.185:.105)*Math.sin(2*Math.PI*(5.1+variation*.36)*t);
       }
-      const sample=low*smooth(i/attack)*smooth((length-i-1)/release)*
+      const finger=hammer ? .76*(1+.17*Math.exp(-t/.009)) : pull ? .86*(1+.32*Math.exp(-t/.016)) : 1;
+      const sample=low*finger*smooth(i/attack)*smooth((length-i-1)/release)*
         (muted ? Math.exp(-20*t) : metal ? Math.exp(-.44*t) : 1);
       track[0][start+i]+=sample*left;
       track[1][start+i]+=sample*right;

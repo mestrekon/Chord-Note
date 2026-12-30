@@ -39,11 +39,22 @@ function tabArticulation(notes,beat) {
     const mute=technique==="mute";
     const length=mute?Math.min(.14,duration*.68):duration;
     const end=start+length;
-    const level=gain.gain.value*(legato ? .82 : 1);
+    const hammer=technique==="hammer";
+    const level=gain.gain.value*(hammer ? .76 : legato ? .86 : 1);
     const pitch=source.detune;
-    if(legato || technique==="slide") {
+    if(legato) {
+      // Keep the target pitch fixed. Skip the pick and shape the finger attack.
+      const tone=source.context.createBiquadFilter();
+      tone.type="lowpass";
+      tone.Q.value=-3;
+      tone.frequency.setValueAtTime(hammer ? 3300 : 7500,start);
+      tone.frequency.exponentialRampToValueAtTime(hammer ? 1850 : 3700,start+Math.min(.042,length*.45));
+      source.disconnect(gain);
+      source.connect(tone);
+      tone.connect(gain);
+    } else if(technique==="slide") {
       pitch.setValueAtTime(-100*delta,start);
-      pitch.linearRampToValueAtTime(0,start+Math.min(legato ? .022 : .17,length*.52));
+      pitch.linearRampToValueAtTime(0,start+Math.min(.17,length*.52));
     } else if(technique==="bend") {
       pitch.setValueAtTime(0,start+length*.12);
       pitch.linearRampToValueAtTime(200,start+Math.min(length*.75,.28));
@@ -53,13 +64,16 @@ function tabArticulation(notes,beat) {
     }
     const env=gain.gain;
     env.setValueAtTime(0,start);
-    env.linearRampToValueAtTime(level,start+Math.min(length*.18,legato ? .012 : .003));
+    if(legato) {
+      env.linearRampToValueAtTime(level*(hammer ? 1.17 : 1.32),start+(hammer ? .003 : .0015));
+      env.exponentialRampToValueAtTime(level,start+Math.min(length*.4,hammer ? .018 : .032));
+    } else env.linearRampToValueAtTime(level,start+Math.min(length*.18,.003));
     if(mute) env.exponentialRampToValueAtTime(.0001,end);
     else {
       env.setValueAtTime(level,end-Math.min(.04,length*.24));
       env.linearRampToValueAtTime(0,end);
     }
-    source.start(start,legato ? .025 : 0);
+    source.start(start,hammer ? .042 : legato ? .014 : 0);
     source.stop(end);
   };
 }

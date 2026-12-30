@@ -25,7 +25,7 @@ const TabMidi = (() => {
       events.push([0,192+ch,programs[tone]??25]);
       let range=2;
       for(const n of line) {
-        if(["slide","hammer","pull"].includes(n.technique))range=Math.max(range,Math.abs(n.delta));
+        if(n.technique==="slide")range=Math.max(range,Math.abs(n.delta));
       }
       // Set pitch wheel sensitivity via the standard MIDI RPN 0.
       if(range!==2)for(const [cc,v] of [[101,0],[100,0],[6,range],[38,0],[101,127],[100,127]])
@@ -37,15 +37,14 @@ const TabMidi = (() => {
       for(const n of line) {
         const {start,technique:t,midi}=n;
         const length=n.end-start;
-        const legato=t==="hammer" || t==="pull";
         const slide=t==="slide";
         const muted=t==="mute";
         const end=muted ? start+Math.max(1,Math.round(Math.min(.14*ticksPerSecond,length*.68))) : n.end;
-        if(legato || slide) bend(start,-n.delta);
-        events.push([start,144+ch,midi,muted ? 64 : legato ? 78 : 96]);
-        if(legato || slide || t==="bend") {
+        if(slide) bend(start,-n.delta);
+        events.push([start,144+ch,midi,muted ? 64 : t==="hammer" ? 76 : t==="pull" ? 88 : 96]);
+        if(slide || t==="bend") {
           const delay=t==="bend"?Math.round(length*.12):0;
-          const span=Math.max(1,Math.round(Math.min(length*.52,(slide ? .17 : legato ? .022 : .28)*ticksPerSecond)));
+          const span=Math.max(1,Math.round(Math.min(length*.52,(slide ? .17 : .28)*ticksPerSecond)));
           const count=Math.min(24,span);
           for(let j=1;j<=count;j++) {
             const fraction=j/count;
@@ -59,7 +58,7 @@ const TabMidi = (() => {
           }
         }
         events.push([end,128+ch,midi,0]);
-        if(legato || slide || t==="bend" || t==="vibrato")bend(end,0);
+        if(slide || t==="bend" || t==="vibrato")bend(end,0);
       }
     });
     // Stable order at a shared tick: release, reset wheel, then next attack.
