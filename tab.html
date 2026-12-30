@@ -10,18 +10,18 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c5ef8a'/%3E%3Cpath d='M20 12v40m12-40v40m12-40v40M12 24h40M12 40h40' stroke='%23101714' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css?v=0.8.0-intro1">
   <script src="./chords.js?v=0.8.0" defer></script>
-  <script src="./library.js?v=expression1" defer></script>
+  <script src="./library.js?v=preview1" defer></script>
   <link rel="stylesheet" href="./studio.css?v=editor1">
-  <link rel="stylesheet" href="./tab-editor.css?v=keys1">
+  <link rel="stylesheet" href="./tab-editor.css?v=preview1">
   <script src="./studio-shell.js?v=0.8.0-controls3" defer></script>
   <script src="./guitar.js?v=tab1" defer></script>
   <script src="./scales.js?v=tab1" defer></script>
   <script src="./tab-analysis.js?v=editor1" defer></script>
-  <script src="./tab-editor.js?v=keys1" defer></script>
+  <script src="./tab-editor.js?v=preview1" defer></script>
   <script src="./audio.js?v=expression1" defer></script>
   <script src="./tones.js?v=tabplay1" defer></script>
-  <script src="./tab-player.js?v=expression1" defer></script>
-  <script src="./tab.js?v=expression1" defer></script>
+  <script src="./tab-player.js?v=preview1" defer></script>
+  <script src="./tab.js?v=preview1" defer></script>
   <script src="./intro.js?v=0.8.0-intro1" defer></script>
 </head>
 <body class="view-4">
@@ -53,7 +53,9 @@
       </div>
     </section>
     <form class="panel song-form" id="convert">
-      <div class="result-heading"><h2><span class="nav-copy"><span lang="tr">Gitar TAB’ı</span><span lang="en">Guitar TAB</span></span></h2><button class="button button-secondary" type="button" id="demo"><span class="nav-copy"><span lang="tr">Örnek yükle</span><span lang="en">Load example</span></span></button></div>
+      <div class="result-heading"><h2><span class="nav-copy"><span lang="tr">Gitar TAB’ı</span><span lang="en">Guitar TAB</span></span></h2><div class="tab-file-actions"><button class="button button-secondary" type="button" id="demo"><span class="nav-copy"><span lang="tr">Örnek yükle</span><span lang="en">Load example</span></span></button>
+        <button id="quick-save" class="button button-primary" type="button" aria-keyshortcuts="Control+s Meta+s"></button></div></div>
+      <p id="file-name"></p><p id="file-status" role="status"></p>
       <p class="song-field-hint"><span class="nav-copy"><span lang="tr">Bir teldeki boşluğa dokun ve perdeyi yaz. Açık tel için 0, aynı anda çalınan notalar için aynı sütunu kullan.</span><span lang="en">Tap a string and enter a fret. Use 0 for an open string and stack simultaneous notes in one column.</span></span></p>
       <div class="edit-tools">
         <button type="button" id="prev-step" aria-label="Önceki">‹</button>
@@ -117,7 +119,7 @@
       <p id="notice" class="song-status" role="status"></p>
     </section>
     <details id="guide" class="help panel song-help"><summary><span class="nav-copy"><span lang="tr">TAB nasıl okunuyor?</span><span lang="en">How is TAB interpreted?</span></span></summary>
-      <div class="song-method"><p><span class="nav-copy"><span lang="tr">Süre için Q W E R T Y, teknik için H P S B V M, normal çalım için N kullan. A seçili süreyi tüm notalara uygular. Ctrl+Z son işlemi geri alır. Tek tele birden fazla perdeyi boşlukla ayırıp yapıştırabilirsin. Ok tuşlarıyla ilerle. 1 veya 2 yazdıktan sonra ikinci rakamı gir ya da Enter ile ilerle. Hazır TAB’da her altı satır bir bloktur. En üst satır 1. teldir. Tel adları isteğe bağlıdır, sesleri seçilen akort belirler. 0–24 arası perdeler okunur. Space ile çal veya durdur. Boş sütunlar sekizlik sustur. Aynı sütunda en kısa süre bir sonraki başlangıcı belirler. Hammer-on, pull-off ve slide için aynı teldeki hedef notayı seç. İçe aktarılan TAB’da teknik işaretleri ve özgün süreler yorumlanmaz.</span><span lang="en">Use Q W E R T Y for duration, H P S B V M for techniques and N for normal playing. A applies the selected duration to every note. Ctrl+Z undoes the last action. Paste space-separated frets into any string. Move with the arrows. After 1 or 2, add a second digit or press Enter to advance. Imported TAB uses blocks of six rows, starting with string 1. Labels are optional. Selected tuning determines pitch. Frets 0–24 are read. Space toggles playback. Empty columns are eighth rests. The shortest duration controls the next onset. Apply hammer-on, pull-off and slide to the target note on the same string. Imported technique marks and original timing are not interpreted.</span></span></p>
+      <div class="song-method"><p><span class="nav-copy"><span lang="tr">Süre için Q W E R T Y, teknik için H P S B V M, normal çalım için N kullan. A seçili süreyi tüm notalara uygular. Ctrl+Z son işlemi geri alır. Ctrl+S ile açık TAB’ı güncelle. Ok tuşlarıyla bir notaya geçtiğinde o nota çalar. K ile önizleme sesini aç veya kapat. Tek tele birden fazla perdeyi boşlukla ayırıp yapıştırabilirsin. Ok tuşlarıyla ilerle. 1 veya 2 yazdıktan sonra ikinci rakamı gir ya da Enter ile ilerle. Hazır TAB’da her altı satır bir bloktur. En üst satır 1. teldir. Tel adları isteğe bağlıdır, sesleri seçilen akort belirler. 0–24 arası perdeler okunur. Space ile çal veya durdur. Boş sütunlar sekizlik sustur. Aynı sütunda en kısa süre bir sonraki başlangıcı belirler. Hammer-on, pull-off ve slide için aynı teldeki hedef notayı seç. İçe aktarılan TAB’da teknik işaretleri ve özgün süreler yorumlanmaz.</span><span lang="en">Use Q W E R T Y for duration, H P S B V M for techniques and N for normal playing. A applies the selected duration to every note. Ctrl+Z undoes the last action. Ctrl+S saves the open TAB. Arrow keys preview the selected note. K toggles the preview sound. Paste space-separated frets into any string. Move with the arrows. After 1 or 2, add a second digit or press Enter to advance. Imported TAB uses blocks of six rows, starting with string 1. Labels are optional. Selected tuning determines pitch. Frets 0–24 are read. Space toggles playback. Empty columns are eighth rests. The shortest duration controls the next onset. Apply hammer-on, pull-off and slide to the target note on the same string. Imported technique marks and original timing are not interpreted.</span></span></p>
       <p><span class="nav-copy"><span lang="tr">Bir melodi birden fazla gama uyabilir. İlk, son ve tekrarlanan notalar sıralamayı etkiler. Akor önerileri tüm TAB’ın ortak notalarına dayanır, ölçü sırası değildir.</span><span lang="en">Several scales can fit. Starting, ending and repeated notes influence the ranking. Chords are ranked by shared notes across the TAB, not assigned to bars.</span></span></p></div>
     </details>
   </main>
@@ -126,6 +128,14 @@
     <label class="tab-speed"><span>BPM</span><input type="number" id="tab-bpm" inputmode="numeric" min="40" max="200" step="1" value="90" required></label>
     <button class="button button-primary" id="tab-play" type="button" aria-label="Çal" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3L17 10 6 17Z" fill="currentColor"/></svg></button>
     <button class="button button-secondary" id="tab-stop" type="button" aria-label="Durdur" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1" fill="currentColor"/></svg></button>
+    <details id="tab-volume">
+      <summary aria-label="Ses düzeyi"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></summary>
+      <div class="volume-mixer">
+        <label><span class="nav-copy"><span lang="tr">TAB sesi</span><span lang="en">TAB</span></span><span class="fader"><input type="range" min="0" max="100" value="55" id="tab-level" aria-orientation="vertical"><span class="volume-track" aria-hidden="true"></span></span></label>
+        <label><span class="nav-copy"><span lang="tr">Ok tuşu sesi</span><span lang="en">Arrow preview</span></span><span class="fader"><input type="range" min="0" max="100" value="32" id="preview-level" aria-orientation="vertical"><span class="volume-track" aria-hidden="true"></span></span></label>
+        <button id="preview-switch" type="button" aria-keyshortcuts="K"></button>
+      </div>
+    </details>
     <div class="player-status" role="status"><p id="tab-tone-status"></p><p id="tab-audio-status"></p></div>
   </div>
   <footer class="site-footer shell">Chord Note · TAB</footer>

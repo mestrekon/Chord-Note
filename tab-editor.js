@@ -111,7 +111,7 @@ function createTabEditor({input,tuning,clear,tr}) {
   }
   // Preserve the edit position independently of the sounding column.
   document.addEventListener("click",e=>{
-    if (e.target.closest("input,textarea,select,option,label,summary,a,[contenteditable=true]")) return;
+    if (e.target.closest("input,textarea,select,option,label,summary,a,#quick-save,#tab-volume,[contenteditable=true]")) return;
     if (e.detail && !window.getSelection()?.toString()) focusCell();
   });
   for(const id of ["tab-tone","tuning","scales"]) {
@@ -270,7 +270,12 @@ function createTabEditor({input,tuning,clear,tr}) {
           if(e.code!=="Space")following=false;
           const moves={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0],Enter:[0,1],"-":[0,1]};
           if(Object.hasOwn(moves,e.key)) {
-            e.preventDefault();const [dr,dc]=moves[e.key];move(row+dr,col+dc);
+            e.preventDefault();
+            const [dr,dc]=moves[e.key], oldRow=row, oldCol=col;
+            move(row+dr,col+dc);
+            if(e.key.startsWith("Arrow") && (oldRow!==row || oldCol!==col)) {
+              grid.dispatchEvent(new CustomEvent("tab-preview",{detail:{row,col,fret:rows[row][col]}}));
+            }
           } else if(e.key==="Backspace" || e.key==="Delete") {
             e.preventDefault();
             if(e.key==="Backspace" && rows[row][col]==null && col>0) move(row,col-1);

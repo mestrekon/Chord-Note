@@ -163,6 +163,18 @@ const SavedLibrary = (() => {
     });
   }
 
+  // Re-read before replacing a TAB so a stale editor cannot erase a newer revision.
+  function updateTab(storage, original, tab, now = Date.now()) {
+    return commit(storage, items => {
+      const index = items.findIndex(entry => entry.kind === "tab" && entry.id === original.id);
+      if (index < 0) fail("missing");
+      const current = items[index];
+      if (current.updatedAt !== original.updatedAt || JSON.stringify(current.tab) !== JSON.stringify(original.tab)) fail("conflict");
+      items[index] = { ...current, tab, updatedAt: Math.max(now, current.updatedAt + 1) };
+      return items;
+    });
+  }
+
   function rename(storage, id, title, now = Date.now()) {
     return commit(storage, items => {
       const found = items.find(entry => entry.id === id);
@@ -182,7 +194,7 @@ const SavedLibrary = (() => {
     return { ...result, removed };
   }
 
-  return Object.freeze({ key, limit, read, add, rename, remove, snapshot, LibraryError });
+  return Object.freeze({ key, limit, read, add, updateTab, rename, remove, snapshot, LibraryError });
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = SavedLibrary;

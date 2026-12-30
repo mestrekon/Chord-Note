@@ -93,3 +93,18 @@ test("TAB expression survives library edits and rejects invalid lengths",()=>{
   assert.deepEqual(lib.read(storage).items[0].tab.expression,tab.expression);
   assert.throws(()=>lib.add(storage,{...item,id:"y",title:"Invalid",tab:{...tab,expression:[[0,0,0,""]]}}));
 });
+
+test("updating an open TAB keeps its identity and rejects stale or missing records",()=>{
+  let raw;
+  const storage={getItem:()=>raw??null,setItem:(_,value)=>raw=value};
+  const tab={body,tuningId:"standard",scaleId:"9:aeolian",label:"Am",suggest:true};
+  const item={kind:"tab",id:"x",title:"Test",tab,createdAt:1,updatedAt:1};
+  const original=lib.add(storage,item).items[0];
+  const updated=lib.updateTab(storage,original,{...tab,bpm:128,tone:"drive"},2);
+  assert.equal(updated.items.length,1);
+  assert.deepEqual(updated.items[0],{...original,updatedAt:2,tab:{...original.tab,bpm:128,tone:"drive"}});
+  assert.throws(()=>lib.updateTab(storage,original,tab,3),e=>e.code==="conflict");
+  assert.equal(lib.read(storage).items[0].tab.bpm,128);
+  lib.remove(storage,"x");
+  assert.throws(()=>lib.updateTab(storage,original,tab),e=>e.code==="missing");
+});

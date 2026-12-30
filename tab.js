@@ -5,7 +5,7 @@
   const key = "bfgchord.preferences";
   const A = TabAnalysis;
   const tr = (a,b) => document.documentElement.lang === "tr" ? a : b;
-  let notes, options;
+  let notes, options, opened=null;
   const example = [
     "e|---------0--1--3--5--", "B|------1--------------", "G|---2-----------------",
     "D|---------------------", "A|0--------------------", "E|---------------------"
@@ -48,6 +48,7 @@
     if (!list.childElementCount) block(list,"p",tr("Bu gamda uygun üçlü bulunamadı. Diğer gamları dene.","No matching triad. Try another scale."));
   }
   function clear() {
+    $("file-status").textContent="";
     playback.refresh();
     $("status").textContent = $("notice").textContent = "";
     $("result").hidden = true;
@@ -82,6 +83,7 @@
     tuning.replaceChildren(...Tunings.map(t=>new Option(t.names[lang],t.id)));
     if(current) tuning.value=current;
     playback.language();
+    fileTitle();
     editor.render();
     if (!$("result").hidden) analyze(select.value);
   }
@@ -106,22 +108,70 @@
     $("notice").textContent="";
     if(!$("result").hidden) draw();
   };
-  $("save").onsubmit=e=>{
-    e.preventDefault();
+  function fileTitle() {
+    const button=$("quick-save");
+    button.textContent=opened?tr("Üzerine kaydet","Update TAB"):tr("TAB’ı kaydet","Save TAB");
+    button.title=button.textContent+" · Ctrl+S";
+    $("file-name").textContent=opened?opened.title:"";
+    $("save").querySelector("button").textContent=opened && $("name").value.trim()!==opened.title
+      ? tr("Farklı kaydet","Save as") : button.textContent;
+  }
+  function storeTab(replace, target) {
     if (!$("tab-bpm").reportValidity()) return;
     const now=Date.now();
+    const tab={...playback.settings(),expression:editor.expression(),body:input.value,tuningId:tuning.value,
+      scaleId:select.value,label:label(options.find(s=>s.id===select.value)),suggest:suggest.checked};
     try {
-      SavedLibrary.add(localStorage,{id:crypto.randomUUID(),kind:"tab",title:$("name").value.trim(),
-        createdAt:now,updatedAt:now,tab:{...playback.settings(),expression:editor.expression(),body:input.value,tuningId:tuning.value,scaleId:select.value,
-        label:label(options.find(s=>s.id===select.value)),suggest:suggest.checked}});
-      count();
-      $("notice").textContent=tr("TAB, süreler, teknikler ve çalma ayarları kaydedildi.","TAB, durations, techniques and playback settings saved.");
+      const id=replace?opened.id:crypto.randomUUID();
+      const saved=replace ? SavedLibrary.updateTab(localStorage,opened,tab) :
+        SavedLibrary.add(localStorage,{id,kind:"tab",title:$("name").value.trim(),createdAt:now,updatedAt:now,tab});
+      opened=saved.items.find(i=>i.id===id);
+      const address=new URL(location.href);
+      address.searchParams.set("id",id);
+      try { history.replaceState(null,"",address); } catch {}
+      count();fileTitle();
+      target.textContent=opened.title+tr(" kaydedildi."," saved.");
     } catch (error) {
-      $("notice").textContent=error.code==="duplicate"?tr("Bu ad kullanılıyor. Başka bir ad gir.","Name already used. Choose another."):
-        tr("Kaydedilemedi. Kayıt adını ve tarayıcı depolama alanını kontrol et.","Could not save. Check the name and browser storage.");
+      target.textContent=({
+        duplicate:tr("Bu ad kullanılıyor. Başka bir ad gir.","Name already used. Choose another."),
+        missing:tr("Bu kayıt silinmiş. Farklı bir adla kaydet.","This entry was deleted. Save under a new name."),
+        conflict:tr("Kayıt başka bir sekmede değişmiş. Farklı bir adla kaydet.","Entry changed in another tab. Save under a new name.")
+      })[error.code] ?? tr("Kaydedilemedi. Kayıt adını ve tarayıcı depolama alanını kontrol et.","Could not save. Check the name and browser storage.");
     }
+  }
+  function quickSave() {
+    const target=$("file-status");
+    target.textContent="";
+    if($("result").hidden)analyze(select.value);
+    if($("result").hidden) {target.textContent=$("status").textContent;editor.focusCell();return;}
+    if(!opened) {
+      $("name").focus();
+      $("save").scrollIntoView({block:"center"});
+      return;
+    }
+    storeTab(true,target);
+    editor.focusCell();
+    $("edit-feedback").textContent=target.textContent;
+  }
+  $("quick-save").onclick=quickSave;
+  $("name").oninput=fileTitle;
+  $("save").onsubmit=e=>{
+    e.preventDefault();
+    storeTab(opened && $("name").value.trim()===opened.title,$("notice"));
   };
+  document.addEventListener("keydown",e=>{
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="s" && !e.altKey && !e.shiftKey) {
+      e.preventDefault();
+      if(e.repeat)return;
+      if(e.target===$("name") && !$("result").hidden)$("save").requestSubmit();
+      else quickSave();
+    }
+  });
+  for(const section of [$("convert"),$("result"),document.querySelector(".tab-player")]) {
+    section.addEventListener("input",()=>{$("file-status").textContent="";});
+  }
   let prefs;
+
   try { prefs=JSON.parse(localStorage.getItem(key)); } catch {}
   language(prefs?.language==="en"?"en":"tr");
   count();
@@ -135,7 +185,9 @@
       editor.load(item.tab.body,false,item.tab.expression);
       playback.restore(item.tab);
       suggest.checked=item.tab.suggest;
+      opened=item;
       $("name").value=item.title;
+      fileTitle();
       analyze(item.tab.scaleId);
     } else $("status").textContent=tr("Bu tarayıcıda kayıt bulunamadı.","Entry not found in this browser.");
   }

@@ -75,6 +75,72 @@ function createTabPlayer(editor,tuning,tr) {
     context=ctx;
     return bank.prepare(ctx,fallback);
   }});
+  const panel=$("tab-volume"), level=$("tab-level"), previewLevel=$("preview-level");
+  const toggle=$("preview-switch"), mixerKey="chordnote.tab.mixer";
+  const preview=GuitarAudio.createPlayer({volume:.32,prepare:bank.prepare});
+  let lastLevel=32;
+  try {
+    const prefs=JSON.parse(localStorage.getItem(mixerKey));
+    if(prefs) {
+      if(Number.isFinite(prefs.tab))level.value=prefs.tab;
+      if(Number.isFinite(prefs.preview))previewLevel.value=prefs.preview;
+      if(prefs.last>0 && prefs.last<=100)lastLevel=prefs.last;
+    }
+  } catch {}
+  function mixerLabels() {
+    const summary=panel.querySelector("summary");
+    summary.title=tr("Ses düzeyi","Volume");
+    summary.setAttribute("aria-label",summary.title);
+    const enabled=previewLevel.valueAsNumber>0;
+    toggle.setAttribute("aria-pressed",String(enabled));
+    toggle.textContent=tr(enabled?"Önizleme açık · K":"Önizleme kapalı · K",enabled?"Preview on · K":"Preview off · K");
+    summary.classList.toggle("silent",!level.valueAsNumber && !enabled);
+  }
+  function volumeChanged() {
+    const tab=level.valueAsNumber, audition=previewLevel.valueAsNumber;
+    if(audition)lastLevel=audition;
+    for(const slider of [level,previewLevel])slider.parentElement.style.setProperty("--level",slider.value+"%");
+    guitar.setVolume(tab/100);
+    preview.setVolume(audition/100);
+    if(!tab && active)stop();
+    mixerLabels();
+    try { localStorage.setItem(mixerKey,JSON.stringify({tab,preview:audition,last:lastLevel})); } catch {}
+  }
+  function togglePreview() {
+    previewLevel.value=previewLevel.valueAsNumber?0:lastLevel;
+    volumeChanged();
+    $("edit-feedback").textContent=toggle.textContent;
+    editor.focusCell();
+  }
+  for(const slider of [level,previewLevel]) {
+    slider.oninput=volumeChanged;
+    slider.addEventListener("pointerup",()=>setTimeout(()=>editor.focusCell(),0));
+  }
+  volumeChanged();
+  toggle.onclick=togglePreview;
+  panel.querySelector("summary").addEventListener("click",e=>{
+    if(e.detail)queueMicrotask(editor.focusCell);
+  });
+  document.addEventListener("pointerdown",e=>{if(!panel.contains(e.target))panel.open=false;});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape" && panel.open) {panel.open=false;editor.focusCell();return;}
+    if(e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.repeat || e.key.toLowerCase()!=="k")return;
+    if(!e.target.matches(".tab-slot") && e.target.closest("input,textarea,select,[contenteditable=true]"))return;
+    e.preventDefault();
+    togglePreview();
+  });
+  $("tab-grid").addEventListener("tab-preview",async e=>{
+    preview.stop();
+    const {row,col,fret}=e.detail;
+    if(fret==null || !previewLevel.valueAsNumber)return;
+    const steps=tabTiming(editor.snapshot(),getTuning(tuning.value).midi,editor.expression());
+    const note=steps[col].voices.find(n=>n.stringNumber===row+1);
+    const voice={...note,beats:1};
+    message.textContent="";
+    try {
+      await preview.play([voice],{articulate:tabArticulation([voice],.55)});
+    } catch {message.textContent=tr("Nota çalınamadı.","Preview unavailable.");}
+  });
   // The audio clock may start later than the page clock on the first gesture.
   const clock = () => context ? context.currentTime*1000 : performance.now();
 
@@ -86,6 +152,7 @@ function createTabPlayer(editor,tuning,tr) {
     generation++;
     clearTimeout(timer);
     guitar.stop();
+    preview.stop();
     if (active) editor.mark(null);
     active=false;
     controls();
@@ -97,6 +164,7 @@ function createTabPlayer(editor,tuning,tr) {
   function language() {
     stop();
     bank.update();
+    mixerLabels();
     for(const [button,title] of [[play,tr("TAB’ı çal","Play TAB")],[halt,tr("Durdur","Stop")]]) {
       button.title=title;
       button.setAttribute("aria-label",title);
@@ -104,6 +172,12 @@ function createTabPlayer(editor,tuning,tr) {
   }
   async function start() {
     if(active || !bpm.reportValidity()) return;
+    if(!level.valueAsNumber) {
+      panel.open=true;
+      level.focus();
+      return;
+    }
+    preview.stop();
     const steps=tabTiming(editor.snapshot(),getTuning(tuning.value).midi,editor.expression());
     if(!steps.length) return;
     const token=++generation;
