@@ -122,7 +122,7 @@ const GuitarAudio = (() => {
       if (buffers.size > cacheLimit) buffers.delete(buffers.keys().next().value);
       return buffer;
     }
-    async function play(notes, { replaceAll = false } = {}) {
+    async function play(notes, { replaceAll = false, articulate = null } = {}) {
       if (!Array.isArray(notes) || notes.length > 6) throw new RangeError("Expected up to six string notes.");
       const pitches = notes.map(note => {
         frequency(note.midi);
@@ -164,7 +164,9 @@ const GuitarAudio = (() => {
             if (voices.get(note.stringNumber) === voice) voices.delete(note.stringNumber);
             source.disconnect(); gain.disconnect(); emit();
           };
-          source.start(start + (replaceAll ? index * .028 : 0));
+          const onset = start + (replaceAll ? index * .028 : 0);
+          if (articulate) articulate(source, gain, onset, note.stringNumber);
+          else source.start(onset);
         });
         return ready.length > 0;
       } catch (error) {

@@ -11,8 +11,8 @@
 #tab-grid .string-id {position:sticky;left:0;background:#1e1e23;z-index:1}
 #tab-grid .string-id:not(.step) {height:42px;color:#f3e7d9;white-space:pre;font:600 14px Consolas,monospace}
 #tab-grid .step.here {color:var(--tint);background:#382924}
-#tab-grid .step:nth-child(4n+2),#tab-grid input.tab-slot:nth-child(17n+2),
-#tab-grid input.tab-slot:nth-child(17n+6),#tab-grid input.tab-slot:nth-child(17n+10),#tab-grid input.tab-slot:nth-child(17n+14) {border-left:1px solid #45454c}
+#tab-grid .step:nth-child(4n+2),#tab-grid .slot-wrap:nth-child(17n+2),
+#tab-grid .slot-wrap:nth-child(17n+6),#tab-grid .slot-wrap:nth-child(17n+10),#tab-grid .slot-wrap:nth-child(17n+14) {border-left:1px solid #45454c}
 #tab-grid input.tab-slot {appearance:none;min-width:0;width:100%;height:42px;margin:0;padding:0;border:0;border-left:1px solid #202025;border-radius:0;cursor:text;text-align:center;font:600 17px Consolas,monospace;caret-color:var(--tint);background:linear-gradient(#606069,#606069) center / 100% 1px no-repeat}
 #tab-grid input.filled {background:radial-gradient(circle,#253c36 0 15px,transparent 16px),linear-gradient(#606069,#606069) center / 100% 1px no-repeat;color:var(--accent)}
 #tab-grid input.tab-slot:hover {background-color:#28272a}
@@ -47,4 +47,33 @@
   .tab-player .tab-tone {margin-left:10px;flex:1}
   .tab-player .tab-speed {width:57px;padding-left:7px}
   .view-4 #tab-tone {font-size:13px}
+}
+
+/* Show note values without changing fret input text. */
+#expression,.lengths,#expression label,.space-tip {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#expression {gap:12px 24px;color:var(--muted);font-size:13px}
+.lengths {gap:5px}
+.lengths button {border:1px solid #45454b;color:#eeeef2;background:#202024;border-radius:9px;height:36px;padding:0 11px;font-size:14px}
+.lengths button:hover {border-color:var(--tint)}
+.lengths button[aria-pressed=true] {color:#20170f;background:var(--tint);font-weight:700}
+#expression #tab-tech {font-size:14px;margin:0;padding:6px 10px;height:36px;color:white}
+.space-tip {margin-left:auto}
+.space-tip kbd {background:#202025;border:1px solid #45454b;border-bottom-width:3px;padding:4px 10px;border-radius:6px;color:white}
+#edit-hint {color:var(--tint);font-size:13px;margin:12px 0 8px}
+#tab-grid .slot-wrap {position:relative;min-width:0}
+#tab-grid .slot-wrap::after {content:attr(data-label);position:absolute;bottom:3px;left:0;right:0;text-align:center;pointer-events:none;font:10px/1 Consolas,monospace;color:#c2c2cb}
+#tab-grid .slot-wrap:has(.selected)::after {color:var(--tint)}
+#tab-grid .slot-wrap:has(.selected) {outline:2px solid var(--tint);outline-offset:-2px;border-radius:8px}
+#tab-grid input.tab-slot.selected {outline:0}
+#tab-grid .string-id:not(.step),#tab-grid .slot-wrap {height:54px}
+#tab-grid input.tab-slot {height:54px;padding-bottom:12px;background-position:center 21px}
+#tab-grid input.filled {background:radial-gradient(circle at center 21px,#253c36 0 14px,transparent 15px),linear-gradient(#606069,#606069) center 21px / 100% 1px no-repeat}
+#tab-grid input.tab-slot.tab-sounding.filled {background:radial-gradient(circle at center 21px,var(--tint) 0 14px,transparent 15px),#3f3027}
+@media(max-width:720px) {
+ .space-tip {display:none}
+ .lengths {display:grid;grid-template-columns:repeat(6,1fr);width:100%}
+ .lengths .nav-copy {grid-column:1/-1}
+ .lengths button {padding:0;font-size:13px}
+ #expression label {justify-content:space-between;width:100%}
+ #expression #tab-tech {flex:1}
 }

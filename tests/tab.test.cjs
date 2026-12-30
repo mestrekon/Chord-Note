@@ -71,3 +71,25 @@ test("TAB library keeps valid playback settings and tolerates old entries",()=>{
   assert.equal(lib.read(storage).items[1].tab.bpm,undefined);
   assert.equal(lib.read(storage).items[1].tab.tone,undefined);
 });
+
+test("individual TAB durations, rests, chords and connected notes",()=>{
+  const {tabTiming}=require("../tab-player.js");
+  const rows=[[5,7,5,null,10],[2],[],[],[],[]];
+  const events=tabTiming(rows,standard,[[0,0,4,""],[1,0,2,"vibrato"],[0,1,16,"hammer"],[0,2,32,"pull"],[0,4,1,"slide"]]);
+  assert.deepEqual(events.map(e=>e.beats),[1,.25,.125,.5,4]);
+  assert.deepEqual(events[0].voices.map(n=>n.beats),[1,2]);
+  assert.equal(events[1].voices[0].technique,"hammer");
+  assert.equal(events[2].voices[0].delta,-2);
+  assert.equal(events[4].voices[0].technique,"slide");
+  assert.equal(tabTiming(rows,standard,[[0,1,8,"pull"]])[1].voices[0].technique,"");
+});
+test("TAB expression survives library edits and rejects invalid lengths",()=>{
+  let raw;
+  const storage={getItem:()=>raw??null,setItem:(_,value)=>raw=value};
+  const tab={body,tuningId:"standard",scaleId:"9:aeolian",label:"Am",suggest:true,expression:[[4,0,4,"mute"],[2,1,16,"bend"]]};
+  const item={kind:"tab",id:"x",title:"Test",tab,createdAt:1,updatedAt:1};
+  lib.add(storage,item);
+  lib.rename(storage,"x","renamed");
+  assert.deepEqual(lib.read(storage).items[0].tab.expression,tab.expression);
+  assert.throws(()=>lib.add(storage,{...item,id:"y",title:"Invalid",tab:{...tab,expression:[[0,0,0,""]]}}));
+});

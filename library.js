@@ -71,6 +71,19 @@ const SavedLibrary = (() => {
       speed:solo.speed, genres:[...solo.genres], backing:solo.backing, events };
   }
 
+  function tabExpression(value) {
+    if (value === undefined) return {};
+    if (!Array.isArray(value) || value.length > 12000) fail("format");
+    return {expression:value.map(entry=>{
+      if (!Array.isArray(entry) || entry.length!==4) fail("format");
+      const [row,col,duration,technique]=entry;
+      if (!Number.isInteger(row) || row<0 || row>5 || !Number.isInteger(col) || col<0 || col>=12000 ||
+          ![1,2,4,8,16,32].includes(duration) ||
+          !["","slide","hammer","pull","mute","bend","vibrato"].includes(technique)) fail("format");
+      return [row,col,duration,technique];
+    })};
+  }
+
   function item(value) {
     if (!value || !text(value.id, 100) || !/^[a-zA-Z0-9_-]+$/.test(value.id)) fail("format");
     if (!["chord", "progression", "solo", "tab"].includes(value.kind) || !text(value.title, 80)) fail("format");
@@ -82,6 +95,7 @@ const SavedLibrary = (() => {
       return { id:value.id, kind:"tab", title:value.title.trim(), createdAt:value.createdAt,
         updatedAt:value.updatedAt, steps:[], keyId:null, tab:{body:tab.body, tuningId:tab.tuningId,
           scaleId:tab.scaleId, label:tab.label, suggest:tab.suggest,
+          ...tabExpression(tab.expression),
           ...(Number.isInteger(tab.bpm) && tab.bpm>=40 && tab.bpm<=200 ? {bpm:tab.bpm} : {}),
           ...(["steel","nylon","drive","dist","synth"].includes(tab.tone) ? {tone:tab.tone} : {})} };
     }

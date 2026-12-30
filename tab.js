@@ -95,7 +95,7 @@
   const editor = createTabEditor({input,tuning,clear,tr});
   const playback = createTabPlayer(editor,tuning,tr);
   $("source-tab").placeholder=example;
-  tuning.onchange=()=>{clear();editor.render();};
+  tuning.onchange=()=>{playback.stop();clear();editor.render();};
   $("demo").onclick=()=>{editor.load(example,true);analyze();};
   $("convert").onsubmit=e=>{
     e.preventDefault();
@@ -112,10 +112,10 @@
     const now=Date.now();
     try {
       SavedLibrary.add(localStorage,{id:crypto.randomUUID(),kind:"tab",title:$("name").value.trim(),
-        createdAt:now,updatedAt:now,tab:{...playback.settings(),body:input.value,tuningId:tuning.value,scaleId:select.value,
+        createdAt:now,updatedAt:now,tab:{...playback.settings(),expression:editor.expression(),body:input.value,tuningId:tuning.value,scaleId:select.value,
         label:label(options.find(s=>s.id===select.value)),suggest:suggest.checked}});
       count();
-      $("notice").textContent=tr("TAB, gam, gitar türü ve tempo kaydedildi.","TAB, scale, guitar type and tempo saved.");
+      $("notice").textContent=tr("TAB, süreler, teknikler ve çalma ayarları kaydedildi.","TAB, durations, techniques and playback settings saved.");
     } catch (error) {
       $("notice").textContent=error.code==="duplicate"?tr("Bu ad kullanılıyor. Başka bir ad gir.","Name already used. Choose another."):
         tr("Kaydedilemedi. Kayıt adını ve tarayıcı depolama alanını kontrol et.","Could not save. Check the name and browser storage.");
@@ -132,7 +132,7 @@
     try { item=SavedLibrary.read(localStorage).items.find(i=>i.kind==="tab" && i.id===id); } catch {}
     if(item) {
       tuning.value=item.tab.tuningId;
-      editor.load(item.tab.body);
+      editor.load(item.tab.body,false,item.tab.expression);
       playback.restore(item.tab);
       suggest.checked=item.tab.suggest;
       $("name").value=item.title;
