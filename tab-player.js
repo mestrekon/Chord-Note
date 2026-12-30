@@ -25,15 +25,19 @@ function tabTiming(rows,tuning,expression) {
       let technique=spec?.[3]??"";
       if ((technique==="hammer" && delta<=0) || (technique==="pull" && delta>=0) ||
           (technique==="slide" && delta===0)) technique="";
-      return {...note,beats,technique,delta};
+      return {...note,beats,technique,delta,slidePercent:spec?.[4]??0};
     });
     return {voices,beats:voices.length?Math.min(...voices.map(v=>v.beats)):.5};
   });
 }
 
+function slideSeconds(length,percent) {
+  return percent ? length*percent/100 : Math.min(.17,length*.52);
+}
+
 function tabArticulation(notes,beat) {
   return (source,gain,start,stringNumber)=>{
-    const {technique,beats,delta}=notes.find(v=>v.stringNumber===stringNumber);
+    const {technique,beats,delta,slidePercent}=notes.find(v=>v.stringNumber===stringNumber);
     const duration=beat*beats;
     const legato=technique==="hammer" || technique==="pull";
     const mute=technique==="mute";
@@ -54,7 +58,7 @@ function tabArticulation(notes,beat) {
       tone.connect(gain);
     } else if(technique==="slide") {
       pitch.setValueAtTime(-100*delta,start);
-      pitch.linearRampToValueAtTime(0,start+Math.min(.17,length*.52));
+      pitch.linearRampToValueAtTime(0,start+slideSeconds(length,slidePercent));
     } else if(technique==="bend") {
       pitch.setValueAtTime(0,start+length*.12);
       pitch.linearRampToValueAtTime(200,start+Math.min(length*.75,.28));
@@ -155,9 +159,10 @@ function createTabPlayer(editor,tuning,tr) {
     if(fret==null || !previewLevel.valueAsNumber)return;
     const steps=tabTiming(editor.snapshot(),getTuning(tuning.value).midi,editor.expression());
     const note=steps[col].voices.find(n=>n.stringNumber===row+1);
-    const voice={...note,beats:1};
+    const slide=note.technique==="slide";
+    const voice=slide ? note : {...note,beats:1};
     message.textContent="";
-    const sound=()=>preview.play([voice],{articulate:tabArticulation([voice],.55)})
+    const sound=()=>preview.play([voice],{articulate:tabArticulation([voice],slide ? 60/tempo : .55)})
       .catch(()=>{message.textContent=tr("Nota çalınamadı.","Preview unavailable.");});
     // Allow the second digit of frets 10–24 to replace the first before sounding.
     if(pending)pendingPreview=setTimeout(sound,170);

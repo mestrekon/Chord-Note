@@ -44,8 +44,10 @@ const TabMidi = (() => {
         events.push([start,144+ch,midi,muted ? 64 : t==="hammer" ? 76 : t==="pull" ? 88 : 96]);
         if(slide || t==="bend") {
           const delay=t==="bend"?Math.round(length*.12):0;
-          const span=Math.max(1,Math.round(Math.min(length*.52,(slide ? .17 : .28)*ticksPerSecond)));
-          const count=Math.min(24,span);
+          const ticks=slide && n.slidePercent ? length*n.slidePercent/100 :
+            Math.min(length*.52,(slide ? .17 : .28)*ticksPerSecond);
+          const span=Math.max(1,Math.round(ticks));
+          const count=Math.min(slide && n.slidePercent ? 128 : 24,span);
           for(let j=1;j<=count;j++) {
             const fraction=j/count;
             bend(start+delay+Math.round(span*fraction),t==="bend"?2*fraction:-n.delta*(1-fraction));

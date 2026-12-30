@@ -10,18 +10,18 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c5ef8a'/%3E%3Cpath d='M20 12v40m12-40v40m12-40v40M12 24h40M12 40h40' stroke='%23101714' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css?v=0.8.0-intro1">
   <script src="./chords.js?v=0.8.0" defer></script>
-  <script src="./library.js?v=preview1" defer></script>
+  <script src="./library.js?v=slide1" defer></script>
   <link rel="stylesheet" href="./studio.css?v=editor1">
-  <link rel="stylesheet" href="./tab-editor.css?v=legato1">
+  <link rel="stylesheet" href="./tab-editor.css?v=slide1">
   <script src="./studio-shell.js?v=0.8.0-controls3" defer></script>
   <script src="./guitar.js?v=tab1" defer></script>
   <script src="./scales.js?v=tab1" defer></script>
   <script src="./tab-analysis.js?v=editor1" defer></script>
-  <script src="./tab-editor.js?v=legato1" defer></script>
+  <script src="./tab-editor.js?v=slide1" defer></script>
   <script src="./audio.js?v=expression1" defer></script>
   <script src="./tones.js?v=tabplay1" defer></script>
-  <script src="./tab-player.js?v=legato1" defer></script>
-  <script src="./tab-midi.js?v=legato1" defer></script>
+  <script src="./tab-player.js?v=slide1" defer></script>
+  <script src="./tab-midi.js?v=slide1" defer></script>
   <script src="./tab.js?v=export1" defer></script>
   <script src="./intro.js?v=0.8.0-intro1" defer></script>
 </head>
@@ -86,6 +86,16 @@
           </select>
         </label>
         <span class="space-tip"><kbd>Space</kbd> <span class="nav-copy"><span lang="tr">Çal / Durdur</span><span lang="en">Play / Stop</span></span></span>
+      </div>
+      <div id="slide-controls" hidden>
+        <label for="slide-length"><span class="nav-copy"><span lang="tr">Slide süresi</span><span lang="en">Slide length</span></span></label>
+        <select id="slide-length">
+          <option value="0">Auto</option>
+          <option value="25">25%</option><option value="50">50%</option>
+          <option value="75">75%</option><option value="95">95%</option>
+        </select>
+        <output id="slide-time" for="slide-length tab-bpm"></output>
+        <span class="nav-copy"><span lang="tr">Hedef notanın süresinden pay alır. Daha uzun kaydırmak için notayı uzat.</span><span lang="en">Uses a share of the target note. Lengthen the note for a longer slide.</span></span>
       </div>
       <p id="edit-hint"></p>
       <p id="edit-feedback" role="status"></p>

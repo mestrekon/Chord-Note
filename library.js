@@ -75,12 +75,13 @@ const SavedLibrary = (() => {
     if (value === undefined) return {};
     if (!Array.isArray(value) || value.length > 12000) fail("format");
     return {expression:value.map(entry=>{
-      if (!Array.isArray(entry) || entry.length!==4) fail("format");
-      const [row,col,duration,technique]=entry;
+      if (!Array.isArray(entry) || ![4,5].includes(entry.length)) fail("format");
+      const [row,col,duration,technique,slide]=entry;
       if (!Number.isInteger(row) || row<0 || row>5 || !Number.isInteger(col) || col<0 || col>=12000 ||
           ![1,2,4,8,16,32].includes(duration) ||
           !["","slide","hammer","pull","mute","bend","vibrato"].includes(technique)) fail("format");
-      return [row,col,duration,technique];
+      if(entry.length===5 && (technique!=="slide" || ![25,50,75,95].includes(slide))) fail("format");
+      return entry.slice();
     })};
   }
 

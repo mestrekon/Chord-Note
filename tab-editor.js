@@ -10,6 +10,8 @@ function createTabEditor({input,tuning,clear,tr}) {
   const current = () => cell(row,col);
 
   const tech=$("tab-tech"), lengths=[...document.querySelectorAll("[data-length]")];
+  const slideLength=$("slide-length"), bpm=$("tab-bpm");
+  let pendingSlide=0;
   const lengthKeys="qwerty";
   const techniqueKeys={h:"hammer",p:"pull",s:"slide",b:"bend",v:"vibrato",m:"mute",n:""};
   const applyAll=$("all-lengths"), feedback=$("edit-feedback");
@@ -17,9 +19,9 @@ function createTabEditor({input,tuning,clear,tr}) {
   let attrs=new Map(), duration=8, technique="", following=false;
   const key=(r,c)=>r+":"+c;
   const expression=()=>Array.from(attrs.values());
-  function assign(r,c,d,t) {
+  function assign(r,c,d,t,slide=0) {
     if(rows[r][c]==null || (d===8 && !t)) attrs.delete(key(r,c));
-    else attrs.set(key(r,c),[r,c,d,t]);
+    else attrs.set(key(r,c),t==="slide" && slide ? [r,c,d,t,slide] : [r,c,d,t]);
   }
   function decorate(el,r,c) {
     const spec=attrs.get(key(r,c));
@@ -59,6 +61,15 @@ function createTabEditor({input,tuning,clear,tr}) {
       wrap.append(button);
     }
   }
+  function slideTime() {
+    const seconds=240/(selectedLength()*bpm.valueAsNumber);
+    $("slide-time").textContent=bpm.validity.valid ? Math.round(1000*slideSeconds(seconds,+slideLength.value))+" ms" : "";
+  }
+  bpm.addEventListener("input",slideTime);
+  slideLength.onchange=()=>{
+    change(selectedLength(),"slide",+slideLength.value);
+    if(rows[row][col]!=null)audition();
+  };
   function tools() {
     feedback.textContent="";
     applyAll.disabled=!rows.some(r=>r.some(n=>n!=null));
@@ -68,6 +79,10 @@ function createTabEditor({input,tuning,clear,tr}) {
     applyAll.title=tr("Tüm notaları 1/"+d+" yap (A)","Set all notes to 1/"+d+" (A)");
     tech.value=existing ? spec?.[3]??"" : technique;
     for(const b of lengths)b.setAttribute("aria-pressed",String(+b.dataset.length===d));
+    $("slide-controls").hidden=tech.value!=="slide";
+    slideLength.options[0].textContent=tr("Otomatik","Auto");
+    slideLength.value=existing ? spec?.[4]??0 : pendingSlide;
+    if(tech.value==="slide")slideTime();
     $("edit-hint").textContent=tr((row+1)+". tel · "+(col+1)+". konum · ","String "+(row+1)+" · Step "+(col+1)+" · ")+
       (existing?tr("Seçili notayı düzenle","Edit selected note"):tr("Sonraki nota","Next note"));
     const prev=rows[row].slice(0,col).findLast(n=>n!=null);
@@ -85,21 +100,21 @@ function createTabEditor({input,tuning,clear,tr}) {
   function selectedLength() {
     return +lengths.find(b=>b.getAttribute("aria-pressed")==="true").dataset.length;
   }
-  function change(d,t) {
+  function change(d,t,slide=t==="slide" ? +slideLength.value : 0) {
     following=false;
     if(!current())render();
     const spec=attrs.get(key(row,col));
     if(rows[row][col]!=null) {
-      if ((spec?.[2]??8)!==d || (spec?.[3]??"")!==t) {
+      if ((spec?.[2]??8)!==d || (spec?.[3]??"")!==t || (spec?.[4]??0)!==slide) {
         remember();
-        assign(row,col,d,t);
+        assign(row,col,d,t,slide);
         decorate(current(),row,col);
         links(row);
         $("notice").textContent="";
       }
-    } else if(duration!==d || technique!==t) {
+    } else if(duration!==d || technique!==t || pendingSlide!==slide) {
       remember();
-      duration=d;technique=t;
+      duration=d;technique=t;pendingSlide=slide;
     }
     tools();focusCell();
   }
@@ -126,7 +141,7 @@ function createTabEditor({input,tuning,clear,tr}) {
       const spec=attrs.get(key(r,c));
       if((spec?.[2]??8)===d)return;
       if(!count)remember();
-      assign(r,c,d,spec?.[3]??"");
+      assign(r,c,d,spec?.[3]??"",spec?.[4]);
       count++;
     }));
     if(!count && duration!==d)remember();
@@ -182,7 +197,7 @@ function createTabEditor({input,tuning,clear,tr}) {
     if(e.target.closest("#tab-grid,#fret-keys,#expression,.edit-tools"))following=false;
   },true);
   function remember() {
-    history.push({attrs:new Map(attrs),duration,technique,rows:rows.map(r=>r.slice()),row,col,source:input.value,tuning:tuning.value});
+    history.push({attrs:new Map(attrs),duration,technique,pendingSlide,rows:rows.map(r=>r.slice()),row,col,source:input.value,tuning:tuning.value});
     if (history.length>50) history.shift();
     $("undo-tab").disabled=false;
   }
@@ -228,8 +243,8 @@ function createTabEditor({input,tuning,clear,tr}) {
       if (!continueFret) remember();
       const empty=rows[row][col]==null;
       rows[row][col]=value;
-      if(empty || value===null)assign(row,col,duration,technique);
-      technique="";
+      if(empty || value===null)assign(row,col,duration,technique,pendingSlide);
+      technique="";pendingSlide=0;
       sync();
     }
     target.value=value??"";
@@ -298,8 +313,8 @@ function createTabEditor({input,tuning,clear,tr}) {
             return;
           }
           remember();
-          frets.forEach((n,i)=>{rows[row][col+i]=n;assign(row,col+i,duration,i===0?technique:"");});
-          technique="";
+          frets.forEach((n,i)=>{rows[row][col+i]=n;assign(row,col+i,duration,i===0?technique:"",pendingSlide);});
+          technique="";pendingSlide=0;
           sync();render();move(row,col+frets.length);
         };
         el.onkeydown=e=>{
@@ -341,21 +356,21 @@ function createTabEditor({input,tuning,clear,tr}) {
     const next=TabAnalysis.grid(text);
     remember();
     if(standard) tuning.value="standard";
-    rows=next;attrs=new Map();duration=8;technique="";
-    for(const [r,c,d,t] of saved)assign(r,c,d,t);
+    rows=next;attrs=new Map();duration=8;technique="";pendingSlide=0;
+    for(const entry of saved)assign(...entry);
     input.value=text;row=col=0;clear();render();$("strings").scrollLeft=0;
   }
   $("prev-step").onclick=()=>move(row,(page-1)*width);
   $("next-step").onclick=()=>move(row,(page+1)*width);
   $("reset-tab").onclick=()=>{
-    remember();attrs=new Map();duration=8;technique="";rows=blank();row=col=0;sync();render();$("strings").scrollLeft=0;
+    remember();attrs=new Map();duration=8;technique="";pendingSlide=0;rows=blank();row=col=0;sync();render();$("strings").scrollLeft=0;
   };
   $("undo-tab").onclick=()=>{
     const prev=history.pop();
     if(!prev)return;
     following=false;
     const contentChanged=input.value!==prev.source || tuning.value!==prev.tuning;
-    ({rows,row,col,attrs,duration,technique}=prev);
+    ({rows,row,col,attrs,duration,technique,pendingSlide}=prev);
     input.value=prev.source;tuning.value=prev.tuning;
     if(contentChanged)clear();
     else $("notice").textContent="";

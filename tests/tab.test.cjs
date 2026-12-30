@@ -86,10 +86,11 @@ test("individual TAB durations, rests, chords and connected notes",()=>{
 test("TAB expression survives library edits and rejects invalid lengths",()=>{
   let raw;
   const storage={getItem:()=>raw??null,setItem:(_,value)=>raw=value};
-  const tab={body,tuningId:"standard",scaleId:"9:aeolian",label:"Am",suggest:true,expression:[[4,0,4,"mute"],[2,1,16,"bend"]]};
+  const tab={body,tuningId:"standard",scaleId:"9:aeolian",label:"Am",suggest:true,expression:[[4,0,4,"mute"],[2,1,16,"bend"],[0,2,4,"slide",95]]};
   const item={kind:"tab",id:"x",title:"Test",tab,createdAt:1,updatedAt:1};
   lib.add(storage,item);
   lib.rename(storage,"x","renamed");
+  assert.throws(()=>lib.add(storage,{...item,id:"z",title:"Bad slide",tab:{...tab,expression:[[0,1,8,"slide",110]]}}));
   assert.deepEqual(lib.read(storage).items[0].tab.expression,tab.expression);
   assert.throws(()=>lib.add(storage,{...item,id:"y",title:"Invalid",tab:{...tab,expression:[[0,0,0,""]]}}));
 });

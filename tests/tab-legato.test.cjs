@@ -29,3 +29,17 @@ test("finger transitions use discrete MIDI notes without pitch wheel or range ch
     0,144,69,88, 129,112,128,69,0, 0,255,47,0
   ]);
 });
+
+test("per-slide length follows the target note without changing the rhythm",()=>{
+  for(const [percent,expected] of [[0,.17],[25,.25],[95,.95]]) {
+    const expr=[0,1,2,"slide"];
+    if(percent)expr.push(percent);
+    const steps=tabTiming([[3,9]],[64],[expr]);
+    assert.equal(steps[1].beats,2);
+    const ramp=[];
+    const param={value:1,setValueAtTime(){},linearRampToValueAtTime(){}};
+    const source={detune:{setValueAtTime(){},linearRampToValueAtTime(v,t){ramp.push(t);}},start(){},stop(){}};
+    tabArticulation(steps[1].voices,.5)(source,{gain:param},0,1);
+    assert.deepEqual(ramp,[expected]);
+  }
+});

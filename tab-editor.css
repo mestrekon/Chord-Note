@@ -144,3 +144,7 @@
 #tab-grid .tab-link.incoming {left:12px;top:41px}
 #tab-grid .tab-link.linked {background:#402921;border-color:#9c6245;color:var(--tint)}
 #tab-grid .tab-link:is(:hover,:focus-visible) {background:var(--tint);color:#151516}
+
+#slide-controls:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px;color:var(--muted);font-size:13px}
+#slide-length {width:auto;height:36px;margin:0;padding:4px 12px;font-size:14px}
+#slide-time {color:var(--tint);font-weight:600;font-variant-numeric:tabular-nums}
