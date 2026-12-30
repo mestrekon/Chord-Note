@@ -80,6 +80,7 @@
     const current=tuning.value;
     tuning.replaceChildren(...Tunings.map(t=>new Option(t.names[lang],t.id)));
     if(current) tuning.value=current;
+    editor.render();
     if (!$("result").hidden) analyze(select.value);
   }
   function count() {
@@ -89,9 +90,10 @@
     language(btn.dataset.language);
     try { localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)),language:btn.dataset.language})); } catch {}
   };
-  input.placeholder=example;
-  input.oninput=tuning.onchange=clear;
-  $("demo").onclick=()=>{input.value=example;tuning.value="standard";analyze();};
+  const editor = createTabEditor({input,tuning,clear,tr});
+  $("source-tab").placeholder=example;
+  tuning.onchange=()=>{clear();editor.render();};
+  $("demo").onclick=()=>{editor.load(example,true);analyze();};
   $("convert").onsubmit=e=>{
     e.preventDefault();
     analyze();
@@ -125,8 +127,8 @@
     let item;
     try { item=SavedLibrary.read(localStorage).items.find(i=>i.kind==="tab" && i.id===id); } catch {}
     if(item) {
-      input.value=item.tab.body;
       tuning.value=item.tab.tuningId;
+      editor.load(item.tab.body);
       suggest.checked=item.tab.suggest;
       $("name").value=item.title;
       analyze(item.tab.scaleId);

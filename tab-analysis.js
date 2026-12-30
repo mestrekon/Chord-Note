@@ -4,10 +4,10 @@ const TabAnalysis = (() => {
   const scales = typeof module !== "undefined" ? require("./scales.js") : ScaleAnalyzer;
   const note = n => ["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"][n%12];
 
-  function parse(text, tuning) {
+  function readTab(text) {
     const lines = text.trim().split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
     if (!lines.length || lines.length % 6 || text.length > 12000) throw Error("rows");
-    const notes = [];
+    const blocks = [];
     for (let block=0; block<lines.length; block+=6) {
       const group = [];
       for (let row=0; row<6; row++) {
@@ -15,13 +15,37 @@ const TabAnalysis = (() => {
         if (!/^[0-9\s|·xXhHpPbBrR~^/\\–—-]*$/.test(body)) throw Error("syntax");
         for (const match of body.matchAll(/\d+/g)) {
           if (match[0].length>2 || Number(match[0])>24) throw Error("fret");
-          group.push({ column:match.index, midi:tuning[row]+Number(match[0]) });
+          group.push({ column:match.index, row, fret:Number(match[0]) });
         }
       }
-      notes.push(...group.sort((a,b)=>a.column-b.column).map(n=>n.midi));
+      blocks.push(group.sort((a,b)=>a.column-b.column));
     }
-    if (!notes.length) throw Error("empty");
-    return notes;
+    if (!blocks.some(group=>group.length)) throw Error("empty");
+    return blocks;
+  }
+
+  function parse(text, tuning) {
+    return readTab(text).flat().map(n=>tuning[n.row]+n.fret);
+  }
+
+  // Imported tabs use arbitrary spacing. Keep simultaneous notes in one column.
+  function grid(text) {
+    const rows = Array.from({length:6},()=>[]);
+    let offset = 0;
+    for (const group of readTab(text)) {
+      const aligned = group.every(n=>n.column%3===1);
+      const columns = [...new Set(group.map(n=>n.column))];
+      const positions = new Map(columns.map((v,i)=>[v,aligned ? (v-1)/3 : i]));
+      for (const n of group) rows[n.row][offset+positions.get(n.column)] = n.fret;
+      offset += columns.length ? positions.get(columns.at(-1))+1 : 0;
+    }
+    return rows;
+  }
+
+  function serialize(rows) {
+    const width = Math.max(1,...rows.map(r=>r.length));
+    return rows.map(row=>"|"+Array.from({length:width},(_,i)=>
+      "-"+String(row[i]??"").padEnd(2,"-")).join("")).join("\n");
   }
 
   function rank(notes) {
@@ -74,6 +98,6 @@ const TabAnalysis = (() => {
     }
     return candidates.sort((a,b)=>b.score-a.score).slice(0,4);
   }
-  return {parse,rank,chords,note};
+  return {parse,grid,serialize,rank,chords,note};
 })();
 if (typeof module !== "undefined") module.exports = TabAnalysis;

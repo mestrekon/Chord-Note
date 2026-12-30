@@ -37,3 +37,16 @@ test("saved TAB retains its tuning, choice and toggle through rename and undo",(
   assert.deepEqual(lib.read(storage).items[0].tab,tab);
   assert.throws(()=>lib.add(storage,{...item,tab:{...tab,body:""}}));
 });
+
+test("grid restores old TAB blocks, chords and fret positions after page boundaries",()=>{
+  const rows=A.grid(body+"\n"+body);
+  assert.deepEqual(A.parse(A.serialize(rows),standard), A.parse(body+"\n"+body,standard));
+  rows[0][16]=24;
+  rows[1][16]=0;
+  rows[4][31]=12;
+  const restored=A.grid(A.serialize(rows));
+  assert.equal(restored[0][16],24);
+  assert.equal(restored[1][16],0);
+  assert.equal(restored[4][31],12);
+  assert.deepEqual(A.parse(A.serialize(restored),standard).slice(-3),[88,59,57]);
+});

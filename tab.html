@@ -11,12 +11,14 @@
   <link rel="stylesheet" href="./style.css?v=0.8.0-intro1">
   <script src="./chords.js?v=0.8.0" defer></script>
   <script src="./library.js?v=tab1" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=tab1">
+  <link rel="stylesheet" href="./studio.css?v=editor1">
+  <link rel="stylesheet" href="./tab-editor.css?v=1">
   <script src="./studio-shell.js?v=0.8.0-controls3" defer></script>
   <script src="./guitar.js?v=tab1" defer></script>
   <script src="./scales.js?v=tab1" defer></script>
-  <script src="./tab-analysis.js?v=tab1" defer></script>
-  <script src="./tab.js?v=tab1" defer></script>
+  <script src="./tab-analysis.js?v=editor1" defer></script>
+  <script src="./tab-editor.js?v=1" defer></script>
+  <script src="./tab.js?v=editor1" defer></script>
   <script src="./intro.js?v=0.8.0-intro1" defer></script>
 </head>
 <body class="view-4">
@@ -49,8 +51,22 @@
     </section>
     <form class="panel song-form" id="convert">
       <div class="result-heading"><h2><span class="nav-copy"><span lang="tr">Gitar TAB’ı</span><span lang="en">Guitar TAB</span></span></h2><button class="button button-secondary" type="button" id="demo"><span class="nav-copy"><span lang="tr">Örnek yükle</span><span lang="en">Load example</span></span></button></div>
-      <label for="tab-input"><span class="nav-copy"><span lang="tr">İnce telden kalın tele altı satır yaz veya yapıştır. Açık tel için 0 kullan.</span><span lang="en">Enter or paste six lines from highest to lowest string. Use 0 for an open string.</span></span></label>
-      <textarea id="tab-input" maxlength="12000" wrap="off" spellcheck="false" rows="6" required></textarea>
+      <p class="song-field-hint"><span class="nav-copy"><span lang="tr">Bir teldeki boşluğa dokun ve perdeyi yaz. Açık tel için 0, aynı anda çalınan notalar için aynı sütunu kullan.</span><span lang="en">Tap a string and enter a fret. Use 0 for an open string and stack simultaneous notes in one column.</span></span></p>
+      <div class="edit-tools">
+        <button type="button" id="prev-step" aria-label="Önceki">‹</button>
+        <strong id="step-range"></strong>
+        <button type="button" id="next-step" aria-label="Sonraki">›</button>
+        <button type="button" id="undo-tab"><span class="nav-copy"><span lang="tr">Geri al</span><span lang="en">Undo</span></span></button>
+        <button type="button" id="reset-tab"><span class="nav-copy"><span lang="tr">Temizle</span><span lang="en">Clear</span></span></button>
+      </div>
+      <div id="strings"><div id="tab-grid"></div></div>
+      <div id="fret-keys"></div>
+      <details id="paste-tab">
+        <summary><span class="nav-copy"><span lang="tr">Hazır TAB yapıştır</span><span lang="en">Paste existing TAB</span></span></summary>
+        <textarea id="source-tab" aria-label="TAB" maxlength="12000" wrap="off" spellcheck="false" rows="6"></textarea>
+        <button type="button" class="button button-secondary" id="import-tab"><span class="nav-copy"><span lang="tr">Tellere aktar</span><span lang="en">Import TAB</span></span></button>
+      </details>
+      <input type="hidden" id="tab-input">
       <div class="tab-controls">
         <label><span class="nav-copy"><span lang="tr">Akort</span><span lang="en">Tuning</span></span><select id="tuning"></select></label>
         <label class="checkbox-label"><input type="checkbox" id="suggest" checked><span class="nav-copy"><span lang="tr">Akor ve varyant öner</span><span lang="en">Suggest chords and variants</span></span></label>
@@ -75,7 +91,7 @@
       <p id="notice" class="song-status" role="status"></p>
     </section>
     <details id="guide" class="help panel song-help"><summary><span class="nav-copy"><span lang="tr">TAB nasıl okunuyor?</span><span lang="en">How is TAB interpreted?</span></span></summary>
-      <div class="song-method"><p><span class="nav-copy"><span lang="tr">Her altı satır bir bloktur. En üst satır 1. teldir. Tel adları isteğe bağlıdır, sesleri seçilen akort belirler. 0–24 arası perdeler okunur. Teknik işaretleri ve ritim değerlendirilmez.</span><span lang="en">Each six lines form a block, starting with string 1. Labels are optional. Selected tuning determines pitch. Frets 0–24 are read. Technique symbols and rhythm are ignored.</span></span></p>
+      <div class="song-method"><p><span class="nav-copy"><span lang="tr">Tek tele birden fazla perdeyi boşlukla ayırıp yapıştırabilirsin. Ok tuşlarıyla ilerle. 1 veya 2 yazdıktan sonra ikinci rakamı gir ya da boşlukla ilerle. Hazır TAB’da her altı satır bir bloktur. En üst satır 1. teldir. Tel adları isteğe bağlıdır, sesleri seçilen akort belirler. 0–24 arası perdeler okunur. Teknik işaretleri ve ritim değerlendirilmez.</span><span lang="en">Paste space-separated frets into any string. Move with the arrows. After 1 or 2, add a second digit or press Space to advance. Imported TAB uses blocks of six rows, starting with string 1. Labels are optional. Selected tuning determines pitch. Frets 0–24 are read. Technique symbols and rhythm are ignored.</span></span></p>
       <p><span class="nav-copy"><span lang="tr">Bir melodi birden fazla gama uyabilir. İlk, son ve tekrarlanan notalar sıralamayı etkiler. Akor önerileri tüm TAB’ın ortak notalarına dayanır, ölçü sırası değildir.</span><span lang="en">Several scales can fit. Starting, ending and repeated notes influence the ranking. Chords are ranked by shared notes across the TAB, not assigned to bars.</span></span></p></div>
     </details>
   </main>
