@@ -46,7 +46,7 @@
   <script src="./solo-audio.js?v=0.8.0" defer></script>
   <script src="./solo-ui.js?v=0.8.0-controls3" defer></script>
   <script src="./script.js?v=tab1" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=tab1">
+  <link rel="stylesheet" href="./studio.css?v=sheet1">
   <script src="./studio-shell.js?v=0.8.0-controls3" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
 </head>
@@ -104,7 +104,7 @@
         <p class="intro-copy" data-i18n="intro">24 perdeli gitar klavyesinde akorları bul; gamları, modları ve nota aralıklarını keşfet.</p>
       </div>
     </section>
-
+    <div class="work-sheet">
     <section class="workspace panel" id="workspace" aria-labelledby="fretboard-title">
       <div class="workspace-toolbar">
         <div class="section-heading"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M9 5v14m6-14v14M3 10h18M3 14h18"/></svg><h2 id="fretboard-title" data-i18n="fretboard">Gitar klavyesi</h2><span class="quiet-tag" data-i18n="fretCount">24 perde</span></div>
@@ -208,6 +208,7 @@
     </section>
 
     <details id="guide" class="help panel"><summary><span data-i18n="helpTitle">Küçük bir klavye rehberi</span><span class="details-plus" aria-hidden="true">+</span></summary><div class="help-content"><p data-i18n="helpStrings">Üstte 1. tel, altta 6. tel bulunur. Sağ üstten akort seç; tel adları ve perdeler güncellenir. Her telde aynı anda tek nota seçilir. Seçili perdeye tekrar tıklamak teli susturur.</p><p data-i18n="helpFrets">0 açık teldir. 12 ve 24. perdeler bir ve iki oktav yükseltir. ♯ / ♭ nota yazımını değiştirir. Akor paneli aralığa uygun harfleri kullanır: C♯ majörde E♯, Cdim7 içinde B♭♭ görülebilir.</p><p id="keyboard-help" data-i18n="helpKeyboard">Klavye: Tab ile alana gir, yön tuşlarıyla perdeler arasında ilerle, Home / End ile telin başına / sonuna git. Enter veya Space ile seç.</p><p data-i18n="helpAnalysis">Akorun kökü ve en pes notası farklı olabilir: C/E, basında E olan C majördür. Eksik sesler ayrıca belirtilir. Kökü çalınmayan akorlar tahmin edilmez; iki farklı ses genellikle bir aralık olarak gösterilir.</p></div></details>
+    </div>
   </main>
         <div class="audio-controls transport" role="group" aria-label="Gitar sesi" id="audio-controls">
           <div class="now"><div><strong id="now-chord"></strong><span id="now-tone"></span></div></div>

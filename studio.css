@@ -11,7 +11,19 @@ body {--wash:#175447;--tint:#81f8c1; padding:0 0 calc(var(--dock) + var(--player
 .view-1 {--wash:#502f76;--tint:#e0baff}
 .view-2 {--wash:#823c32;--tint:#ffd393}
 main.shell,.site-footer.shell {width:min(calc(100% - 48px),1504px)}
-main.shell {padding-top:22px}
+main.shell {padding-top:22px;--overlap:var(--radius)}
+/* One opaque layer covers the pinned artwork, including gaps between panels.
+   Keep fixed players in the root stacking context. */
+.work-sheet {
+  position:relative;display:flow-root;margin-top:calc(-1 * var(--overlap));
+  background:var(--bg);border-radius:var(--radius) var(--radius) 0 0;
+  box-shadow:0 -14px 24px -14px #0009;
+  min-height:calc(100svh - var(--dock) - var(--player));
+}
+@media (prefers-reduced-motion: reduce), print {
+  main.shell > :is(.intro,.song-intro) {position:relative}
+  .work-sheet {min-height:0}
+}
 .site-header.shell {
   position:fixed;inset:0 auto 0 0;z-index:25;width:var(--sidebar);
   padding:26px 14px 19px;display:flex;flex-flow:column nowrap;align-items:stretch;
@@ -49,8 +61,9 @@ html:lang(en) .nav-copy [lang=tr],html:lang(tr) .nav-copy [lang=en] {display:non
 .segmented button {border-radius:22px}
 .segmented button[aria-pressed=true] {background:#353539}
 .intro,.song-intro {
-  position:relative;isolation:isolate;display:flex;align-items:center;flex-direction:row;justify-content:flex-start;
-  gap:clamp(22px,3vw,44px);max-width:none;margin:0 0 18px;padding:clamp(20px,2vw,32px);
+  --cover-pad:clamp(20px,2vw,32px);
+  position:sticky;top:0;isolation:isolate;display:flex;align-items:center;flex-direction:row;justify-content:flex-start;
+  gap:clamp(22px,3vw,44px);max-width:none;margin:0;padding:var(--cover-pad) var(--cover-pad) calc(var(--cover-pad) + var(--overlap));
   background:linear-gradient(108deg,var(--wash),#141418 100%);border-radius:var(--radius);
   overflow:hidden;
 }
@@ -225,7 +238,7 @@ h2 {font-weight:700;font-size:20px}
   main.shell {padding-top:0}
 }
 @media (max-width:700px) {
-  .intro,.song-intro {gap:16px;align-items:center;padding:18px;margin-bottom:12px}
+  .intro,.song-intro {gap:16px;align-items:center;--cover-pad:18px}
   .sleeve {width:92px}
   .cover-copy h1 {font-size:clamp(24px,5.6vw,33px)}
   .cover-copy .eyebrow {font-size:10px;margin-bottom:5px}
@@ -248,7 +261,7 @@ h2 {font-weight:700;font-size:20px}
   .display-controls {margin-left:0}
 }
 @media(max-width:520px){
-  .intro,.song-intro {display:grid;grid-template-columns:80px 1fr;gap:12px;padding:16px}
+  .intro,.song-intro {display:grid;grid-template-columns:80px 1fr;gap:12px;--cover-pad:16px}
   .cover-copy {display:contents}
   .cover-copy .eyebrow {grid-area:1/2;align-self:end;letter-spacing:.1em}
   .cover-copy h1 {grid-area:2/2;align-self:start}

@@ -14,7 +14,7 @@
   <script src="./song-analyzer.js?v=0.8.0" defer></script>
   <script src="./song-tools.js?v=0.8.0" defer></script>
   <script src="./songs.js?v=0.8.0" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=tab1">
+  <link rel="stylesheet" href="./studio.css?v=sheet1">
   <script src="./studio-shell.js?v=0.8.0-controls3" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
 </head>
@@ -51,6 +51,7 @@
       <div class="sleeve" aria-hidden="true"><img alt="" src="./record.svg"></div>
       <div class="cover-copy"><p class="eyebrow" data-i18n="eyebrow">KAYITTAN AKORLARA</p><h1 id="song-title" data-i18n="title">Kaydı aç. Akorları keşfet.</h1><p class="intro-copy" data-i18n="intro">Ses dosyanı incele, olası akorları düzelt ve gitar çalışma alanındaki kitaplığına kaydet.</p><span class="quiet-tag" data-i18n="experimental">Deneysel analiz · sonuçları kontrol et</span></div>
     </section>
+    <div class="work-sheet">
     <form class="panel song-form" id="song-form" novalidate>
       <div class="result-heading"><h2 data-i18n="inputTitle">Analiz kaynağı</h2><a href="./" class="song-back" data-i18n="back">Gitar çalışma alanı</a></div>
       <label for="song-url" data-i18n="urlLabel">Şarkı bağlantısı · isteğe bağlı</label><input id="song-url" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="Spotify / YouTube Music / YouTube" aria-describedby="song-url-hint"><p class="song-field-hint" id="song-url-hint" data-i18n="urlHint">Bağlantı yalnızca kayda referans olur. Analiz için aşağıdan ses dosyasını seç; bağlantıdan ses indirilmez.</p>
@@ -68,6 +69,7 @@
       <p class="song-field-hint" data-i18n="saveHint">Bir kayıtta en fazla 16 akor bulunur; uzun şarkıları bölümler halinde kaydet. Gitar şekilleri ve oktavları uyarlanır; kaydedilen dizi mevcut dört vuruşluk ritimle çalar.</p>
     </section>
     <details id="guide" class="help panel song-help"><summary data-i18n="methodTitle">Analiz nasıl çalışıyor?</summary><div class="song-method"><p data-i18n="method">Kayıt kısa pencerelere ayrılır. FFT ile bulunan frekanslar 12 nota sınıfına toplanır ve 10 temel akor türüyle karşılaştırılır. Zamanlar yaklaşık; kayıt düzeni ve enstrümanlar sonucu etkiler. Tonik ve akor türünü elle düzeltebilirsin.</p><p data-i18n="privacy">Ses dosyası veya PCM verisi kaydedilmez. Yalnızca sen Kaydet dediğinde seçili akorlar, dosya adı ve varsa referans bağlantısı bu tarayıcıda saklanır.</p></div></details>
+    </div>
   </main>
   <footer class="site-footer shell"><span>Chord Note · v0.8.0</span><p data-i18n="footer">Merakla tasarlandı. Müzikle gelişiyor.</p></footer>
   <dialog class="library-dialog" id="song-save-dialog" aria-labelledby="song-save-title"><form id="song-save-form"><h2 id="song-save-title" data-i18n="saveTitle">Kitaplığa kaydet</h2><p class="library-dialog-preview" id="song-save-preview"></p><label for="song-save-name" data-i18n="name">Kayıt adı</label><input id="song-save-name" type="text" maxlength="80" required autocomplete="off" aria-describedby="song-save-error"><p id="song-save-error" class="library-form-error" role="alert"></p><div class="library-dialog-actions"><button class="button button-quiet" type="button" id="song-save-cancel" data-i18n="cancel">Vazgeç</button><button class="button button-primary" type="submit" data-i18n="save">Kaydet</button></div></form></dialog>

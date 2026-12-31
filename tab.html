@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./style.css?v=chord1">
   <script src="./chords.js?v=0.8.0" defer></script>
   <script src="./library.js?v=slide1" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=editor1">
+  <link rel="stylesheet" href="./studio.css?v=sheet1">
   <link rel="stylesheet" href="./tab-editor.css?v=slide1">
   <script src="./studio-shell.js?v=0.8.0-controls3" defer></script>
   <script src="./guitar.js?v=tab1" defer></script>
@@ -62,6 +62,7 @@
         <p class="intro-copy"><span class="nav-copy"><span lang="tr">Melodinin veya arpejinin TAB’ını gir, olası gamları karşılaştır ve eşlik akorlarını seç.</span><span lang="en">Enter a melody or arpeggio, compare compatible scales and explore chord variations.</span></span></p>
       </div>
     </section>
+    <div class="work-sheet">
     <form class="panel song-form" id="convert">
       <div class="result-heading"><h2><span class="nav-copy"><span lang="tr">Gitar TAB’ı</span><span lang="en">Guitar TAB</span></span></h2><div class="tab-file-actions"><button class="button button-secondary" type="button" id="demo"><span class="nav-copy"><span lang="tr">Örnek yükle</span><span lang="en">Load example</span></span></button>
         <button type="button" class="button button-secondary" id="tab-midi" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span class="nav-copy"><span lang="tr">MIDI indir</span><span lang="en">Download MIDI</span></span></button>
@@ -143,6 +144,7 @@
       <div class="song-method"><p><span class="nav-copy"><span lang="tr">Süre için Q W E R T Y, teknik için H P S B V M, normal çalım için N kullan. A seçili süreyi tüm notalara uygular. Ctrl+Z son işlemi geri alır. Ctrl+S ile açık TAB’ı güncelle. Perde yazarken ve ok tuşlarıyla notalara geçerken nota sesi duyulur. MIDI indir ile tüm sayfaları tek dosyaya aktarabilirsin. K ile önizleme sesini aç veya kapat. Tek tele birden fazla perdeyi boşlukla ayırıp yapıştırabilirsin. Ok tuşlarıyla ilerle. 1 veya 2 yazdıktan sonra ikinci rakamı gir ya da Enter ile ilerle. Hazır TAB’da her altı satır bir bloktur. En üst satır 1. teldir. Tel adları isteğe bağlıdır, sesleri seçilen akort belirler. 0–24 arası perdeler okunur. Space ile çal veya durdur. Boş sütunlar sekizlik sustur. Aynı sütunda en kısa süre bir sonraki başlangıcı belirler. Aynı telde iki perde arasındaki + ile yükselirken H (hammer-on), inerken P (pull-off) ekle. Tekrar tıklayınca S (slide), ardından normal çalım gelir. İçe aktarılan TAB’da teknik işaretleri ve özgün süreler yorumlanmaz.</span><span lang="en">Use Q W E R T Y for duration, H P S B V M for techniques and N for normal playing. A applies the selected duration to every note. Ctrl+Z undoes the last action. Ctrl+S saves the open TAB. Entering a fret or using arrow keys previews the note. Download MIDI exports all pages in one file. K toggles the preview sound. Paste space-separated frets into any string. Move with the arrows. After 1 or 2, add a second digit or press Enter to advance. Imported TAB uses blocks of six rows, starting with string 1. Labels are optional. Selected tuning determines pitch. Frets 0–24 are read. Space toggles playback. Empty columns are eighth rests. The shortest duration controls the next onset. Click + between frets on one string for H (hammer-on) going up or P (pull-off) going down. Click again for S (slide), then normal. Imported technique marks and original timing are not interpreted.</span></span></p>
       <p><span class="nav-copy"><span lang="tr">Bir melodi birden fazla gama uyabilir. İlk, son ve tekrarlanan notalar sıralamayı etkiler. Akor önerileri tüm TAB’ın ortak notalarına dayanır, ölçü sırası değildir.</span><span lang="en">Several scales can fit. Starting, ending and repeated notes influence the ranking. Chords are ranked by shared notes across the TAB, not assigned to bars.</span></span></p></div>
     </details>
+    </div>
   </main>
   <div class="transport tab-player" role="group" aria-label="TAB">
     <label class="tab-tone"><span class="nav-copy"><span lang="tr">Gitar türü</span><span lang="en">Guitar type</span></span><select id="tab-tone"></select></label>
