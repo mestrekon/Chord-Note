@@ -6,10 +6,10 @@
   font-family:"Segoe UI Variable","Segoe UI",Arial,sans-serif;
   scroll-padding-block:22px 105px;
 }
-body {--wash:#175447;--tint:#81f8c1;background:var(--panel);padding:0 0 calc(var(--dock) + var(--player)) var(--sidebar)}
+body {--ridge:#082421;--wash:#175447;--tint:#81f8c1;background:var(--panel);padding:0 0 calc(var(--dock) + var(--player)) var(--sidebar)}
 .view-0,.view-1:has(.solo-transport:not([hidden])) {--player:82px}
-.view-1 {--wash:#502f76;--tint:#e0baff}
-.view-2 {--wash:#823c32;--tint:#ffd393}
+.view-1 {--ridge:#24153a;--wash:#502f76;--tint:#e0baff}
+.view-2 {--ridge:#391925;--wash:#823c32;--tint:#ffd393}
 main.shell,.site-footer.shell {width:100%}
 main.shell {padding:0}
 .site-footer.shell {padding-inline:clamp(16px,2vw,32px)}
@@ -280,7 +280,7 @@ h2 {font-weight:700;font-size:20px}
   .board-scale-controls {padding:9px}
 }
 
-.view-3 {--wash:#174c78;--tint:#94d6ff}
+.view-3 {--ridge:#0c243c;--wash:#174c78;--tint:#94d6ff}
 .midi-modes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;border:0;padding:0;margin:22px 0 0;min-width:0}
 .midi-modes legend {font-weight:600;margin-bottom:10px}
 .midi-modes label {display:flex;align-items:center;gap:12px;padding:16px;background:#111114;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:14px;cursor:pointer}
@@ -299,7 +299,7 @@ h2 {font-weight:700;font-size:20px}
   .destinations .nav-copy {max-width:100%}
 }
 
-.view-4 {--wash:#71364a;--tint:#ffcb9b}
+.view-4 {--ridge:#301526;--wash:#71364a;--tint:#ffcb9b}
 .view-4 .button-primary {background:var(--tint)}
 .view-4 :is(textarea,select,input:not([type=checkbox])) {display:block;background:#101013;border:1px solid #434349;color:white;padding:11px 14px;border-radius:10px;max-width:100%;margin-top:7px}
 .view-4 textarea {width:100%;resize:vertical;font:16px/1.6 Consolas,monospace;min-height:182px;white-space:pre}
@@ -336,10 +336,10 @@ h2 {font-weight:700;font-size:20px}
   position:absolute;inset:0;width:100%;height:120%;object-fit:cover;object-position:80% 50%;
   transform:translateY(calc(-16% * var(--shade,0)));
 }
-.sleeve::after {
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(95deg,#080e18f5,#0b101acf 31%,#0b101a00 67%),
-             linear-gradient(0deg,#05071372,transparent 35%);
+/* Match the bottom edge to the front mountain and the open guide. */
+.sleeve::before {
+  content:"";position:absolute;inset:auto 0 0;height:6%;z-index:1;
+  background:linear-gradient(transparent,var(--ridge));
 }
 .cover-copy {transform:translateY(calc(-42px * var(--shade,0)))}
 .read-guide {
@@ -358,10 +358,15 @@ h2 {font-weight:700;font-size:20px}
   .read-guide {height:calc(48px + var(--extra));padding-top:var(--extra);transition:height .34s ease,padding-top .34s ease}
 }
 @media (max-width:900px) {
-  .sleeve::after {background:linear-gradient(95deg,#080e18f2,#0b101ab5 42%,transparent 79%),linear-gradient(0deg,#080c1577,transparent 45%)}
+  .sleeve::after {
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(95deg,#080e18ae,#0b101a77 42%,transparent 79%);
+    mask-image:linear-gradient(#000 58%,transparent 82%);
+  }
 }
 @media (max-width:520px) {
   .sleeve img {object-position:84% 50%}
+  .sleeve::after {mask-image:linear-gradient(#000 68%,transparent 84%)}
   .view-2 .sleeve img {object-position:91% 50%}
   .sleeve::after {background:linear-gradient(0deg,#070b15ed 5%,#070b1599 53%,#070b1500 91%),linear-gradient(90deg,#080b154d,transparent)}
 }
@@ -379,14 +384,14 @@ h2 {font-weight:700;font-size:20px}
   .guide-fold {transition:none}
 }
 #field-guide {
-  --paper:#f7f3e9;--ink:#181a1c;--rule:#181a1c44;
+  --ink:#fffaf1;--rule:#ffffff36;
   min-height:0;min-width:0;overflow:clip;
-  background:var(--paper);color:var(--ink);color-scheme:light;
+  background:var(--ridge);color:var(--ink);color-scheme:dark;
   font:16px/1.58 "Segoe UI",Arial,sans-serif;text-align:left;
 }
 #field-guide header {
   position:sticky;top:0;z-index:2;display:flex;gap:18px;align-items:center;
-  background:var(--ink);color:var(--paper);padding:6px 4%;
+  background:var(--ridge);border-bottom:1px solid var(--rule);padding:6px 4%;
 }
 #field-guide header strong {font-size:20px;letter-spacing:-.055em}
 #field-guide header span {color:var(--tint);letter-spacing:.1em;font-size:11px;text-transform:uppercase}
@@ -395,19 +400,19 @@ h2 {font-weight:700;font-size:20px}
 #field-guide article {max-width:1120px;margin:auto;padding:clamp(28px,4vw,60px) 5%}
 #field-guide h2,#field-guide h3,#field-guide p,#field-guide figure {margin:0;color:inherit}
 #field-guide h2 {font:700 clamp(38px,6vw,78px)/1 Georgia,serif;letter-spacing:-.055em;text-wrap:balance}
-#field-guide em {font-weight:400;color:var(--wash)}
+#field-guide em {font-weight:400;color:var(--tint)}
 #field-guide .standfirst {font:italic clamp(19px,2.2vw,26px)/1.32 Georgia,serif;max-width:54ch;margin:20px 0 32px}
 #field-guide .spread {display:grid;grid-template-columns:2fr 3fr;gap:5%;align-items:center;border-top:1px solid var(--rule);padding:30px 0}
 #field-guide .spread:nth-of-type(even) {grid-template-columns:3fr 2fr}
 #field-guide .spread:nth-of-type(even) figure {grid-column:1;grid-row:1}
-#field-guide .folio {font:italic 28px Georgia,serif;color:var(--wash)}
+#field-guide .folio {font:italic 28px Georgia,serif;color:var(--tint)}
 #field-guide h3 {font-size:24px;line-height:1.15;letter-spacing:-.04em;margin:6px 0 12px}
 #field-guide .plate,#field-guide img {display:block;width:100%;height:auto;cursor:zoom-in}
 #field-guide .spread.zoomed {display:block}
 #field-guide .zoomed figure {margin-top:20px;overflow:auto}
 #field-guide .zoomed img {min-width:670px;cursor:zoom-out}
 #field-guide figcaption {font:italic 15px/1.4 Georgia,serif;margin-top:9px}
-#field-guide aside {padding:22px 5%;border-left:5px solid var(--wash);background:color-mix(in srgb,var(--tint) 24%,var(--paper))}
+#field-guide aside {padding:22px 5%;border-left:5px solid var(--tint);background:color-mix(in srgb,var(--tint) 10%,var(--ridge))}
 #field-guide aside strong {font:italic 700 23px Georgia,serif;display:block;margin-bottom:6px}
 #field-guide .practice {margin-top:24px;font-weight:700;border-bottom:2px solid var(--ink);padding:6px 0}
 @media(max-width:700px) {

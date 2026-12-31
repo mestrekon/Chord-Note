@@ -6,12 +6,18 @@
     <linearGradient id="sun" x2="0" y2="1">
       <stop stop-color="#fff4bb"/><stop offset="1" stop-color="#ffd27e"/>
     </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#080e18" stop-opacity=".91"/>
+      <stop offset=".44" stop-color="#0b101a" stop-opacity=".66"/>
+      <stop offset=".69" stop-color="#0b101a" stop-opacity="0"/>
+    </linearGradient>
   </defs>
   <path fill="url(#sky)" d="M0 0H1600V540H0Z"/>
   <circle cx="1190" cy="234" r="177" fill="url(#sun)"/>
   <path fill="#286e63" d="M0 300L293 220 460 317 661 238 710 247 824 172 872 214 895 221 941 267 1030 310 1090 292 1200 352 1314 261 1348 273 1430 199 1484 237 1514 221 1600 158V540H0Z"/>
   <path fill="#114940" d="M0 284L329 343 520 243 628 308 693 287 810 345 901 284 947 312 1002 335 1130 392 1292 326 1370 360 1492 275 1540 282 1600 242V540H0Z"/>
-  <path fill="#0a302d" d="M0 315L347 402 602 343 725 372 853 336 986 395 1070 427 1200 462 1324 389 1492 332 1600 355V540H0Z"/>
+  <path fill="url(#shade)" d="M0 0H1600V540H0Z"/>
+  <path fill="#082421" d="M0 315L347 402 602 343 725 372 853 336 986 395 1070 403 1200 418 1324 389 1492 332 1600 355V540H0Z"/>
   <g fill="#050e15" transform="translate(1080 290) rotate(-32) scale(.87)">
     <path d="M-167 0C-167-117-68-168 18-116C73-82 87-118 142-104C239-79 227 80 142 104C87 118 73 82 18 116C-68 168-167 117-167 0Z"/>
     <path d="M130-20H419L440-31H533V31H440L419 20H130Z"/>
