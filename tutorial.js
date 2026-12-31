@@ -54,25 +54,15 @@ const lessons = {
 };
   const trigger = document.querySelector(".read-guide");
   const page = trigger.dataset.lesson;
-  const number = "0" + (Object.keys(lessons).indexOf(page) + 1);
   const guide = document.getElementById("field-guide");
   const fold = guide.parentElement;
-  const sheet = document.querySelector(".work-sheet");
 
-  function toggle(open, practice = false) {
+  function toggle(open) {
     if (open && guide.lang !== document.documentElement.lang) build();
     trigger.setAttribute("aria-expanded", String(open));
     guide.inert = !open;
     fold.classList.toggle("expanded", open);
-    if (open) return;
-
-    // A distant close must not leave the reader stranded below the workspace.
-    if (practice) {
-      fold.getAnimations().forEach(animation => animation.finish());
-      sheet.scrollIntoView({block:"start"});
-      sheet.tabIndex = -1;
-      sheet.focus({preventScroll:true});
-    } else {
+    if (!open) {
       trigger.focus({preventScroll:true});
       if (fold.getBoundingClientRect().top < 48) trigger.closest("section").scrollIntoView({block:"start"});
     }
@@ -81,8 +71,8 @@ const lessons = {
   function build() {
     const en = document.documentElement.lang === "en";
     const lang = en ? "en" : "tr";
-    const [section, title, accent, lead, first, second, tip] = lessons[page][lang];
-    const close = en ? "Close guide" : "Rehberi kapat";
+    const [, title, accent, lead, first, second, tip] = lessons[page][lang];
+
     const spread = ([heading, body, caption], i) => `
       <section class="spread">
         <div><span class="folio">0${i}</span><h3>${heading}</h3><p>${body}</p></div>
@@ -97,18 +87,12 @@ const lessons = {
     guide.lang = lang;
     guide.setAttribute("aria-labelledby", "lesson-title");
     guide.innerHTML = `
-      <header><strong>Chord Note</strong><span>${section} / ${number}</span>
-        <button type="button" class="dismiss" aria-label="${close}">×</button>
-      </header>
       <article>
         <h2 id="lesson-title">${title} <em>${accent}</em></h2>
         <p class="standfirst">${lead}</p>
         ${spread(first, 1)}${spread(second, 2)}
         <aside><strong>${en ? 'Try this' : 'Bir de bunu dene'}</strong><p>${tip}</p></aside>
-        <button type="button" class="practice">${en ? "Back to workspace" : "Çalışma alanına geç"} ↓</button>
       </article>`;
-    guide.querySelector(".dismiss").onclick = () => toggle(false);
-    guide.querySelector(".practice").onclick = () => toggle(false, true);
     for (const plate of guide.querySelectorAll(".plate")) {
       plate.onclick = () => {
         const larger = plate.getAttribute("aria-expanded") !== "true";

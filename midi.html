@@ -11,9 +11,9 @@
   <link rel="stylesheet" href="./style.css?v=chord1">
   <script src="./chords.js?v=0.8.0" defer></script>
   <script src="./library.js?v=slide1" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=ridge1">
-  <script src="./studio-shell.js?v=fold1" defer></script>
-  <script src="./tutorial.js?v=fold1" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=layer1">
+  <script src="./studio-shell.js?v=layer1" defer></script>
+  <script src="./tutorial.js?v=layer1" defer></script>
   <script src="./midi.js?v=1" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
 </head>
@@ -46,19 +46,21 @@
     <div class="header-meta"><span class="version">v0.8.0 · MIDI</span><div class="segmented language-switch" role="group" aria-label="Dil / Language"><button type="button" data-language="tr" aria-pressed="true">TR</button><button type="button" data-language="en" aria-pressed="false">EN</button></div></div>
   </header>
   <main class="shell song-workspace">
-    <section class="song-intro">
-      <div class="sleeve" aria-hidden="true"><img src="./cover-keys.svg?v=ridge1" alt=""></div>
-      <div class="cover-copy"><p class="eyebrow"><span class="nav-copy"><span lang="tr">SES → MIDI</span><span lang="en">AUDIO → MIDI</span></span></p>
-        <h1><span class="nav-copy"><span lang="tr">Kaydı notalara dönüştür.</span><span lang="en">Turn recordings into notes.</span></span></h1>
-        <p class="intro-copy"><span class="nav-copy"><span lang="tr">Ses veya videondaki notaları çıkar ve müzik programında düzenle.</span><span lang="en">Extract notes from audio or video and edit them in your music software.</span></span></p>
+    <div class="back-page">
+      <section class="song-intro">
+        <div class="sleeve" aria-hidden="true"><img src="./cover-keys.svg?v=ridge1" alt=""></div>
+        <div class="cover-copy"><p class="eyebrow"><span class="nav-copy"><span lang="tr">SES → MIDI</span><span lang="en">AUDIO → MIDI</span></span></p>
+          <h1><span class="nav-copy"><span lang="tr">Kaydı notalara dönüştür.</span><span lang="en">Turn recordings into notes.</span></span></h1>
+          <p class="intro-copy"><span class="nav-copy"><span lang="tr">Ses veya videondaki notaları çıkar ve müzik programında düzenle.</span><span lang="en">Extract notes from audio or video and edit them in your music software.</span></span></p>
+        </div>
+        <button class="read-guide" type="button" data-lesson="midi" aria-expanded="false" aria-controls="field-guide">
+          <span class="nav-copy"><span lang="tr">Sayfa rehberi</span><span lang="en">Page guide</span></span>
+          <svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l13 11L29 3"/></svg>
+        </button>
+      </section>
+      <div class="guide-fold">
+        <section id="field-guide" inert></section>
       </div>
-      <button class="read-guide" type="button" data-lesson="midi" aria-expanded="false" aria-controls="field-guide">
-        <span class="nav-copy"><span lang="tr">Sayfa rehberi</span><span lang="en">Page guide</span></span>
-        <svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l13 11L29 3"/></svg>
-      </button>
-    </section>
-    <div class="guide-fold">
-      <section id="field-guide" inert></section>
     </div>
     <div class="work-sheet">
     <form class="panel song-form" id="convert">

@@ -25,7 +25,7 @@ main.shell > .saved-library {margin-top:0;border:0;border-radius:0}
   margin-top:0;border-top:1px solid var(--line)
 }
 @media (prefers-reduced-motion: reduce), print {
-  main.shell > :is(.intro,.song-intro) {position:relative}
+  main.shell > .back-page {position:relative;top:auto}
   .work-sheet {min-height:0}
 }
 .site-header.shell {
@@ -65,13 +65,18 @@ html:lang(en) .nav-copy [lang=tr],html:lang(tr) .nav-copy [lang=en] {display:non
 .segmented button {border-radius:22px}
 .segmented button[aria-pressed=true] {background:#353539}
 .intro,.song-intro {
-  position:sticky;top:0;isolation:isolate;display:flex;align-items:center;
+  position:relative;isolation:isolate;display:flex;align-items:center;
   --extra:0px;min-height:calc(clamp(288px,36svh,440px) + var(--extra));max-width:none;margin:0;
   padding:clamp(32px,4vw,72px);padding-bottom:calc(clamp(52px,4vw,72px) + var(--extra));overflow:hidden;
   background:linear-gradient(110deg,#0b1018,color-mix(in srgb,var(--wash) 68%,#101012) 80%);
 }
 .sleeve {position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.intro::after,.song-intro::after {
+/* Scroll the entire guide before the workspace slides over it. */
+.back-page {
+  position:sticky;background:var(--ridge);
+  top:min(0px,calc(100dvh - var(--dock) - var(--player) - var(--page-height,0px)));
+}
+.back-page::after {
   content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--shade,0);
   background:linear-gradient(#04050baa,#04050bf5);
 }
@@ -351,10 +356,10 @@ h2 {font-weight:700;font-size:20px}
 .read-guide:hover svg,.read-guide:focus-visible svg {transform:translateY(3px);color:var(--tint)}
 .read-guide:focus-visible {outline:2px solid white;outline-offset:-4px}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  main > :is(.intro,.song-intro) {
+  .back-page > :is(.intro,.song-intro) {
     transition:padding-bottom .34s ease,min-height .34s ease;
   }
-  main > :is(.intro,.song-intro):hover {--extra:30px}
+  .back-page > :is(.intro,.song-intro):hover {--extra:30px}
   .read-guide {height:calc(48px + var(--extra));padding-top:var(--extra);transition:height .34s ease,padding-top .34s ease}
 }
 @media (max-width:900px) {
@@ -379,25 +384,17 @@ h2 {font-weight:700;font-size:20px}
 }
 .guide-fold.expanded {grid-template-rows:1fr}
 .read-guide[aria-expanded=true] svg {transform:rotate(180deg)}
-.work-sheet:focus {outline:none}
 @media(prefers-reduced-motion:reduce) {
   .guide-fold {transition:none}
 }
 #field-guide {
   --ink:#fffaf1;--rule:#ffffff36;
   min-height:0;min-width:0;overflow:clip;
-  background:var(--ridge);color:var(--ink);color-scheme:dark;
+  color:var(--ink);color-scheme:dark;
   font:16px/1.58 "Segoe UI",Arial,sans-serif;text-align:left;
 }
-#field-guide header {
-  position:sticky;top:0;z-index:2;display:flex;gap:18px;align-items:center;
-  background:var(--ridge);border-bottom:1px solid var(--rule);padding:6px 4%;
-}
-#field-guide header strong {font-size:20px;letter-spacing:-.055em}
-#field-guide header span {color:var(--tint);letter-spacing:.1em;font-size:11px;text-transform:uppercase}
 #field-guide button {background:none;border:none;color:inherit;cursor:pointer;padding:0}
-#field-guide .dismiss {font:32px/1 Arial;margin-left:auto;min-width:44px;height:44px}
-#field-guide article {max-width:1120px;margin:auto;padding:clamp(28px,4vw,60px) 5%}
+#field-guide article {max-width:1120px;margin:auto;padding:clamp(18px,2.5vw,36px) 5% clamp(32px,5vw,72px)}
 #field-guide h2,#field-guide h3,#field-guide p,#field-guide figure {margin:0;color:inherit}
 #field-guide h2 {font:700 clamp(38px,6vw,78px)/1 Georgia,serif;letter-spacing:-.055em;text-wrap:balance}
 #field-guide em {font-weight:400;color:var(--tint)}
@@ -414,11 +411,7 @@ h2 {font-weight:700;font-size:20px}
 #field-guide figcaption {font:italic 15px/1.4 Georgia,serif;margin-top:9px}
 #field-guide aside {padding:22px 5%;border-left:5px solid var(--tint);background:color-mix(in srgb,var(--tint) 10%,var(--ridge))}
 #field-guide aside strong {font:italic 700 23px Georgia,serif;display:block;margin-bottom:6px}
-#field-guide .practice {margin-top:24px;font-weight:700;border-bottom:2px solid var(--ink);padding:6px 0}
 @media(max-width:700px) {
-  #field-guide header {gap:10px}
-  #field-guide header strong {font-size:16px}
-  #field-guide header span {font-size:10px;letter-spacing:.04em}
   #field-guide article {padding:26px 20px}
   #field-guide .spread {display:block;padding:22px 0}
   #field-guide figure {margin-top:16px}

@@ -7,16 +7,16 @@
       if (panel?.tagName==="DETAILS") panel.open=true;
     });
   }
-  // The sticky cover darkens in proportion to the area hidden by the sheet.
-  const cover = document.querySelector("main > :is(.intro, .song-intro)");
-  const foreground = document.querySelector(".guide-fold");
+  // Treat the art and the lesson as a single layer behind the workspace.
+  const cover = document.querySelector(".back-page");
+  const foreground = document.querySelector(".work-sheet");
   if (cover && foreground) {
     let frame = 0, previous = "";
     function shadeCover() {
       frame = 0;
       const bounds = cover.getBoundingClientRect();
       const overlap = bounds.bottom - foreground.getBoundingClientRect().top;
-      const fraction = Math.max(0, Math.min(1, overlap / (bounds.height || 1)));
+      const fraction = Math.max(0, Math.min(1, overlap / Math.max(1, Math.min(bounds.height, innerHeight))));
       const shade = fraction.toFixed(3);
       if (shade !== previous) {
         cover.style.setProperty("--shade", shade);
@@ -29,7 +29,10 @@
     window.addEventListener("scroll", updateCover, {passive:true});
     window.addEventListener("pageshow", updateCover);
     window.addEventListener("resize", updateCover);
-    new ResizeObserver(updateCover).observe(cover);
+    new ResizeObserver(([entry]) => {
+      cover.style.setProperty("--page-height", entry.contentRect.height + "px");
+      updateCover();
+    }).observe(cover);
     shadeCover();
   }
   if (!find("audio-controls")) return;
