@@ -39,21 +39,46 @@
     target.classList.remove("entering");
   }
 
-  // Reuse the five strokes of the header waveform as individual equalizer bars.
-  icon.querySelectorAll("path").forEach((bar, i) => {
-    bar.animate([.18, 1, .42, 1].map(value => ({ transform: "scaleY(" + value + ")" })),
-      { duration: 640, delay: 50 + 52 * i, easing: "ease-in-out", fill: "backwards" });
+  // Two changing fingerings, then the open C major shape from the header.
+  const fingers = [...icon.querySelectorAll(".chord-dots circle")];
+  let previous = [];
+  for (let round = 0; round < 2; round++) {
+    const strings = [0, 1, 2, 3, 4, 5];
+    const positions = [];
+    fingers.forEach((finger, i) => {
+      const choices = strings.filter(string => string !== previous[i] && !positions.includes(string));
+      const string = choices[Math.floor(Math.random() * choices.length)];
+      positions.push(string);
+      const dot = finger.cloneNode(false);
+      dot.setAttribute("cx", 6.5 + 7 * string);
+      dot.setAttribute("cy", 13.5 + 11 * i);
+      finger.parentNode.append(dot);
+      dot.animate([
+        { transform: "scale(.3)", opacity: 0 },
+        { transform: "scale(1.14)", opacity: 1, offset: .32 },
+        { transform: "scale(1)", opacity: 1, offset: .72 },
+        { transform: "scale(.5)", opacity: 0 }
+      ], { delay: 125 + round * 355 + i * 46, duration: 335, fill: "both" });
+    });
+    previous = positions;
+  }
+  fingers.forEach((finger, i) => {
+    finger.animate([
+      { transform: "scale(.3)", opacity: 0 },
+      { transform: "scale(1.16)", opacity: 1, offset: .6 },
+      { transform: "scale(1)", opacity: 1 }
+    ], { delay: 855 + i * 55, duration: 190, fill: "backwards" });
   });
   icon.animate([{ transform: "scale(.55)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }],
     { duration: 370, easing: "cubic-bezier(.2,.9,.3,1.16)" });
   title.animate([{ opacity: 0, transform: "translateX(-.3em)" }, { opacity: 1, transform: "none" }],
     { duration: 420, delay: 130, easing: "ease-out", fill: "backwards" });
-  shade.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 1, offset: .58 },
-    { opacity: 0, transform: "scale(1.12)" }], { duration: 1450, fill: "forwards" });
+  shade.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 1, offset: .68 },
+    { opacity: 0, transform: "scale(1.12)" }], { duration: 1850, fill: "forwards" });
   const flight = logo.animate([
     { transform: "none" },
     { transform: "translate(" + dx + "px," + dy + "px) scale(" + width / start.width + ")" }
-  ], { delay: 850, duration: 600, easing: ease, fill: "forwards" });
+  ], { delay: 1250, duration: 600, easing: ease, fill: "forwards" });
   target.classList.add("entering");
   flight.onfinish = flight.oncancel = finish;
   for (const event of ["pointerdown", "keydown", "resize", "scroll", "pagehide"]) {

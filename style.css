@@ -53,7 +53,7 @@ h2 { font-size: 1.125rem; font-weight: 600; letter-spacing: -.025em; }
   position: relative; padding: 0; gap: var(--intro-gap); font-size: var(--intro-size);
 }
 .brand-intro .brand-mark { width: var(--intro-mark); height: var(--intro-mark); }
-.brand-intro .brand-mark path { transform-box: fill-box; transform-origin: center; }
+.brand-intro .chord-dots circle { transform-box: fill-box; transform-origin: center; }
 .brand.entering { visibility: hidden; }
 .page-switch { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px; color: var(--accent); background: #18251c; text-decoration: none; }
 .page-switch:hover { border-color: var(--accent); background: #2c4027; }
