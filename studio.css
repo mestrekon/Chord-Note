@@ -68,13 +68,12 @@ html:lang(en) .nav-copy [lang=tr],html:lang(tr) .nav-copy [lang=en] {display:non
   position:sticky;top:0;isolation:isolate;display:flex;align-items:center;
   min-height:clamp(288px,36svh,440px);max-width:none;margin:0;
   padding:clamp(32px,4vw,72px);overflow:hidden;
-  background:linear-gradient(110deg,#0b1018,var(--wash) 65%);
+  background:linear-gradient(110deg,#0b1018,color-mix(in srgb,var(--wash) 68%,#101012) 80%);
 }
 .sleeve {position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .sleeve img {
-  position:absolute;right:0;top:50%;transform:translateY(-50%);
-  width:68%;height:100%;object-fit:cover;object-position:78% center;
-  mask-image:linear-gradient(90deg,transparent 0%,#0003 31%,#000 61%);
+  position:absolute;right:2%;top:50%;transform:translateY(-50%);
+  width:43%;height:100%;object-fit:contain;
 }
 .intro::after,.song-intro::after {
   content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--shade,0);
@@ -243,8 +242,8 @@ h2 {font-weight:700;font-size:20px}
 }
 @media (max-width:700px) {
   .intro,.song-intro {min-height:clamp(244px,33svh,320px);padding:26px 20px}
-  .sleeve img {width:100%;height:100%;object-position:78% center;mask-image:linear-gradient(100deg,transparent 10%,#0003 55%,#000 85%)}
-  .cover-copy {width:65%}
+  .sleeve img {width:47%;right:-5%}
+  .cover-copy {width:60%}
   .cover-copy h1 {font-size:clamp(29px,6.2vw,38px)}
   .cover-copy .eyebrow {font-size:10px;margin-bottom:8px}
   .cover-copy .intro-copy {font-size:14px;margin-top:12px}
@@ -266,9 +265,8 @@ h2 {font-weight:700;font-size:20px}
   .display-controls {margin-left:0}
 }
 @media(max-width:520px){
-  .intro,.song-intro {padding:22px 16px;align-items:flex-end;min-height:clamp(248px,34svh,320px)}
-  .sleeve img {top:0;transform:none;height:88%;object-position:85% center;mask-image:linear-gradient(90deg,#0001,#000 90%)}
-  .sleeve::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b1018 13%,#0b101899 48%,transparent 85%)}
+  .intro,.song-intro {padding:130px 18px 22px;align-items:flex-end;min-height:clamp(256px,34svh,320px)}
+  .sleeve img {top:0;right:0;width:58%;height:142px;transform:none;object-position:right top}
   .cover-copy {width:100%}
   .cover-copy h1 {max-width:82%;font-size:clamp(28px,7.8vw,36px)}
   .cover-copy .intro-copy {font-size:13px;margin-top:9px}
