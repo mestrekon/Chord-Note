@@ -65,23 +65,25 @@ html:lang(en) .nav-copy [lang=tr],html:lang(tr) .nav-copy [lang=en] {display:non
 .segmented button {border-radius:22px}
 .segmented button[aria-pressed=true] {background:#353539}
 .intro,.song-intro {
-  --cover-pad:clamp(20px,2vw,32px);
-  position:sticky;top:0;isolation:isolate;display:flex;align-items:center;flex-direction:row;justify-content:flex-start;
-  gap:clamp(22px,3vw,44px);max-width:none;margin:0;padding:var(--cover-pad);
-  background:linear-gradient(108deg,var(--wash),#141418 100%);
-  overflow:hidden;
+  position:sticky;top:0;isolation:isolate;display:flex;align-items:center;
+  min-height:clamp(288px,36svh,440px);max-width:none;margin:0;
+  padding:clamp(32px,4vw,72px);overflow:hidden;
+  background:linear-gradient(110deg,#0b1018,var(--wash) 65%);
+}
+.sleeve {position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.sleeve img {
+  position:absolute;right:0;top:50%;transform:translateY(-50%);
+  width:68%;height:100%;object-fit:cover;object-position:78% center;
+  mask-image:linear-gradient(90deg,transparent 0%,#0003 31%,#000 61%);
 }
 .intro::after,.song-intro::after {
-  content:"";position:absolute;inset:0 0 0 auto;width:44%;z-index:-1;
-  background:repeating-radial-gradient(ellipse 65% 120% at 97% 150%,transparent 0 8px,var(--tint) 9px,transparent 10px 14px);
-  mask-image:linear-gradient(100deg,transparent 10%,#000);opacity:.22;
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--shade,0);
+  background:linear-gradient(#04050baa,#04050bf5);
 }
-.sleeve {width:clamp(130px,min(12vw,16vh),184px);flex:none;position:relative;filter:drop-shadow(0 9px 14px #0005)}
-.sleeve img {display:block;width:100%;aspect-ratio:1;border-radius:8px}
-.cover-copy {min-width:0}
-.cover-copy .eyebrow {color:var(--tint);font-size:11px;letter-spacing:.145em;font-weight:700;margin-bottom:7px}
-.cover-copy h1 {font-size:clamp(32px,3.75vw,61px);line-height:1.09;font-weight:800;letter-spacing:-.048em;text-wrap:balance}
-.cover-copy .intro-copy {font-size:15px;color:#eeeef1;max-width:650px}
+.cover-copy {min-width:0;width:57%;text-shadow:0 2px 18px #0005}
+.cover-copy .eyebrow {color:var(--tint);font-size:12px;letter-spacing:.15em;font-weight:700;margin-bottom:12px}
+.cover-copy h1 {font-size:clamp(36px,4.1vw,78px);line-height:1.04;font-weight:800;letter-spacing:-.048em;text-wrap:balance}
+.cover-copy .intro-copy {font-size:clamp(15px,1.12vw,19px);color:#f2f2f5;max-width:58ch;margin-top:16px}
 .song-intro .quiet-tag {margin-top:12px;color:var(--tint);border-color:#ffffff3d;border-radius:18px}
 .panel {border:1px solid #ffffff0d}
 h2 {font-weight:700;font-size:20px}
@@ -240,11 +242,12 @@ h2 {font-weight:700;font-size:20px}
   .destinations .library-count {display:none}
 }
 @media (max-width:700px) {
-  .intro,.song-intro {gap:16px;align-items:center;--cover-pad:18px}
-  .sleeve {width:92px}
-  .cover-copy h1 {font-size:clamp(24px,5.6vw,33px)}
-  .cover-copy .eyebrow {font-size:10px;margin-bottom:5px}
-  .cover-copy .intro-copy {font-size:13px;margin-top:7px}
+  .intro,.song-intro {min-height:clamp(244px,33svh,320px);padding:26px 20px}
+  .sleeve img {width:100%;height:100%;object-position:78% center;mask-image:linear-gradient(100deg,transparent 10%,#0003 55%,#000 85%)}
+  .cover-copy {width:65%}
+  .cover-copy h1 {font-size:clamp(29px,6.2vw,38px)}
+  .cover-copy .eyebrow {font-size:10px;margin-bottom:8px}
+  .cover-copy .intro-copy {font-size:14px;margin-top:12px}
   .workspace-toolbar,.tuning-info,.board-instruction,.sound-help {padding-inline:16px}
   .workspace-toolbar {gap:12px}
   .workspace-toolbar .tone-picker,.workspace-toolbar .tuning {flex:1 1 168px;min-width:0}
@@ -263,12 +266,12 @@ h2 {font-weight:700;font-size:20px}
   .display-controls {margin-left:0}
 }
 @media(max-width:520px){
-  .intro,.song-intro {display:grid;grid-template-columns:80px 1fr;gap:12px;--cover-pad:16px}
-  .cover-copy {display:contents}
-  .cover-copy .eyebrow {grid-area:1/2;align-self:end;letter-spacing:.1em}
-  .cover-copy h1 {grid-area:2/2;align-self:start}
-  .cover-copy .intro-copy,.cover-copy .quiet-tag {grid-column:1/-1;margin:0;justify-self:start}
-  .sleeve {width:80px;grid-area:1/1/3}
+  .intro,.song-intro {padding:22px 16px;align-items:flex-end;min-height:clamp(248px,34svh,320px)}
+  .sleeve img {top:0;transform:none;height:88%;object-position:85% center;mask-image:linear-gradient(90deg,#0001,#000 90%)}
+  .sleeve::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b1018 13%,#0b101899 48%,transparent 85%)}
+  .cover-copy {width:100%}
+  .cover-copy h1 {max-width:82%;font-size:clamp(28px,7.8vw,36px)}
+  .cover-copy .intro-copy {font-size:13px;margin-top:9px}
   .workspace-toolbar .tone-picker,.workspace-toolbar .tuning {flex:1 1 120px}
   .workspace-toolbar select,.board-scale-trigger {font-size:13px;padding-left:8px}
   .board-instruction,.tuning-hint,.sound-help p {font-size:12px}
@@ -281,9 +284,6 @@ h2 {font-weight:700;font-size:20px}
 }
 @media(max-width:380px){
   .brand {font-size:18px}
-  .sleeve {width:64px}
-  .intro,.song-intro {grid-template-columns:64px 1fr;gap:9px}
-  .cover-copy h1 {font-size:22px}
   .workspace-toolbar .section-heading {flex-wrap:wrap}
   .board-scale-controls {padding:9px}
 }
@@ -331,7 +331,7 @@ h2 {font-weight:700;font-size:20px}
  .destinations > :is(.button,.page-switch) {font-size:10px;gap:3px}
  .destinations .nav-copy {line-height:1.1}
  .destinations > :last-child > span:not(.library-count) {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- .destinations > :last-child::after {content:"KayÄ±tlar"}
+ .destinations > :last-child::after {content:"KayÃ„Â±tlar"}
  html:lang(en) .destinations > :last-child::after {content:"Saved"}
  .tab-controls .button {width:100%}
  .view-4 textarea {font-size:14px}
