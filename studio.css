@@ -368,15 +368,22 @@ h2 {font-weight:700;font-size:20px}
 @media (prefers-reduced-motion:reduce) {
   .sleeve img,.cover-copy,.read-guide:hover svg {transform:none}
 }
-html:has(#field-guide[open]) {overflow:hidden}
+.guide-fold {
+  position:relative;display:grid;grid-template-rows:0fr;
+  transition:grid-template-rows .45s cubic-bezier(.25,.7,.25,1);
+}
+.guide-fold.expanded {grid-template-rows:1fr}
+.read-guide[aria-expanded=true] svg {transform:rotate(180deg)}
+.work-sheet:focus {outline:none}
+@media(prefers-reduced-motion:reduce) {
+  .guide-fold {transition:none}
+}
 #field-guide {
   --paper:#f7f3e9;--ink:#181a1c;--rule:#181a1c44;
-  width:min(1040px,95vw);height:auto;max-height:90vh;max-height:90dvh;
-  padding:0;border:0;margin:auto;overscroll-behavior:contain;
+  min-height:0;min-width:0;overflow:clip;
   background:var(--paper);color:var(--ink);color-scheme:light;
   font:16px/1.58 "Segoe UI",Arial,sans-serif;text-align:left;
 }
-#field-guide::backdrop {background:#04050adc}
 #field-guide header {
   position:sticky;top:0;z-index:2;display:flex;gap:18px;align-items:center;
   background:var(--ink);color:var(--paper);padding:6px 4%;
@@ -385,7 +392,7 @@ html:has(#field-guide[open]) {overflow:hidden}
 #field-guide header span {color:var(--tint);letter-spacing:.1em;font-size:11px;text-transform:uppercase}
 #field-guide button {background:none;border:none;color:inherit;cursor:pointer;padding:0}
 #field-guide .dismiss {font:32px/1 Arial;margin-left:auto;min-width:44px;height:44px}
-#field-guide article {padding:4% 6% 6%}
+#field-guide article {max-width:1120px;margin:auto;padding:clamp(28px,4vw,60px) 5%}
 #field-guide h2,#field-guide h3,#field-guide p,#field-guide figure {margin:0;color:inherit}
 #field-guide h2 {font:700 clamp(38px,6vw,78px)/1 Georgia,serif;letter-spacing:-.055em;text-wrap:balance}
 #field-guide em {font-weight:400;color:var(--wash)}
@@ -404,7 +411,6 @@ html:has(#field-guide[open]) {overflow:hidden}
 #field-guide aside strong {font:italic 700 23px Georgia,serif;display:block;margin-bottom:6px}
 #field-guide .practice {margin-top:24px;font-weight:700;border-bottom:2px solid var(--ink);padding:6px 0}
 @media(max-width:700px) {
-  #field-guide {width:100%;max-width:none;max-height:100dvh}
   #field-guide header {gap:10px}
   #field-guide header strong {font-size:16px}
   #field-guide header span {font-size:10px;letter-spacing:.04em}

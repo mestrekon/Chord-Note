@@ -55,10 +55,28 @@ const lessons = {
   const trigger = document.querySelector(".read-guide");
   const page = trigger.dataset.lesson;
   const number = "0" + (Object.keys(lessons).indexOf(page) + 1);
-  const dialog = document.createElement("dialog");
-  dialog.id = "field-guide";
-  dialog.setAttribute("aria-labelledby", "lesson-title");
-  document.body.append(dialog);
+  const guide = document.getElementById("field-guide");
+  const fold = guide.parentElement;
+  const sheet = document.querySelector(".work-sheet");
+
+  function toggle(open, practice = false) {
+    if (open && guide.lang !== document.documentElement.lang) build();
+    trigger.setAttribute("aria-expanded", String(open));
+    guide.inert = !open;
+    fold.classList.toggle("expanded", open);
+    if (open) return;
+
+    // A distant close must not leave the reader stranded below the workspace.
+    if (practice) {
+      fold.getAnimations().forEach(animation => animation.finish());
+      sheet.scrollIntoView({block:"start"});
+      sheet.tabIndex = -1;
+      sheet.focus({preventScroll:true});
+    } else {
+      trigger.focus({preventScroll:true});
+      if (fold.getBoundingClientRect().top < 48) trigger.closest("section").scrollIntoView({block:"start"});
+    }
+  }
 
   function build() {
     const en = document.documentElement.lang === "en";
@@ -76,9 +94,11 @@ const lessons = {
         </figure>
       </section>`;
     // All copy is local and the page key comes from the static header.
-    dialog.innerHTML = `
+    guide.lang = lang;
+    guide.setAttribute("aria-labelledby", "lesson-title");
+    guide.innerHTML = `
       <header><strong>Chord Note</strong><span>${section} / ${number}</span>
-        <button type="button" autofocus class="dismiss" aria-label="${close}">×</button>
+        <button type="button" class="dismiss" aria-label="${close}">×</button>
       </header>
       <article>
         <h2 id="lesson-title">${title} <em>${accent}</em></h2>
@@ -87,12 +107,9 @@ const lessons = {
         <aside><strong>${en ? 'Try this' : 'Bir de bunu dene'}</strong><p>${tip}</p></aside>
         <button type="button" class="practice">${en ? "Back to workspace" : "Çalışma alanına geç"} ↓</button>
       </article>`;
-    dialog.querySelector(".dismiss").onclick = () => dialog.close();
-    dialog.querySelector(".practice").onclick = () => {
-      dialog.close();
-      document.querySelector(".work-sheet").scrollIntoView({block:"start"});
-    };
-    for (const plate of dialog.querySelectorAll(".plate")) {
+    guide.querySelector(".dismiss").onclick = () => toggle(false);
+    guide.querySelector(".practice").onclick = () => toggle(false, true);
+    for (const plate of guide.querySelectorAll(".plate")) {
       plate.onclick = () => {
         const larger = plate.getAttribute("aria-expanded") !== "true";
         plate.setAttribute("aria-expanded", String(larger));
@@ -105,19 +122,15 @@ const lessons = {
   }
 
   // Keep the TAB editor's global shortcuts and focus handler out of the guide.
-  for (const el of [dialog, trigger]) {
-    el.addEventListener("keydown", event => event.stopPropagation());
+  for (const el of [guide, trigger]) {
+    el.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !guide.inert) toggle(false);
+      event.stopPropagation();
+    });
     el.addEventListener("click", event => event.stopPropagation());
   }
-  trigger.onclick = () => {
-    build();
-    dialog.showModal();
-    dialog.scrollTop = 0;
-  };
-  dialog.addEventListener("click", event => {
-    if (event.target !== dialog) return;
-    const r = dialog.getBoundingClientRect();
-    if (event.clientX < r.left || event.clientX > r.right ||
-        event.clientY < r.top || event.clientY > r.bottom) dialog.close();
-  });
+  trigger.onclick = () => toggle(guide.inert);
+  new MutationObserver(() => {
+    if (!guide.inert && guide.lang !== document.documentElement.lang) build();
+  }).observe(document.documentElement, {attributes:true, attributeFilter:["lang"]});
 })();

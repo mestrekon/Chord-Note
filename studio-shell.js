@@ -9,13 +9,13 @@
   }
   // The sticky cover darkens in proportion to the area hidden by the sheet.
   const cover = document.querySelector("main > :is(.intro, .song-intro)");
-  const sheet = document.querySelector(".work-sheet");
-  if (cover && sheet) {
+  const foreground = document.querySelector(".guide-fold");
+  if (cover && foreground) {
     let frame = 0, previous = "";
     function shadeCover() {
       frame = 0;
       const bounds = cover.getBoundingClientRect();
-      const overlap = bounds.bottom - sheet.getBoundingClientRect().top;
+      const overlap = bounds.bottom - foreground.getBoundingClientRect().top;
       const fraction = Math.max(0, Math.min(1, overlap / (bounds.height || 1)));
       const shade = fraction.toFixed(3);
       if (shade !== previous) {

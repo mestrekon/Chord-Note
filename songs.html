@@ -14,9 +14,9 @@
   <script src="./song-analyzer.js?v=0.8.0" defer></script>
   <script src="./song-tools.js?v=0.8.0" defer></script>
   <script src="./songs.js?v=0.8.0" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=guide1">
-  <script src="./studio-shell.js?v=cover1" defer></script>
-  <script src="./tutorial.js?v=guide1" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=fold1">
+  <script src="./studio-shell.js?v=fold1" defer></script>
+  <script src="./tutorial.js?v=fold1" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
 </head>
 <body class="view-2">
@@ -51,11 +51,14 @@
     <section class="song-intro" aria-labelledby="song-title">
       <div class="sleeve" aria-hidden="true"><img src="./cover-vinyl.svg?v=guide1" alt=""></div>
       <div class="cover-copy"><p class="eyebrow" data-i18n="eyebrow">KAYITTAN AKORLARA</p><h1 id="song-title" data-i18n="title">Kaydı aç. Akorları keşfet.</h1><p class="intro-copy" data-i18n="intro">Ses dosyanı incele, olası akorları düzelt ve gitar çalışma alanındaki kitaplığına kaydet.</p><span class="quiet-tag" data-i18n="experimental">Deneysel analiz · sonuçları kontrol et</span></div>
-      <button class="read-guide" type="button" data-lesson="songs" aria-haspopup="dialog" aria-controls="field-guide">
-        <span class="nav-copy"><span lang="tr">Sayfa rehberini aç</span><span lang="en">Open page guide</span></span>
+      <button class="read-guide" type="button" data-lesson="songs" aria-expanded="false" aria-controls="field-guide">
+        <span class="nav-copy"><span lang="tr">Sayfa rehberi</span><span lang="en">Page guide</span></span>
         <svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l13 11L29 3"/></svg>
       </button>
     </section>
+    <div class="guide-fold">
+      <section id="field-guide" inert></section>
+    </div>
     <div class="work-sheet">
     <form class="panel song-form" id="song-form" novalidate>
       <div class="result-heading"><h2 data-i18n="inputTitle">Analiz kaynağı</h2><a href="./" class="song-back" data-i18n="back">Gitar çalışma alanı</a></div>
