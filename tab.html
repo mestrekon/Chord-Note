@@ -10,9 +10,9 @@
   <link rel="icon" href="./chord-note.svg?v=1">
   <link rel="stylesheet" href="./style.css?v=chord1">
   <script src="./chords.js?v=0.8.0" defer></script>
-  <script src="./library.js?v=slide1" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=layer1">
-  <link rel="stylesheet" href="./tab-editor.css?v=slide1">
+  <script src="./library.js?v=bass1" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=bass1">
+  <link rel="stylesheet" href="./tab-editor.css?v=bass1">
   <script src="./studio-shell.js?v=layer1" defer></script>
   <script src="./tutorial.js?v=layer1" defer></script>
   <script src="./guitar.js?v=tab1" defer></script>
@@ -20,9 +20,9 @@
   <script src="./tab-analysis.js?v=editor1" defer></script>
   <script src="./tab-editor.js?v=slide1" defer></script>
   <script src="./audio.js?v=expression1" defer></script>
-  <script src="./tones.js?v=tabplay1" defer></script>
+  <script src="./tones.js?v=bass1" defer></script>
   <script src="./tab-player.js?v=slide1" defer></script>
-  <script src="./tab-midi.js?v=slide1" defer></script>
+  <script src="./tab-midi.js?v=bass1" defer></script>
   <script src="./tab.js?v=export1" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
 </head>
@@ -157,7 +157,7 @@
     </div>
   </main>
   <div class="transport tab-player" role="group" aria-label="TAB">
-    <label class="tab-tone"><span class="nav-copy"><span lang="tr">Gitar türü</span><span lang="en">Guitar type</span></span><select id="tab-tone"></select></label>
+    <label class="tab-tone"><span class="nav-copy"><span lang="tr">Gitar türü</span><span lang="en">Guitar type</span></span><select id="tab-tone" data-instrument-page="tab"></select></label>
     <label class="tab-speed"><span>BPM</span><input type="number" id="tab-bpm" inputmode="numeric" min="40" max="200" step="1" value="90" required></label>
     <button class="button button-primary" id="tab-play" type="button" aria-label="Çal" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3L17 10 6 17Z" fill="currentColor"/></svg></button>
     <button class="button button-secondary" id="tab-stop" type="button" aria-label="Durdur" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1" fill="currentColor"/></svg></button>

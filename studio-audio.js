@@ -86,7 +86,8 @@ const StudioAudio = (() => {
   // DC blocking, cabinet filtering, mild compression and stereo reflections.
   function process(track, tone, tick, lead) {
     const metal=tone==="dist", warm=tone==="drive";
-    const hp=pole(lead?96:61), lp=pole(metal?4350:warm?3700:9200);
+    const bass=tone==="bass";
+    const hp=pole(bass?26:lead?96:61), lp=pole(bass?4600:metal?4350:warm?3700:9200);
     let energy=0;
     for (let c=0;c<2;c++) {
       const x=track[c];

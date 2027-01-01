@@ -12,22 +12,22 @@
   <script src="./chords.js?v=0.8.0" defer></script>
   <script src="./scales.js?v=0.8.0" defer></script>
   <script src="./progressions.js?v=0.8.0" defer></script>
-  <script src="./library.js?v=slide1" defer></script>
+  <script src="./library.js?v=bass1" defer></script>
   <script src="./guitar.js?v=0.8.0" defer></script>
   <script src="./workspace-transfer.js?v=0.8.0" defer></script>
-  <script src="./tones.js?v=0.8.0-controls1" defer></script>
+  <script src="./tones.js?v=bass1" defer></script>
   <script src="./audio.js?v=0.8.0" defer></script>
   <script src="./guitarjam-model.js?v=0.8.0" defer></script>
   <script src="./solo.js?v=0.8.0" defer></script>
-  <script src="./studio-audio.js?v=legato1" defer></script>
+  <script src="./studio-audio.js?v=bass1" defer></script>
   <script src="./solo-audio.js?v=0.8.0" defer></script>
   <script src="./solo-features.js?v=0.8.0" defer></script>
   <script src="./preference-model.js?v=0.8.0" defer></script>
   <script src="./solo-preference.js?v=0.8.0" defer></script>
   <script src="./solo-feedback.js?v=0.8.0" defer></script>
   <script src="./solo-ui.js?v=0.8.0-controls3" defer></script>
-  <script src="./solo-page.js?v=0.8.0" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=layer1">
+  <script src="./solo-page.js?v=bass1" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=bass1">
   <script src="./studio-shell.js?v=layer1" defer></script>
   <script src="./tutorial.js?v=layer1" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
@@ -93,10 +93,13 @@
       </div>
       <p class="solo-hint" data-page-copy="quickHint"></p>
       <p class="solo-hint" id="solo-draft-summary"></p>
-      <label class="tone-picker"><span data-page-copy="toneLabel">Gitar türü</span><select id="guitar-tone"></select></label>
+      <div class="instrument-options">
+        <label><span data-page-copy="tuning">Solo gitarının akordu</span><select id="solo-tuning"></select></label>
+        <label class="tone-picker"><span data-page-copy="toneLabel">Gitar türü</span><select id="guitar-tone" data-instrument-page="solo"></select></label>
+      </div>
       <p class="tone-status" id="tone-status" role="status"></p>
       <label class="solo-volume-control"><span data-page-copy="volume">Ses düzeyi</span><input type="range" id="solo-volume" min="0" max="100" step="1" value="50"><output id="solo-volume-value" for="solo-volume">50%</output></label>
-      <div class="solo-source-controls"><label><span data-page-copy="savedSequence">Kaydedilmiş bir dizi seç</span><select id="solo-library-select"></select></label><button id="solo-library-load" class="button button-secondary" type="button" disabled data-page-copy="load">Diziyi kullan</button><label><span data-page-copy="tuning">Solo gitarının akordu</span><select id="solo-tuning"></select></label></div>
+      <div class="solo-source-controls"><label><span data-page-copy="savedSequence">Kaydedilmiş bir dizi seç</span><select id="solo-library-select"></select></label><button id="solo-library-load" class="button button-secondary" type="button" disabled data-page-copy="load">Diziyi kullan</button></div>
       <p class="solo-hint" data-page-copy="sourceHint">Ana sayfadan aktardığın dizi veya burada seçtiğin kayıt kullanılır. Eşlik, her akorun kendi kayıtlı seslerini korur. Kayıtlı kitaplığın değiştirilmez.</p>
       <p class="solo-message" id="solo-page-notice" role="status" aria-live="polite"></p>
     </section>

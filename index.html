@@ -35,18 +35,18 @@
   <script src="./chords.js?v=0.8.0" defer></script>
   <script src="./scales.js?v=0.8.0" defer></script>
   <script src="./progressions.js?v=0.8.0" defer></script>
-  <script src="./library.js?v=slide1" defer></script>
-  <script src="./tones.js?v=0.8.0-controls1" defer></script>
+  <script src="./library.js?v=bass1" defer></script>
+  <script src="./tones.js?v=bass1" defer></script>
   <script src="./audio.js?v=0.8.0" defer></script>
   <script src="./sequencer.js?v=0.8.0" defer></script>
   <script src="./guitar.js?v=0.8.0" defer></script>
   <script src="./workspace-transfer.js?v=0.8.0" defer></script>
   <script src="./solo.js?v=0.8.0" defer></script>
-  <script src="./studio-audio.js?v=legato1" defer></script>
+  <script src="./studio-audio.js?v=bass1" defer></script>
   <script src="./solo-audio.js?v=0.8.0" defer></script>
   <script src="./solo-ui.js?v=0.8.0-controls3" defer></script>
-  <script src="./script.js?v=tab1" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=layer1">
+  <script src="./script.js?v=bass1" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=bass1">
   <script src="./studio-shell.js?v=layer1" defer></script>
   <script src="./tutorial.js?v=layer1" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
@@ -118,8 +118,8 @@
     <section class="workspace panel" id="workspace" aria-labelledby="fretboard-title">
       <div class="workspace-toolbar">
         <div class="section-heading"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M9 5v14m6-14v14M3 10h18M3 14h18"/></svg><h2 id="fretboard-title" data-i18n="fretboard">Gitar klavyesi</h2><span class="quiet-tag" data-i18n="fretCount">24 perde</span></div>
-        <div class="tuning"><span class="tuning-icon" aria-hidden="true">≋</span><div class="tuning-content"><label class="small-label" for="tuning-select" data-i18n="tuningLabel">GİTAR AKORDU</label><select id="tuning-select" aria-describedby="tuning-hint tuning-order"><option value="standard">Standart</option></select></div></div>
-        <label class="tone-picker"><span data-i18n="toneLabel">Gitar türü</span><select id="guitar-tone"></select></label>
+        <div class="tuning"><span class="tuning-icon" aria-hidden="true">≋</span><div class="tuning-content"><label class="small-label" for="tuning-select" data-i18n="tuningLabel">Gitar akordu</label><select id="tuning-select" aria-describedby="tuning-hint tuning-order"><option value="standard">Standart</option></select></div></div>
+        <label class="tone-picker"><span data-i18n="toneLabel">Gitar türü</span><select id="guitar-tone" data-instrument-page="board"></select></label>
         <div class="display-controls">
           <label class="checkbox-label"><input id="show-notes" type="checkbox" checked><span data-i18n="showNotes">Nota adları</span></label>
           <div class="segmented accidental-switch" role="group" id="accidental-control" aria-label="Nota yazımı">

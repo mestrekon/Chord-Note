@@ -416,3 +416,105 @@ h2 {font-weight:700;font-size:20px}
   #field-guide .spread {display:block;padding:22px 0}
   #field-guide figure {margin-top:16px}
 }
+
+/* Use the cover palette for controls, with the strongest tint reserved for focus. */
+body {
+  --option-bg:color-mix(in srgb,var(--wash) 9%,#121215);
+  --option-line:color-mix(in srgb,var(--tint) 12%,#25252b);
+  --option-active:color-mix(in srgb,var(--tint) 11%,#151518);
+  --option-edge:color-mix(in srgb,var(--tint) 36%,#25252b);
+}
+body:not(.view-0) {--accent:var(--tint);--accent-ink:#17131b}
+body:not(.view-0) .button-primary:enabled:hover {background:color-mix(in srgb,var(--tint),white 22%)}
+body input:is([type=radio],[type=checkbox],[type=range]) {accent-color:var(--tint)}
+body .work-sheet select:not(.solo-choice) {appearance:none}
+body .work-sheet :is(select,.board-scale-trigger,.solo-controls input):not(.solo-choice) {
+  color-scheme:dark;color:#e4e4e8;
+  font-family:inherit;font-size:14px;font-weight:500;line-height:1.3;
+  background-color:var(--option-bg);border:1px solid var(--option-line);border-radius:11px;
+  padding:8px 12px;min-width:0;min-height:40px;max-width:100%;
+}
+body .work-sheet :is(select,.board-scale-trigger):not(.solo-choice) {
+  padding-right:32px;cursor:pointer;text-overflow:ellipsis;
+  background-image:linear-gradient(45deg,transparent 46%,var(--tint) 48% 65%,transparent 67%),
+                   linear-gradient(-45deg,transparent 46%,var(--tint) 48% 65%,transparent 67%);
+  background-size:5px 6px;background-repeat:no-repeat;
+  background-position:right 16px center,right 11px center;
+}
+body .work-sheet :is(select,.board-scale-trigger,.solo-controls input):hover {border-color:var(--option-edge)}
+body .work-sheet :is(select,.board-scale-trigger,.solo-controls input):focus-visible {outline:2px solid var(--tint);outline-offset:2px}
+body .work-sheet .solo-controls input[aria-invalid=true] {border-color:#efbca4}
+body select option {color:#e9e9ef;background-color:var(--option-bg)}
+body select option:checked {color:var(--tint);background-color:var(--option-active)}
+.workspace-toolbar {display:grid;grid-template-columns:1fr repeat(2,minmax(170px,200px)) auto;gap:14px}
+.workspace-toolbar :is(.tuning,.tone-picker) {width:100%;min-width:0}
+.workspace-toolbar select {width:100%}
+.workspace-toolbar .display-controls {align-self:end;gap:14px}
+.workspace-toolbar .section-heading {align-self:center}
+.instrument-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+body .instrument-options label,.workspace-toolbar :is(.tuning-content,.tone-picker),
+body .solo-controls label,body .solo-source-controls label {
+  display:grid;align-content:end;gap:6px;min-width:0;margin:0;font-size:12px;line-height:1.35;color:var(--muted)
+}
+.instrument-options select {width:100%}
+.solo-library-picker .solo-source-controls {gap:12px}
+.solo-source-controls .button {min-height:40px}
+.solo-controls {grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.solo-style {grid-template-columns:repeat(2,minmax(0,1fr))}
+#solo-genres,#solo-mood,.gesture-options {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#solo-mood {grid-template-columns:repeat(5,minmax(0,1fr))}
+.gesture-options {grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1280px) {
+  #solo-genres {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gesture-options {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+body :is(.style-choices,.gesture-options,.midi-modes) label {
+  color:#c6c6ce;border-color:var(--option-line);background-color:var(--option-bg);
+  font-size:13px;min-height:40px;cursor:pointer
+}
+body :is(.style-choices,.gesture-options) label {padding:7px 10px;justify-content:center}
+body :is(.style-choices,.gesture-options,.midi-modes) label:hover {border-color:var(--option-edge)}
+body :is(.style-choices,.gesture-options,.midi-modes) label:has(:checked),
+body #solo-speed label:has(:checked),body .song-table tr.is-selected {
+  color:var(--tint);background:var(--option-active);border-color:var(--option-edge)
+}
+body #solo-speed label {font-size:14px}
+.view-4 .tab-controls label:has(select) {display:grid;gap:6px;font-size:12px}
+.view-4 .tab-controls select {margin:0}
+@media(max-width:1180px) {
+  .workspace-toolbar {grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+  .workspace-toolbar .section-heading {grid-column:1/-1}
+}
+@media(max-width:900px) {
+  .solo-style {grid-template-columns:minmax(0,1fr)}
+  .solo-controls {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px) {
+  .workspace-toolbar {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workspace-toolbar .display-controls {grid-column:1/-1;justify-content:space-between;width:100%}
+  .workspace-toolbar,.instrument-options,.solo-controls {gap:10px}
+  body .work-sheet :is(select,.board-scale-trigger):not(.solo-choice) {font-size:13px;padding-left:9px;padding-right:26px}
+  #solo-mood,.gesture-options {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #solo-mood label:first-child {grid-column:1/-1}
+  #solo-library-load {width:100%}
+  body :is(.style-choices,.gesture-options) label {gap:5px;padding-inline:5px}
+}
+/* Native touch pickers remain available on small screens. */
+@supports (appearance:base-select) {
+  @media (pointer:fine) and (min-width:701px) and (forced-colors:none) {
+    body .work-sheet select:not(.solo-choice),body .work-sheet select:not(.solo-choice)::picker(select) {appearance:base-select}
+    body .work-sheet select:not(.solo-choice) {display:flex;align-items:center}
+    body .work-sheet select:not(.solo-choice)::picker-icon {display:none}
+    body .work-sheet select:not(.solo-choice)::picker(select) {
+      margin-block:5px;padding:5px;border-radius:13px;border:1px solid var(--option-line);
+      background:var(--option-bg);color:#e9e9ef;box-shadow:0 12px 30px #0006;max-height:48vh;
+    }
+    body select option {font-size:14px;padding:9px 12px;border-radius:8px}
+    body select option:is(:focus-visible,:hover) {background-color:var(--option-active);color:var(--tint)}
+    body select option::checkmark {order:1;margin-inline-start:auto;color:var(--tint)}
+  }
+}
+@media(forced-colors:active) {
+  body .work-sheet select:not(.solo-choice) {appearance:auto}
+  body .work-sheet :is(select,.board-scale-trigger):not(.solo-choice) {background-image:none}
+}

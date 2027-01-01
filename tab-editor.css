@@ -148,3 +148,12 @@
 #slide-controls:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px;color:var(--muted);font-size:13px}
 #slide-length {width:auto;height:36px;margin:0;padding:4px 12px;font-size:14px}
 #slide-time {color:var(--tint);font-weight:600;font-variant-numeric:tabular-nums}
+
+#expression #tab-tech,#slide-controls #slide-length {min-height:36px;padding:5px 27px 5px 10px;color:#e4e4e8;font-size:13px}
+#expression .lengths button {background:var(--option-bg);border-color:var(--option-line);color:#c6c6ce}
+#expression .lengths button:is(:hover,[aria-pressed=true]) {border-color:var(--option-edge);background:var(--option-active);color:var(--tint)}
+.tab-player #tab-tone {color:var(--tint);color-scheme:dark}
+@media(min-width:701px) {
+  #expression #tab-tech {width:154px}
+  #slide-controls #slide-length {width:100px}
+}

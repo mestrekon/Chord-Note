@@ -3,7 +3,7 @@
 // A single SMF track with a channel per string keeps unisons and bends independent.
 const TabMidi = (() => {
   const ppq=480;
-  const programs={steel:25,nylon:24,drive:29,dist:30,synth:27};
+  const programs={steel:25,nylon:24,drive:29,dist:30,bass:33,synth:27};
   function encode(steps,{bpm,tone}) {
     if(!Number.isInteger(bpm) || bpm<40 || bpm>200)throw RangeError("tempo");
     const strings=Array.from({length:6},()=>[]);
@@ -35,7 +35,8 @@ const TabMidi = (() => {
         events.push([time,224+ch,value&127,value>>7]);
       }
       for(const n of line) {
-        const {start,technique:t,midi}=n;
+        const {start,technique:t}=n;
+        const midi=n.midi-(tone==="bass"?12:0);
         const length=n.end-start;
         const slide=t==="slide";
         const muted=t==="mute";

@@ -66,7 +66,7 @@ const SavedLibrary = (() => {
     }
     if (tick !== solo.bars * 8 || !events.some(e => e.fret !== null)) fail("format");
     if (solo.mood !== undefined && !["neutral","melancholy","aggressive","romantic","energetic"].includes(solo.mood)) fail("format");
-    if (solo.tone !== undefined && !["steel","nylon","drive","dist","synth"].includes(solo.tone)) fail("format");
+    if (solo.tone !== undefined && !["steel","nylon","drive","dist","bass","synth"].includes(solo.tone)) fail("format");
     return { ...(solo.tone ? {tone:solo.tone} : {}), ...(solo.mood ? {mood:solo.mood} : {}), id:solo.id, bars:solo.bars, bpm:solo.bpm, tuningId:solo.tuningId, accidental:solo.accidental,
       speed:solo.speed, genres:[...solo.genres], backing:solo.backing, events };
   }
@@ -98,7 +98,7 @@ const SavedLibrary = (() => {
           scaleId:tab.scaleId, label:tab.label, suggest:tab.suggest,
           ...tabExpression(tab.expression),
           ...(Number.isInteger(tab.bpm) && tab.bpm>=40 && tab.bpm<=200 ? {bpm:tab.bpm} : {}),
-          ...(["steel","nylon","drive","dist","synth"].includes(tab.tone) ? {tone:tab.tone} : {})} };
+          ...(["steel","nylon","drive","dist","bass","synth"].includes(tab.tone) ? {tone:tab.tone} : {})} };
     }
     if (!Array.isArray(value.steps) || value.steps.length < 1 || value.steps.length > 16 || value.kind === "chord" && value.steps.length !== 1) fail("format");
     if (value.keyId !== null && (typeof value.keyId !== "string" || !/^(?:[0-9]|1[01]):(?:major|minor)$/.test(value.keyId))) fail("format");

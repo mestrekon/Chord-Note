@@ -3,7 +3,7 @@
 const soloPageCopy = {
   tr: {
     quickGenre:"Hazır dizi · Tür", quickStart:"Hemen üç solo üret", restoreDraft:"Dizime dön",
-    quickHint:"Türüne göre akor, tempo ve gitar seçilir. Kendi dizin korunur.", preview:"Geçici dizi",
+    quickHint:"Akorlar ve tempo türe göre değişir. Kendi dizin korunur.", preview:"Geçici dizi",
     toneLabel:"Gitar türü", saveTitle:"Soloyu kaydet", name:"Solo adı", cancel:"Vazgeç", save:"Kaydet",
     savedSolo:name=>"“"+name+"” kaydedildi. Kaydedilenler → Sololar bölümünden açabilirsin.",
     duplicate:"Bu adda bir solo var. Başka bir ad seç.", limit:"Kitaplık dolu. Önce bir kayıt sil.", write:"Kaydedilemedi. Tarayıcının depolama iznini ve boş alanı kontrol et.",
@@ -16,7 +16,7 @@ const soloPageCopy = {
   },
   en: {
     quickGenre:"Quick start · Genre", quickStart:"Generate three solos", restoreDraft:"Return to my sequence",
-    quickHint:"Uses a matching progression, tempo and guitar. Your working sequence stays intact.", preview:"Temporary sequence",
+    quickHint:"Chords and tempo follow the genre. Your working sequence stays intact.", preview:"Temporary sequence",
     toneLabel:"Guitar type", saveTitle:"Save solo", name:"Solo name", cancel:"Cancel", save:"Save",
     savedSolo:name=>"Saved “"+name+"”. Open it under Saved library → Solos.",
     duplicate:"A solo already has this name. Choose another.", limit:"Library full. Remove an entry first.", write:"Could not save. Check browser storage permissions and free space.",
@@ -120,8 +120,10 @@ document.querySelector("#quick-start").addEventListener("click",()=>{
   restoreButton.hidden=false;
   const picker=document.querySelector("#guitar-tone");
   if (previousTone===null) previousTone=picker.value;
-  picker.value=tone;
-  picker.dispatchEvent(new Event("change"));
+  if (picker.value!=="bass") {
+    picker.value=tone;
+    picker.dispatchEvent(new Event("change"));
+  }
   soloPageState.message=null;
   renderSoloPage();
   soloController.quick(genre);

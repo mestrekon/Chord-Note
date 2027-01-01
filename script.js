@@ -30,7 +30,7 @@ const translations = {
     libraryDeleted: name => `“${name}” silindi. Bu oturumda son silme işlemini geri alabilirsin.`, libraryRestored: "Silinen kayıt geri alındı.",
     libraryAppended: name => `“${name}” mevcut dizinin sonuna eklendi.`, libraryAction: (name, action) => `${name}: ${action}`,
     libraryErrors: { read: "Tarayıcı kayıt alanına erişilemiyor. Kayıt için bu siteye depolama izni ver.", format: "Mevcut kayıt verisi okunamıyor. Verinin üzerine yazılmadı.", write: "Kayıt saklanamadı. Tarayıcının depolama iznini ve boş alanını kontrol et.", space: "Kayıt alanı sınırına ulaşıldı. Eski bir kaydı silerek tekrar dene.", limit: "En fazla 100 kayıt saklayabilirsin. Önce bir kaydı sil.", duplicate: "Bu türde aynı adla bir kayıt var. Farklı bir ad yaz.", title: "1–80 karakterlik bir kayıt adı yaz.", missing: "Bu kayıt başka bir sekmede kaldırılmış olabilir. Liste güncellendi.", unavailable: "Bu kaydın akort veya akor yorumu yüklenemedi. Kayıt değiştirilmedi.", full: "Bu progresyon 16 akor sınırını aşıyor. Mevcut diziden birkaç akor kaldırıp tekrar dene." },
-    tuningLabel: "GİTAR AKORDU", tuningOrder: "6. telden 1. tele", tuningHint: "Akort değişince seçili perdeler korunur; sesler yeniden hesaplanır.",
+    tuningLabel: "Gitar akordu", tuningOrder: "6. telden 1. tele", tuningHint: "Akort değişince seçili perdeler korunur; sesler yeniden hesaplanır.",
     tuningChanged: name => `Akort: ${name}. Seçili perde konumları korundu.`,
     exampleTuningHint: "Örnek şekiller ve diziler, aynı sesleri verecek şekilde seçilen akort için uyarlanır.",
     progressionEyebrow: "AKORLARI BİR ARAYA GETİR", progressionTitle: "Akor progresyonu", progressionIntro: "Klavyede bir akor oluştur, diziye ekle ve akorlar arasındaki ilişkileri keşfet.",
@@ -126,7 +126,7 @@ const translations = {
     libraryDeleted: name => `“${name}” deleted. You can undo the last deletion during this session.`, libraryRestored: "Deleted item restored.",
     libraryAppended: name => `“${name}” appended to the current sequence.`, libraryAction: (name, action) => `${name}: ${action}`,
     libraryErrors: { read: "Browser storage is unavailable. Allow storage for this site to save items.", format: "Existing saved data could not be read. It has not been overwritten.", write: "Could not save. Check browser storage permissions and available space.", space: "Storage limit reached. Delete an old item and try again.", limit: "You can keep up to 100 saved items. Delete one first.", duplicate: "An item of this type already has that name. Choose a different name.", title: "Enter a name with 1–80 characters.", missing: "This item may have been removed in another tab. The list has been refreshed.", unavailable: "The saved tuning or chord interpretation could not be restored. The item has not been changed.", full: "Adding this progression would exceed 16 chords. Remove some current steps and try again." },
-    tuningLabel: "GUITAR TUNING", tuningOrder: "String 6 to string 1", tuningHint: "Changing tuning keeps the selected frets and recalculates their pitches.",
+    tuningLabel: "Guitar tuning", tuningOrder: "String 6 to string 1", tuningHint: "Changing tuning keeps the selected frets and recalculates their pitches.",
     tuningChanged: name => `Tuning: ${name}. Selected fret positions preserved.`,
     exampleTuningHint: "Example shapes and sequences adapt to the selected tuning while retaining the same pitches.",
     progressionEyebrow: "CONNECT YOUR CHORDS", progressionTitle: "Chord progression", progressionIntro: "Build a chord on the fretboard, add it to a sequence, and explore how the chords relate.",
@@ -377,6 +377,16 @@ function readPosition(button) {
   return { stringIndex: Number(button.dataset.string), fret: button.dataset.fret === "mute" ? null : Number(button.dataset.fret) };
 }
 
+const instrumentPicker = document.querySelector("#guitar-tone");
+instrumentPicker.addEventListener("change", updateSummary);
+instrumentPicker.addEventListener("tonechange", updateSummary);
+function soundingOctave(note) {
+  return note.octave + (GuitarTones.tones[instrumentPicker.value]?.octave ?? 0);
+}
+function soundingLabel(note) {
+  return note.name + soundingOctave(note);
+}
+
 function updateBoard() {
   elements.board.classList.toggle("hide-note-names", !state.showNotes);
   elements.board.querySelectorAll("button[data-string]").forEach(button => {
@@ -389,7 +399,7 @@ function updateBoard() {
     button.classList.toggle("scale-tonic", Boolean(note && scale && note.pitchClass === scale.root));
     button.classList.toggle("outside-scale", Boolean(note && scale && state.selection[stringIndex] === fret && scaleIndex < 0));
     button.setAttribute("aria-pressed", String(state.selection[stringIndex] === fret));
-    button.setAttribute("aria-label", fret === null ? t("muteString", number) : fret === 0 ? t("openString", number, note.label) : t("fretLabel", number, fret, note.label));
+    button.setAttribute("aria-label", fret === null ? t("muteString", number) : fret === 0 ? t("openString", number, soundingLabel(note)) : t("fretLabel", number, fret, soundingLabel(note)));
     if (scaleIndex >= 0) button.setAttribute("aria-label", `${button.getAttribute("aria-label")}, ${t("scaleDegree", scale.pattern.tones[scaleIndex].symbol)}`);
     button.title = button.getAttribute("aria-label");
     if (fret !== null && fret > 0) button.firstElementChild.textContent = note.name;
@@ -414,13 +424,13 @@ function updateSummary() {
     const card = makeElement("li", `note-card${note ? "" : " is-muted"}`);
     card.append(makeElement("span", "note-string", t("string", Guitar.strings[index].number)));
     const name = makeElement("span", "note-name", note?.name ?? "×");
-    if (note) name.append(makeElement("sub", "", note.octave));
+    if (note) name.append(makeElement("sub", "", soundingOctave(note)));
     card.append(name, makeElement("span", "note-position", note ? note.fret === 0 ? t("open") : t("fret", note.fret) : t("muted")));
     fragment.append(card);
   }
   elements.selectedNotes.replaceChildren(fragment);
   elements.pitches.textContent = summary.pitchClasses.length ? summary.pitchClasses.map(pitch => Guitar.noteNames[state.accidental][pitch]).join(" · ") : "—";
-  elements.bass.textContent = summary.bass?.label ?? "—";
+  elements.bass.textContent = summary.bass ? soundingLabel(summary.bass) : "—";
   const strict = ChordAnalyzer.analyze(summary.notes);
   const preferredRoot = strict.candidates[0]?.root ?? summary.bass?.pitchClass ?? null;
   const scaleSearch = ScaleAnalyzer.search(summary.notes, { preferredRoot });
@@ -487,7 +497,7 @@ function updateAnalysis(summary, scaleSearch = ScaleAnalyzer.search(summary.note
     let title = "analysisEmpty";
     let detail = t("analysisEmptyDetail");
     if (analysis.status === "single") {
-      title = "singleTitle"; detail = t("singleDetail", summary.bass.label);
+      title = "singleTitle"; detail = t("singleDetail", soundingLabel(summary.bass));
     } else if (analysis.status === "interval") {
       title = "intervalState";
       const intervalNames = state.language === "tr"
@@ -521,7 +531,7 @@ function updateAnalysis(summary, scaleSearch = ScaleAnalyzer.search(summary.note
   }
   const root = ChordAnalyzer.getPitchName(candidate.root, state.accidental);
   const position = candidate.externalBass ? t("externalBass") : candidate.inversion === 0 ? t("rootPosition") : candidate.inversion !== null ? t("inversion", candidate.inversion) : t("bassDegree", candidate.bassTone.symbol);
-  elements.chordPosition.textContent = `${t("rootLabel")}: ${root} · ${t("bassLabel")}: ${summary.bass.label} · ${position}`;
+  elements.chordPosition.textContent = `${t("rootLabel")}: ${root} · ${t("bassLabel")}: ${soundingLabel(summary.bass)} · ${position}`;
   elements.omittedTones.hidden = candidate.omitted.length === 0;
   elements.omittedTones.textContent = candidate.omitted.length ? t("omittedLabel", candidate.omitted.map(tone => tone.symbol).join(", ")) : "";
   const tones = document.createDocumentFragment();

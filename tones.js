@@ -10,6 +10,7 @@ const GuitarTones = (() => {
     nylon: {tr:"Klasik", en:"Classical", roots:acoustic, size:"0.72"},
     drive: {tr:"Elektro · Overdrive", en:"Electric · Overdrive", roots:electric, size:"0.91"},
     dist: {tr:"Elektro · Distortion", en:"Electric · Distortion", roots:electric, size:"0.91"},
+    bass: {tr:"Bas gitar", en:"Bass guitar", roots:[28,29,30,31,32,33,34,35,36,37,38,39], octave:-1, size:"0.77"},
     synth: {tr:"Sentez · çevrimdışı", en:"Synth · offline"}
   };
 
@@ -32,18 +33,19 @@ const GuitarTones = (() => {
     };
   }
 
-  function create({storage, ask, download, notify}) {
+  function create({storage, ask, download, notify, page}) {
     const key = "chordnote.tone";
     const read = name => { try { return storage.getItem(name); } catch { return null; } };
     const write = (name,value) => { try { storage.setItem(name,value); } catch {} };
-    const preferred = read(key);
+    const preference = page ? key + "." + page : key;
+    const preferred = read(preference) ?? read(key);
     let current = Object.hasOwn(tones,preferred) ? preferred : "steel";
     const banks = new Map();
     const allowed = new Set();
     function select(id, persist = true) {
       if (!Object.hasOwn(tones,id)) throw new RangeError("tone");
       current = id;
-      if (persist) write(key,id);
+      if (persist) write(preference,id);
       notify("");
     }
     async function prepare(context, fallback, savedTone) {
@@ -64,7 +66,9 @@ const GuitarTones = (() => {
       const loading = (async () => {
         const data = await download("./samples/" + id + ".mp3");
         const decoded = await context.decodeAudioData(data);
-        const raw = sampler(decoded.getChannelData(0), decoded.sampleRate, tone.roots);
+        const samples = sampler(decoded.getChannelData(0), decoded.sampleRate, tone.roots);
+        // Keep saved frets and solo events in guitar coordinates, including the studio's raw path.
+        const raw = (midi,rate) => samples(midi + 12 * (tone.octave ?? 0),rate);
         // Both the fretboard and studio use the same cabinet roll-off.
         function play(midi, rate) {
           const wave = raw(midi, rate);
@@ -103,18 +107,21 @@ const GuitarTones = (() => {
       declined:["İndirme iptal edildi. Sentez sesi seçildi.","Download cancelled. Synth selected."]
     };
     function update() {
+      const changed = picker.value !== bank.selected();
       picker.value = bank.selected();
       for (const option of picker.options) {
         const label = tones[option.value][tr()?"tr":"en"];
         option.textContent = compact ? (option.value==="synth" ? label.split(" · ")[0] : label.split(" · ").at(-1)) : label;
       }
+      if (changed) picker.dispatchEvent(new Event("tonechange"));
       status.textContent = message ? copy[message][tr()?0:1] : "";
     }
     const bank = create({
+      page:picker.dataset.instrumentPage,
       storage:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},
       ask:tone=>window.confirm(tr()
-        ? tone.tr+" gitar kayıtları indirilsin mi? ("+tone.size.replace(".",",")+" MB)\nİptal edersen sentez sesiyle devam edebilirsin."
-        : "Download "+tone.en+" guitar samples ("+tone.size+" MB)?\nCancel to use the synth instead."),
+        ? tone.tr+" kayıtları indirilsin mi? ("+tone.size.replace(".",",")+" MB)\nİptal edersen sentez sesiyle devam edebilirsin."
+        : "Download "+tone.en+" samples ("+tone.size+" MB)?\nCancel to use the synth instead."),
       download:async url=>{
         const response = await fetch(url, {cache:"force-cache"});
         if (!response.ok) throw new Error("samples");
