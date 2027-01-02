@@ -3,13 +3,13 @@
 const lessons = {
   index: {
     tr: ["Gitar klavyesi", "İki parmakla", "Mi minör", "Dört açık tel, iki basılı perde. Klavyede bir akor kurup sesini ve adını birlikte keşfet.",
-      ["Şekli kur", "Standart akortta “Örnek şekil” düğmesine bas. Kendin denemek için 5. ve 4. tellerin ikinci perdesini seç. Diğer dört telin soldaki adlarına dokunarak onları açık bırak.", "Yeşil noktalar basılan perdeleri, halkalar açık telleri gösterir."],
+      ["Şekli kur", "Akustik veya elektro gitarı seç. Standart akortta “Örnek şekil” düğmesine bas. Kendin denemek için 5. ve 4. tellerin ikinci perdesini seç. Diğer dört telin soldaki adlarına dokunarak onları açık bırak.", "Yeşil noktalar basılan perdeleri, halkalar açık telleri gösterir."],
       ["Akoru dinle", "Hepsini çal’a bas. Akor analizi bölümünde Em kartını bul. Altı tel çalsa da yalnızca üç farklı nota duyarsın. Bunlar Mi, Sol ve Si.", "Em, Mi minörün kısa yazımıdır."],
-      "Klavye üzerinde bir teli susturmak için o satırdaki × işaretine bas. Beğendiğin akoru ilk sıraya almak için boş bir dizide Diziye ekle’ye bas."],
+      "“Keşfet” satırında önce C, sonra C/E seç. İkisini de çal. En pes nota değiştiğinde akorun nasıl duyulduğuna dikkat et."],
     en: ["Fretboard", "Two fingers,", "E minor", "Four open strings and two fretted notes. Build a chord, hear it and find its name.",
-      ["Build the shape", "In standard tuning, select Try a shape. To do it by hand, fret strings 5 and 4 at the second fret. Tap the names of the other four strings to leave them open.", "Solid dots mark frets. Rings show open strings."],
+      ["Build the shape", "Choose acoustic or electric guitar in standard tuning, then select Try a shape. To do it by hand, fret strings 5 and 4 at the second fret. Tap the names of the other four strings to leave them open.", "Solid dots mark frets. Rings show open strings."],
       ["Listen to the chord", "Play all six strings and find Em in the chord analysis. Six strings give you just three distinct note names, E, G and B.", "Em is shorthand for E minor."],
-      "Tap × beside any string to mute it. Use Add to sequence to start a sequence with a shape you like."]
+      "Choose C and then C/E in the examples. Play both shapes and listen for the change in the lowest note."]
   },
   solo: {
     tr: ["Solo atölyesi", "Bir akor dizisi,", "üç farklı solo", "Aynı eşlikle üç yorumu dinle. İlk turda ritme, ikinci turda cümlenin bittiği notaya kulak ver.",
@@ -52,6 +52,45 @@ const lessons = {
       "Select the second of two frets on the same string and press S. Adjust slide length and listen again. Save TAB keeps your edits. Download MIDI exports the notes."]
   }
 };
+  const fretboardNotes = {
+    tr: [
+      ["Teller ve perdeler",
+       "1. tel üstte, en kalın tel altta. Gitar akordunu değiştirdiğinde tel adları ve perdelerdeki notalar güncellenir. Her telde tek nota seçebilirsin. Susturmak için seçili perdeye tekrar dokun veya × işaretine bas.",
+       "0, açık teli gösterir. Aynı telde 12. perde açık telden bir oktav, 24. perde iki oktav daha tizdir."],
+      ["Akor adını oku",
+       "C/E, en pes notası Mi olan Do majördür. Akorun kökü yine Do’dur. Analiz eksik sesleri gösterir. Kökü çalınmayan akorları tahmin etmez. İki farklı ses seçtiğinde genellikle aralarındaki mesafeyi görürsün.",
+       "♯ ve ♭ ile notaların yazımını değiştirebilirsin. Analiz, akorun aralıklarına uygun harfleri kullanır. Bu yüzden C♯ majörde E♯, Cdim7 akorunda B♭♭ görebilirsin."],
+      ["Klavye kısayolları","Klavye alanına gir","Perdeler ve teller arasında gezin","Telin başına veya sonuna git","Notayı seç veya sustur"]
+    ],
+    en: [
+      ["Strings and frets",
+       "String 1 is at the top and the thickest string is at the bottom. Changing the tuning updates the string names and fret labels. Choose one note per string. Tap the same fret again or select × to mute it.",
+       "0 means an open string. Fret 12 sounds one octave above the open string and fret 24 sounds two octaves above it."],
+      ["Read a chord name",
+       "C/E is a C major chord with E as its lowest note. C is still the root. The analysis lists omitted notes and only suggests chords whose roots you played. Two distinct notes usually give you an interval.",
+       "Use ♯ or ♭ to change the spelling on the fretboard. The analysis spells notes according to their intervals, so you may see E♯ in C♯ major or B♭♭ in Cdim7."],
+      ["Keyboard shortcuts","Enter the fretboard","Move between frets and strings","Jump to the start or end of a string","Select or mute a note"]
+    ]
+  };
+  function fretboardGuide(lang) {
+    const [strings, harmony, shortcuts] = fretboardNotes[lang];
+    const keys = [["Tab"],["← ↑ ↓ →"],["Home","End"],["Enter",lang==="en" ? "Space" : "Boşluk"]];
+    return `
+      <div class="fretboard-notes">
+        ${[strings,harmony].map(([heading, first, second], i) => `
+          <section>
+            <span class="folio">0${i+3}</span>
+            <h3>${heading}</h3><p>${first}</p><p>${second}</p>
+          </section>`).join("")}
+      </div>
+      <section class="guide-keys">
+        <h3>${shortcuts[0]}</h3>
+        <dl>${keys.map((row,i)=>`
+          <div><dt>${row.map(key=>`<kbd>${key}</kbd>`).join(" ")}</dt><dd>${shortcuts[i+1]}</dd></div>`).join("")}
+        </dl>
+      </section>`;
+  }
+
   const trigger = document.querySelector(".read-guide");
   const page = trigger.dataset.lesson;
   const guide = document.getElementById("field-guide");
@@ -78,7 +117,7 @@ const lessons = {
         <div><span class="folio">0${i}</span><h3>${heading}</h3><p>${body}</p></div>
         <figure>
           <button type="button" class="plate" aria-expanded="false" aria-label="${en ? 'Zoom screenshot' : 'Ekran görüntüsünü büyüt'} · ${heading}">
-            <img src="./tutorial/${page}-${lang}-${i}.png" alt="${heading}">
+            <img src="./tutorial/${page}-${lang}-${i}.png${page==="index" && i===2 ? "?v=guide2" : ""}" alt="${heading}">
           </button>
           <figcaption>${caption}</figcaption>
         </figure>
@@ -91,6 +130,7 @@ const lessons = {
         <h2 id="lesson-title">${title} <em>${accent}</em></h2>
         <p class="standfirst">${lead}</p>
         ${spread(first, 1)}${spread(second, 2)}
+        ${page==="index" ? fretboardGuide(lang) : ""}
         <aside><strong>${en ? 'Try this' : 'Bir de bunu dene'}</strong><p>${tip}</p></aside>
       </article>`;
     for (const plate of guide.querySelectorAll(".plate")) {
@@ -114,6 +154,18 @@ const lessons = {
     el.addEventListener("click", event => event.stopPropagation());
   }
   trigger.onclick = () => toggle(guide.inert);
+  if (page === "index") {
+    function openFretboardGuide() {
+      toggle(true);
+      trigger.focus({preventScroll:true});
+      window.scrollTo({top:0});
+    }
+    document.querySelector('.jump-links a[href="#guide"]').addEventListener("click", event => {
+      event.preventDefault();
+      openFretboardGuide();
+    });
+    if (location.hash === "#guide") openFretboardGuide();
+  }
   new MutationObserver(() => {
     if (!guide.inert && guide.lang !== document.documentElement.lang) build();
   }).observe(document.documentElement, {attributes:true, attributeFilter:["lang"]});

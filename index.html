@@ -31,7 +31,7 @@
   </script>
   <link rel="icon" href="./chord-note.svg?v=1">
   <!-- Bump all asset versions together when publishing to avoid mixed cached releases. -->
-  <link rel="stylesheet" href="./style.css?v=notes1">
+  <link rel="stylesheet" href="./style.css?v=guide2">
   <script src="./chords.js?v=0.8.0" defer></script>
   <script src="./scales.js?v=0.8.0" defer></script>
   <script src="./progressions.js?v=0.8.0" defer></script>
@@ -45,10 +45,10 @@
   <script src="./studio-audio.js?v=bass1" defer></script>
   <script src="./solo-audio.js?v=0.8.0" defer></script>
   <script src="./solo-ui.js?v=types1" defer></script>
-  <script src="./script.js?v=notes1" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=notes1">
+  <script src="./script.js?v=guide2" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=guide2">
   <script src="./studio-shell.js?v=types1" defer></script>
-  <script src="./tutorial.js?v=layer1" defer></script>
+  <script src="./tutorial.js?v=guide2" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
 </head>
 <body class="view-0">
@@ -105,7 +105,7 @@
           <h1 id="page-title" data-i18n="title">Her perde, yeni bir fikir.</h1>
           <p class="intro-copy" data-i18n="intro">24 perdeli gitar klavyesinde akorları bul; gamları, modları ve nota aralıklarını keşfet.</p>
         </div>
-        <button class="read-guide" type="button" data-lesson="index" aria-expanded="false" aria-controls="field-guide">
+        <button id="guide" class="read-guide" type="button" data-lesson="index" aria-expanded="false" aria-controls="field-guide">
           <span class="nav-copy"><span lang="tr">Sayfa rehberi</span><span lang="en">Page guide</span></span>
           <svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l13 11L29 3"/></svg>
         </button>
@@ -156,6 +156,7 @@
           </div>
         </div>
       </div>
+      <span id="keyboard-help" class="sr-only" data-i18n="helpKeyboard"></span>
       <div class="fretboard-scroll" id="fretboard-scroll" tabindex="0" role="region" aria-label="Gitar klavyesi, yatay kaydırılabilir" aria-describedby="board-instruction keyboard-help">
         <div class="fretboard" id="fretboard"></div>
       </div>
@@ -185,7 +186,7 @@
       </div>
         <div class="analysis-empty" id="analysis-empty"><span class="analysis-empty-symbol" aria-hidden="true">♬</span><p id="analysis-message">Bir akor şekli oluştur.</p><span id="analysis-message-detail">Seçtiğin notaların olası akor adları ve aralıkları burada görünecek.</span></div>
         <div id="analysis-content" hidden>
-          <div class="alternatives-section" id="alternatives-section" hidden><div class="chord-options-heading"><p class="small-label" data-i18n="alternativesTitle">OLASI ADLAR · İNCELEMEK İÇİN SEÇ</p><div class="segmented" id="chord-view-controls" role="group" aria-label="Gösterilen yorum sayısı"><button type="button" data-chord-limit="4" aria-pressed="false">4</button><button type="button" data-chord-limit="6" aria-pressed="true">6</button></div></div><p class="chord-options-count" id="chord-alternatives-count"></p><div class="chord-alternatives" id="chord-alternatives" role="group" aria-label="Olası akor adları"></div><p class="chord-options-hint" data-i18n="chordOptionHint">Bilinen akorlar önce, ardından ek seslerle açıklanan yorumlar. Her nota kümesi 4–6 farklı yorum vermeyebilir.</p></div>
+          <div class="alternatives-section" id="alternatives-section" hidden><div class="chord-options-heading"><p class="small-label" data-i18n="alternativesTitle">OLASI ADLAR · İNCELEMEK İÇİN SEÇ</p><span class="chord-options-count" id="chord-alternatives-count"></span></div><div class="chord-alternatives" id="chord-alternatives" role="group" aria-label="Olası akor adları"></div><p class="chord-options-hint" data-i18n="chordOptionHint">Bilinen akorlar önce, ardından ek seslerle açıklanan yorumlar.</p></div>
           <div class="chord-heading"><p class="chord-symbol" id="chord-name"></p><p class="chord-quality" id="chord-quality"></p></div>
           <button type="button" class="button button-secondary save-chord" id="save-chord" disabled data-i18n="saveChord">Akoru kaydet</button>
           <p class="chord-position" id="chord-position"></p>
@@ -206,8 +207,7 @@
       <div class="progression-toolbar"><div class="progression-current"><span class="small-label" data-i18n="currentChord">KLAVYEDEKİ AKOR</span><strong id="progression-current">—</strong></div><button type="button" class="button button-primary" id="progression-add" disabled data-i18n="addProgression">Diziye ekle</button><button type="button" class="button button-secondary" id="save-progression" disabled data-i18n="saveProgression">Diziyi kaydet</button><button type="button" class="button button-quiet" id="progression-clear" disabled data-i18n="clearProgression">Diziyi temizle</button></div>
       <p class="progression-hint" id="progression-add-hint"></p>
       <div class="progression-playback" id="progression-playback" role="group" aria-label="Dizi çalma">
-        <div class="progression-playback-actions"><button type="button" class="button button-primary" id="progression-play" disabled data-i18n="playProgression">Diziyi çal</button><button type="button" class="button button-secondary" id="progression-stop" disabled data-i18n="stopProgression">Diziyi durdur</button><button type="button" class="button button-secondary" id="progression-loop" aria-pressed="false" aria-describedby="progression-playback-hint">Döngü kapalı</button><button type="button" class="button button-quiet" id="progression-mute" aria-pressed="false"><span id="progression-mute-label">Sesi kapat</span></button><label class="progression-tempo"><span data-i18n="progressionTempo">Tempo (BPM)</span><input type="number" id="progression-tempo" min="40" max="200" step="1" value="90" inputmode="numeric" aria-describedby="progression-playback-hint"></label></div>
-        <p class="progression-playback-hint" id="progression-playback-hint" data-i18n="progressionPlaybackHint">Her akor 4 vuruş. Döngü açıksa tekrarlar. Ses düzeyi, yukarıdaki gitar sesi ayarıyla ortaktır.</p>
+        <div class="progression-playback-actions"><button type="button" class="button button-primary" id="progression-play" disabled data-i18n="playProgression">Diziyi çal</button><button type="button" class="button button-secondary" id="progression-stop" disabled data-i18n="stopProgression">Diziyi durdur</button><button type="button" class="button button-secondary" id="progression-loop" aria-pressed="false">Döngü kapalı</button><button type="button" class="button button-quiet" id="progression-mute" aria-pressed="false"><span id="progression-mute-label">Sesi kapat</span></button><label class="progression-tempo"><span data-i18n="progressionTempo">Tempo (BPM)</span><input type="number" id="progression-tempo" min="40" max="200" step="1" value="90" inputmode="numeric"></label></div>
         <p class="progression-playback-status" id="progression-playback-status" role="status" aria-live="polite"></p>
       </div>
       <div class="progression-examples"><span data-i18n="progressionExamples">Örnek dizi ekle:</span><button type="button" data-progression="pop">C · G · Am · F</button><button type="button" data-progression="jazz">Dm7 · G7 · Cmaj7</button><button type="button" data-progression="minor">Am · Dm · E · Am</button></div>
@@ -237,7 +237,6 @@
       </div>
     </section>
 
-    <details id="guide" class="help panel"><summary><span data-i18n="helpTitle">Küçük bir klavye rehberi</span><span class="details-plus" aria-hidden="true">+</span></summary><div class="help-content"><p data-i18n="helpStrings">Üstte 1. tel, altta 6. tel bulunur. Sağ üstten akort seç; tel adları ve perdeler güncellenir. Her telde aynı anda tek nota seçilir. Seçili perdeye tekrar tıklamak teli susturur.</p><p data-i18n="helpFrets">0 açık teldir. 12 ve 24. perdeler bir ve iki oktav yükseltir. ♯ / ♭ nota yazımını değiştirir. Akor paneli aralığa uygun harfleri kullanır: C♯ majörde E♯, Cdim7 içinde B♭♭ görülebilir.</p><p id="keyboard-help" data-i18n="helpKeyboard">Klavye: Tab ile alana gir, yön tuşlarıyla perdeler arasında ilerle, Home / End ile telin başına / sonuna git. Enter veya Space ile seç.</p><p data-i18n="helpAnalysis">Akorun kökü ve en pes notası farklı olabilir: C/E, basında E olan C majördür. Eksik sesler ayrıca belirtilir. Kökü çalınmayan akorlar tahmin edilmez; iki farklı ses genellikle bir aralık olarak gösterilir.</p></div></details>
     </div>
   </main>
         <div class="audio-controls transport" role="group" aria-label="Gitar sesi" id="audio-controls">
@@ -248,7 +247,7 @@
             <details class="audio-volume" id="audio-volume-disclosure"><summary id="audio-volume-summary" aria-label="Ses düzeyi"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 7h4l4-4v14l-4-4H3V7Zm11-1c3 2 3 6 0 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="audio-volume-panel"><label for="audio-volume" data-i18n="audioVolume">Ses düzeyi</label><input type="range" id="audio-volume" aria-orientation="vertical" min="0" max="100" step="1" value="50"><span class="volume-track" aria-hidden="true"></span></div></details>
           </div>
           <div class="player-status"><p class="tone-status" id="tone-status" role="status"></p><p class="audio-status" id="audio-status" role="status" aria-live="polite"></p></div></div>
-  <footer class="site-footer shell"><p><span class="footer-brand">Chord Note</span><span data-i18n="footer">Merakla tasarlandı. Müzikle gelişiyor.</span></p><span data-i18n="local">Tamamen tarayıcında çalışır.</span></footer>
+  <footer class="site-footer shell"><p><span class="footer-brand">Chord Note</span><span data-i18n="footer">Merakla tasarlandı. Müzikle gelişiyor.</span></p></footer>
   <div id="status-message" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <dialog id="solo-viewer" aria-labelledby="saved-solo-title">
     <div class="result-heading">

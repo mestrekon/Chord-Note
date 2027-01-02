@@ -7,7 +7,6 @@ const translations = {
     soloTransferError: "Dizi yeni sayfaya aktarılamadı. Tarayıcının geçici depolama iznini kontrol et. Kaydedilmiş dizileri Solo atölyesinden de seçebilirsin.", soloRestoreError: "Aktarılan çalışma dizisi okunamadı. Mevcut kayıtlı kitaplığın değiştirilmedi.",
     progressionLoopOn: "Döngü açık", progressionLoopOff: "Döngü kapalı", progressionLoopHint: "Açıkken son akordan sonra başa döner. Kapatırsan mevcut tur bitince durur.",
     progressionPlayback: "Dizi çalma", playProgression: "Diziyi çal", stopProgression: "Diziyi durdur", progressionTempo: "Tempo (BPM)",
-    progressionPlaybackHint: "Her akor 4 vuruş. Döngü açıksa tekrarlar. Ses düzeyi, yukarıdaki gitar sesi ayarıyla ortaktır.",
     progressionPlaybackReady: "Akorları sırayla dinlemek için Diziyi çal düğmesine bas.", progressionPlaybackEmpty: "Çalmak için diziye en az bir akor ekle.",
     progressionPlaybackPreparing: "Dizi hazırlanıyor…", progressionPlaybackStopped: "Dizi durduruldu. Yeniden çalınca ilk akordan başlar.", progressionPlaybackComplete: "Dizi tamamlandı.",
     progressionPlaybackCurrent: (index, total, name) => `Çalınıyor: ${index} / ${total} · ${name}`, progressionPlayingCard: "Çalınıyor",
@@ -56,8 +55,8 @@ const translations = {
     emptyTitle: "İlk notayla başla.", emptyCopy: "Klavyeden bir perde seç veya örnek şekli yükle.",
     pitchClasses: "Benzersiz notalar", lowestNote: "En pes nota",
     analysisTitle: "Akor analizi", intervalTitle: "KÖKE GÖRE NOTALAR VE ARALIKLAR", alternativesTitle: "OLASI ADLAR · İNCELEMEK İÇİN SEÇ", alternativesLabel: "Olası akor adları",
-    chordViews: "Gösterilen yorum sayısı", chordOptionCount: (visible, total) => `${visible} / ${total} farklı yorum · kısa adlar önce`,
-    chordOptionHint: "Bilinen akorlar önce, ardından ek seslerle açıklanan yorumlar. Her nota kümesi 4–6 farklı yorum vermeyebilir.",
+    chordOptionCount: n => n + " yorum",
+    chordOptionHint: "Bilinen akorlar önce, ardından ek seslerle açıklanan yorumlar.",
     chordOmissions: degrees => `Eksik: ${degrees}`, chordKnown: "Bilinen", chordComposed: "Türetilen", chordFullName: name => `Tam ad: ${name}`,
     contextHint: "Aynı sesler birden fazla akoru anlatabilir. Sonuç, seçtiğin notalara dayanır.", examplesTitle: "Keşfet:",
     analysisEmpty: "Bir akor şekli oluştur.", analysisEmptyDetail: "Seçtiğin notaların olası akor adları ve aralıkları burada görünecek.",
@@ -86,12 +85,8 @@ const translations = {
     moreScales: count => `${count} sonucu daha göster`, lessScales: "Daha az göster", selectedPitch: "Seçtiğin ses", scalePitch: "Gamın diğer sesleri",
     outsidePitches: notes => `Gam dışında: ${notes}`, scaleDegree: degree => `gam derecesi ${degree}`,
     parentNames: {major:"Majör", melodicMinor:"Melodik minör", harmonicMinor:"Harmonik minör"}, parentScale: (root, name, number) => `${root} ${name} · ${number}. mod`,
-    helpAnalysis: "Akorun kökü ve en pes notası farklı olabilir: C/E, basında E olan C majördür. Eksik sesler ayrıca belirtilir. Kökü çalınmayan akorlar tahmin edilmez; iki farklı ses genellikle bir aralık olarak gösterilir.",
-    helpTitle: "Küçük bir klavye rehberi",
-    helpStrings: "1. tel üstte, en kalın tel alttadır. Sağ üstten akort seç; tel adları ve perdeler güncellenir. Her telde aynı anda tek nota seçilir. Seçili perdeye tekrar tıklamak teli susturur.",
-    helpFrets: "0 açık teldir. 12 ve 24. perdeler bir ve iki oktav yükseltir. ♯ / ♭ nota yazımını değiştirir. Akor paneli aralığa uygun harfleri kullanır: C♯ majörde E♯, Cdim7 içinde B♭♭ görülebilir.",
-    helpKeyboard: "Klavye: Tab ile alana gir, yön tuşlarıyla perdeler arasında ilerle, Home / End ile telin başına / sonuna git. Enter veya Space ile seç.",
-    footer: "Merakla tasarlandı. Müzikle gelişiyor.", local: "Tamamen tarayıcında çalışır.",
+    helpKeyboard: "Tab ile klavyeye gir. Yön tuşlarıyla dolaş. Home telin başına, End sonuna gider. Enter veya Boşluk ile seç.",
+    footer: "Merakla tasarlandı. Müzikle gelişiyor.",
     string: number => `${number}. tel`, fret: number => `${number}. perde`, count: number => `${number} / ${stringCount()} tel`,
     muteString: number => `${number}. teli sustur`, openString: (number, note) => `${number}. tel, açık ${note}`,
     fretLabel: (number, fret, note) => `${number}. tel, ${fret}. perde, ${note}`,
@@ -103,7 +98,6 @@ const translations = {
     soloTransferError: "Could not transfer the sequence. Check session storage permission. You can also choose a saved sequence in Solo workshop.", soloRestoreError: "The transferred working sequence could not be restored. Your saved library was not changed.",
     progressionLoopOn: "Loop on", progressionLoopOff: "Loop off", progressionLoopHint: "When on, the last chord returns to the first. Turning it off finishes the current pass.",
     progressionPlayback: "Sequence playback", playProgression: "Play sequence", stopProgression: "Stop sequence", progressionTempo: "Tempo (BPM)",
-    progressionPlaybackHint: "Each chord lasts 4 beats. Loop repeats the sequence. Volume is shared with the guitar audio controls above.",
     progressionPlaybackReady: "Press Play sequence to hear the chords in order.", progressionPlaybackEmpty: "Add at least one chord to play a sequence.",
     progressionPlaybackPreparing: "Preparing sequence…", progressionPlaybackStopped: "Sequence stopped. Playing again starts from the first chord.", progressionPlaybackComplete: "Sequence complete.",
     progressionPlaybackCurrent: (index, total, name) => `Playing: ${index} / ${total} · ${name}`, progressionPlayingCard: "Playing",
@@ -152,8 +146,8 @@ const translations = {
     emptyTitle: "Start with a single note.", emptyCopy: "Pick a fret on the board or try the example shape.",
     pitchClasses: "Unique notes", lowestNote: "Lowest note",
     analysisTitle: "Chord analysis", intervalTitle: "NOTES AND INTERVALS FROM THE ROOT", alternativesTitle: "POSSIBLE NAMES · SELECT TO EXPLORE", alternativesLabel: "Possible chord names",
-    chordViews: "Number of visible interpretations", chordOptionCount: (visible, total) => `${visible} / ${total} distinct interpretations · short names first`,
-    chordOptionHint: "Known chords first, followed by composed interpretations with added tones. Some note sets have fewer than 4–6 distinct readings.",
+    chordOptionCount: n => n === 1 ? "1 result" : n + " results",
+    chordOptionHint: "Known chords first, followed by composed interpretations with added tones.",
     chordOmissions: degrees => `Omitted: ${degrees}`, chordKnown: "Known", chordComposed: "Composed", chordFullName: name => `Full name: ${name}`,
     contextHint: "The same pitches can describe more than one chord. Results are based on your selected notes.", examplesTitle: "Explore:",
     analysisEmpty: "Build a chord shape.", analysisEmptyDetail: "Possible chord names and intervals will appear here as you select notes.",
@@ -182,12 +176,8 @@ const translations = {
     moreScales: count => `Show ${count} more results`, lessScales: "Show fewer", selectedPitch: "Selected pitch", scalePitch: "Other scale pitches",
     outsidePitches: notes => `Outside the scale: ${notes}`, scaleDegree: degree => `scale degree ${degree}`,
     parentNames: {major:"Major", melodicMinor:"Melodic minor", harmonicMinor:"Harmonic minor"}, parentScale: (root, name, number) => `${root} ${name} · Mode ${number}`,
-    helpAnalysis: "The root and lowest note can differ: C/E is C major with E in the bass. Omitted tones are listed explicitly. Rootless chords are not inferred; two different pitches usually display an interval.",
-    helpTitle: "A little fretboard guide",
-    helpStrings: "String 1 is at the top and the thickest string is at the bottom. Choose a tuning at the top right to update string labels and frets. Select one note per string. Pick a selected fret again to mute that string.",
-    helpFrets: "0 is an open string. Frets 12 and 24 raise a note by one and two octaves. ♯ / ♭ changes note spelling. The chord panel uses interval-aware letters: E♯ in C♯ major, or B♭♭ in Cdim7.",
-    helpKeyboard: "Keyboard: Tab into the board, use arrow keys to move between frets, and Home / End for the start / end of a string. Press Enter or Space to select.",
-    footer: "Built with curiosity. Shaped by music.", local: "Runs entirely in your browser.",
+    helpKeyboard: "Press Tab to enter the fretboard. Use the arrow keys to move, Home and End to jump to either end of a string, and Enter or Space to select.",
+    footer: "Built with curiosity. Shaped by music.",
     string: number => `String ${number}`, fret: number => `Fret ${number}`, count: number => `${number} / ${stringCount()} strings`,
     muteString: number => `Mute string ${number}`, openString: (number, note) => `String ${number}, open ${note}`,
     fretLabel: (number, fret, note) => `String ${number}, fret ${fret}, ${note}`,
@@ -207,7 +197,6 @@ const state = {
   tuningId: "standard", bassTuningId: "standard",
   analysisChoice: null,
   currentChord: null, loadedInterpretation: null,
-  chordViewLimit: 6,
   progression: [], progressionNextId: 1, progressionKey: null,
   progressionTempo: 90,
   progressionLoop: false,
@@ -505,8 +494,6 @@ function updateAnalysis(summary, scaleSearch = ScaleAnalyzer.search(summary.note
   elements.analysisContent.hidden = !matched;
   elements.matchBadge.hidden = !matched;
   elements.alternatives.setAttribute("aria-label", t("alternativesLabel"));
-  document.querySelector("#chord-view-controls").setAttribute("aria-label", t("chordViews"));
-  document.querySelectorAll("[data-chord-limit]").forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.chordLimit) === state.chordViewLimit)));
   if (!matched) {
     state.currentChord = null;
     // Clear stale result text, including content hidden from the visual layout.
@@ -582,7 +569,7 @@ function updateAnalysis(summary, scaleSearch = ScaleAnalyzer.search(summary.note
     tones.append(item);
   }
   elements.chordTones.replaceChildren(tones);
-  const visible = analysis.candidates.slice(0, state.chordViewLimit);
+  const visible = analysis.candidates.slice(0, 6);
   if (!visible.some(chord => chord.id === candidate.id)) { visible.pop(); visible.push(candidate); }
   const alternatives = document.createDocumentFragment();
   visible.forEach(chord => {
@@ -600,7 +587,7 @@ function updateAnalysis(summary, scaleSearch = ScaleAnalyzer.search(summary.note
     alternatives.append(button);
   });
   elements.alternatives.replaceChildren(alternatives);
-  elements.alternativesCount.textContent = t("chordOptionCount", visible.length, analysis.candidates.length);
+  elements.alternativesCount.textContent = t("chordOptionCount", visible.length);
   elements.alternativesSection.hidden = false;
   updateProgression();
 }
@@ -1276,12 +1263,6 @@ elements.alternatives.addEventListener("click", event => {
   // Re-rendering must keep the selected interpretation reachable by keyboard.
   elements.alternatives.querySelector(`[data-candidate="${state.analysisChoice}"]`).focus({ preventScroll: true });
   announce(t("updated"));
-});
-document.querySelectorAll("[data-chord-limit]").forEach(button => {
-  button.addEventListener("click", () => {
-    state.chordViewLimit = Number(button.dataset.chordLimit);
-    updateAnalysis(getSelectionSummary(state.selection, state.accidental, state.tuningId));
-  });
 });
 elements.scaleResults.addEventListener("click", event => {
   const button = event.target.closest("button[data-scale]");
