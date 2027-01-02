@@ -25,11 +25,11 @@
   <script src="./preference-model.js?v=0.8.0" defer></script>
   <script src="./solo-preference.js?v=0.8.0" defer></script>
   <script src="./solo-feedback.js?v=0.8.0" defer></script>
-  <script src="./solo-ui.js?v=types1" defer></script>
-  <script src="./solo-page.js?v=types1" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=types1">
+  <script src="./solo-ui.js?v=lessons1" defer></script>
+  <script src="./solo-page.js?v=lessons1" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=lessons1">
   <script src="./studio-shell.js?v=types1" defer></script>
-  <script src="./tutorial.js?v=layer1" defer></script>
+  <script src="./tutorial.js?v=lessons1" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
 </head>
 <body class="view-1">
@@ -61,6 +61,7 @@
       <a href="#solo-workshop"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">Solo ayarları</span><span lang="en">Solo settings</span></span></a>
       <a href="#solo-personal"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">Tercih modeli</span><span lang="en">Preference model</span></span></a>
       <a href="#rating-count"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">Puanlarım</span><span lang="en">My ratings</span></span></a>
+      <a href="#guide"><i aria-hidden="true"></i><span class="nav-copy"><span lang="tr">Solo rehberi</span><span lang="en">Solo guide</span></span></a>
     </nav>
     <div class="header-meta"><span class="version">v0.8.0 <span data-page-copy="version">Solo atölyesi</span></span>
       <div class="segmented language-switch" role="group" aria-label="Dil / Language">
@@ -74,7 +75,7 @@
       <section class="song-intro" aria-labelledby="solo-page-title">
         <div class="sleeve" aria-hidden="true"><img src="./cover-electric.svg?v=ridge1" alt=""></div>
         <div class="cover-copy"><p class="eyebrow" data-page-copy="eyebrow">AKORLARINA YENİ BİR SES</p><h1 id="solo-page-title" data-page-copy="title">Kendi solo atölyen.</h1><p class="intro-copy" data-page-copy="intro">Akor dizini yanında getir. Üç farklı fikri dinle, TAB üzerinde incele ve gitarda dene.</p></div>
-        <button class="read-guide" type="button" data-lesson="solo" aria-expanded="false" aria-controls="field-guide">
+        <button id="guide" class="read-guide" type="button" data-lesson="solo" aria-expanded="false" aria-controls="field-guide">
           <span class="nav-copy"><span lang="tr">Sayfa rehberi</span><span lang="en">Page guide</span></span>
           <svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l13 11L29 3"/></svg>
         </button>
@@ -91,7 +92,6 @@
         <button type="button" class="button button-primary" id="quick-start" data-page-copy="quickStart">Hemen üç solo üret</button>
         <button type="button" class="button button-secondary" id="quick-restore" hidden data-page-copy="restoreDraft">Dizime dön</button>
       </div>
-      <p class="solo-hint" data-page-copy="quickHint"></p>
       <p class="solo-hint" id="solo-draft-summary"></p>
       <div class="instrument-options">
         <label class="tone-picker"><span data-page-copy="toneLabel">Gitar türü</span><select id="guitar-type"></select></label>
@@ -101,7 +101,6 @@
       <p class="tone-status" id="tone-status" role="status"></p>
       <label class="solo-volume-control"><span data-page-copy="volume">Ses düzeyi</span><input type="range" id="solo-volume" min="0" max="100" step="1" value="50"><output id="solo-volume-value" for="solo-volume">50%</output></label>
       <div class="solo-source-controls"><label><span data-page-copy="savedSequence">Kaydedilmiş bir dizi seç</span><select id="solo-library-select"></select></label><button id="solo-library-load" class="button button-secondary" type="button" disabled data-page-copy="load">Diziyi kullan</button></div>
-      <p class="solo-hint" data-page-copy="sourceHint">Ana sayfadan aktardığın dizi veya burada seçtiğin kayıt kullanılır. Eşlik, her akorun kendi kayıtlı seslerini korur. Kayıtlı kitaplığın değiştirilmez.</p>
       <p class="solo-message" id="solo-page-notice" role="status" aria-live="polite"></p>
     </section>
     <section class="solo-panel panel" id="solo-workshop" aria-labelledby="solo-title"><h2 id="solo-title">Solo atölyesi</h2></section>

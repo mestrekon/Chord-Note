@@ -24,7 +24,7 @@
     const outside = scale.outside.map(A.note).join(", ");
     $("reason").textContent = scale.pitchClasses.map(A.note).join(" · ") + "  —  " +
       (outside ? tr("En yakın eşleşme. Gam dışında kalan notalar ","Closest fit. Notes outside the scale ")+outside :
-       tr("Tüm notalar uyuyor. Bu gam tek olasılık olmayabilir.","All notes fit. Other scales may fit too."));
+       tr("Tüm notalar uyuyor.","All notes fit."));
     $("harmony").hidden = !suggest.checked;
     const list = $("chord-list");
     list.replaceChildren();

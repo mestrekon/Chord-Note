@@ -6,28 +6,24 @@ const SoloWorkspace = (() => {
       fileType:"İndirme biçimi", mix:"Tam kayıt · WAV", lead:"Solo · WAV", backingFile:"Eşlik · WAV", tabFile:"Gitar TAB · TXT",
       download:"İndir", sampleRequired:"WAV için kayıtlı bir gitar tonu seç ve indirmeye izin ver.", fileError:"Dosya hazırlanamadı.",
       personal:"Tercih modelini kullan", importProfile:"Profil yükle",
-      privateHint:"Deneysel model hazır. İstersen kendi profilini yükleyebilirsin. Puanların bu tarayıcıda kalır.",
-      builtIn:"Yerleşik", custom:"Kişisel", profileReady:n=>n+" puanla eğitildi · 18 adaydan 3 solo seçer. Yeni puanlar için yeniden eğitim gerekir.",
+      builtIn:"Yerleşik", custom:"Kişisel", profileReady:n=>n+" puanla eğitildi",
       profileAdded:n=>n+" yeni değerlendirme eklendi.", profileError:"Profil yüklenemedi. Dosyayı ve tarayıcı depolama iznini kontrol et.",
       mood:"Duygu", neutral:"Dengeli", melancholy:"Melankolik", aggressive:"Agresif", romantic:"Romantik", energetic:"Enerjik",
       like:"Beğendim", dislike:"Beğenmedim", stars:n=>n+" yıldız", rate:"Soloyu değerlendir",
       exportData:"JSON indir", ratings:n=>n+" / 2.000 değerlendirme", goal:n=>"Bu tarayıcıda yıldız verilen solo: "+n+" · İlk hedef 150",
       insights:"Müzikal özellikler", metrics:["Nota / ölçü","Ritim entropisi","Melodik entropi","Motif tekrarı","Teknik kullanımı","Akor seslerinde geçen süre"],
-      explain:"Entropi, nota başlangıçları arasındaki sürelerin ve melodik aralıkların çeşitliliğini bit cinsinden ölçer. Yüksek değer daha fazla çeşitlilik gösterir.", local:"Puanladığın soloların notaları ve ayarları bu tarayıcıda kalır. Seçimini kaldırmak için tekrar tıkla.",
       ratingError:"Değerlendirmelere erişilemedi. Tarayıcı depolama alanını kontrol et.", full:"2.000 değerlendirmeye ulaştın. Mevcut verilerini JSON olarak indirebilirsin.",
-      genres: "Müzik türü", genreHint: "Birden fazla tür seçebilirsin. Boş bırakırsan tür kısıtlaması olmaz.",
+      genres: "Müzik türü",
       speed: "Solo hızı", slow: "Yavaş", medium: "Orta", fast: "Hızlı",
-      speedHint: "Nota sıklığını değiştirir. Eşliğin temposu aynı kalır.",
       fastGrid: "Her sütun çeyrek vuruş.", normalGrid: "Her sütun yarım vuruş.",
-      techniques: "Çalım teknikleri", techniqueHint: "Seçtiğin teknikler uygun notalara uygulanır. Tercih modeli açıksa seçimler sıralamayı etkileyebilir.",
+      techniques: "Çalım teknikleri",
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Aynı telde üst perdeye parmağınla vur.", pull:"Parmağını çekerek alt perdeyi duyur.", slide:"Aynı telde hedef perdeye kay.", bend:"İlk perdedeki teli ikinci perdenin sesine kadar bük.", vibrato:"Notayı tutarken teli hafifçe titreştir.", mute:"Avuç kenarını köprüye yaslayarak sesi kısalt."},
       plain: "Düz çalım",
-      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.8.0", intro: "Akor dizinden üç farklı solo üret. Gamı seç, dinle ve TAB üzerinden çalış.",
-      root: "Gamın toniği", scale: "Gam / mod", bars: "Uzunluk", tempo: "Tempo (BPM)", barOption: n=>`${n} ölçü`, jam: "GuitarJam modelini kullan", jamHint: "Gerçek doğaçlamalardan öğrenilen aralıklarla melodiyi yönlendir. Aynı fikri karşılaştırmak için açıp kapat.", backing: "Akor eşliğiyle dinle", generate: "Üç solo üret", again: "Yeni alternatifler üret", stop: "Soloyu durdur", mute: "Sesi kapat", unmute: "Sesi aç",
-      hint: "4/4 · Her akor 1 ölçü. Kısa dizi baştan tekrarlanır. Solo, seçili gitar akordunda 2–19. perdeleri kullanır. Tempo ve ses düzeyi gitar çalışma alanıyla ortaktır.",
-      empty: "Gitar çalışma alanında bir dizi oluştur veya bu sayfadan kaydedilmiş bir dizi seç.", ready: "Gamını ve uzunluğu seçip üç alternatif üretebilirsin.", changed: "Dizi, akort veya solo ayarları değişti. Güncel girişlerle yeniden üret.",
-      melodic: "Melodik", flowing: "Akıcı", rhythmic: "Ritmik", melodicHint: "Daha uzun notalar ve sakin hareketler.", flowingHint: "Daha sık notalar ve küçük melodik hareketler.", rhythmicHint: "Kısa cümleler, suslar ve değişen süreler.",
+      eyebrow: "DİZİNDEN YENİ CÜMLELERE", title: "Solo atölyesi", prototype: "v0.8.0",
+      root: "Gamın toniği", scale: "Gam / mod", bars: "Uzunluk", tempo: "Tempo (BPM)", barOption: n=>`${n} ölçü`, jam: "GuitarJam modelini kullan", backing: "Akor eşliğiyle dinle", generate: "Üç solo üret", again: "Yeni alternatifler üret", stop: "Soloyu durdur", mute: "Sesi kapat", unmute: "Sesi aç",
+      empty: "Üretmek için bir dizi seç.", ready: "", changed: "Dizi, akort veya solo ayarları değişti. Güncel girişlerle yeniden üret.",
+      melodic: "Melodik", flowing: "Akıcı", rhythmic: "Ritmik",
       saveSolo: "Soloyu kaydet", play: "Dinle", tab: "Gitar TAB", legend: "Sayı = perde, r = sus, çizgi = yeni nota yok. Notalar bir sonraki olaya kadar kendi süreleriyle çalar. İlk satır 1. tel; yanındaki adlar açık tel sesleridir.",
       note: "Nota", rest: "Sus", beat: "Vuruş", duration: n=>`${n} vuruş`, barLabel: (n,name)=>`${n}. ölçü · ${name}`, summary: (n,bpm,tuning)=>`${n} ölçü · ${bpm} BPM · ${tuning}`, noteCount: n=>`${n} nota`,
       generated: "Üç alternatif hazır. Beğendiğin soloyu kaydet. Kaydedilmeyenler sayfa yenilendiğinde silinir.",
@@ -39,28 +35,24 @@ const SoloWorkspace = (() => {
       fileType:"Download format", mix:"Full mix · WAV", lead:"Lead · WAV", backingFile:"Backing · WAV", tabFile:"Guitar TAB · TXT",
       download:"Download", sampleRequired:"Select a sampled guitar and allow the download for WAV export.", fileError:"Could not prepare the file.",
       personal:"Use preference model", importProfile:"Load profile",
-      privateHint:"The experimental model is built in. Optionally load your own profile. Ratings stay in this browser.",
-      builtIn:"Built-in", custom:"Personal", profileReady:n=>"Trained on "+n+" ratings · Picks 3 of 18 solos. New ratings require retraining.",
+      builtIn:"Built-in", custom:"Personal", profileReady:n=>"Trained on "+n+" ratings",
       profileAdded:n=>n+" new ratings added.", profileError:"Could not load profile. Check the file and browser storage permissions.",
       mood:"Mood", neutral:"Balanced", melancholy:"Melancholic", aggressive:"Aggressive", romantic:"Romantic", energetic:"Energetic",
       like:"Like", dislike:"Dislike", stars:n=>n+" stars", rate:"Rate this solo",
       exportData:"Download JSON", ratings:n=>n+" / 2,000 ratings", goal:n=>"Starred in this browser: "+n+" · First goal 150",
       insights:"Musical features", metrics:["Notes / bar","Rhythm entropy","Melodic entropy","Motif repetition","Technique use","Time on chord tones"],
-      explain:"Entropy measures the diversity of onset spacing and melodic intervals in bits. Higher values indicate greater variety.", local:"Notes and settings of rated solos stay in this browser. Click a selection again to remove it.",
       ratingError:"Could not access ratings. Check browser storage.", full:"The 2,000-rating limit has been reached. Download your existing data as JSON.",
-      genres: "Genre", genreHint: "Mix multiple genres or leave all unchecked for a free style.",
+      genres: "Genre",
       speed: "Solo speed", slow: "Slow", medium: "Medium", fast: "Fast",
-      speedHint: "Changes note density while the backing tempo stays the same.",
       fastGrid: "Each column is a quarter beat.", normalGrid: "Each column is half a beat.",
-      techniques: "Playing techniques", techniqueHint: "Techniques apply to suitable notes. The preference model may change the ranking when techniques change.",
+      techniques: "Playing techniques",
       techniqueNames: {hammer:"Hammer-on", pull:"Pull-off", slide:"Slide", bend:"Bend", vibrato:"Vibrato", mute:"Palm mute"},
       techniqueHelp: {hammer:"Tap a higher fret on the same string.", pull:"Pull off to a lower fret on the same string.", slide:"Glide along the string to the target fret.", bend:"Bend the first fret to the pitch of the second.", vibrato:"Gently vary the pitch of a held note.", mute:"Rest your palm near the bridge to shorten the note."},
       plain: "Plain picking",
-      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.8.0", intro: "Generate three solo ideas from your current chord sequence. Choose a scale, listen, and practise with guitar TAB.",
-      root: "Scale tonic", scale: "Scale / mode", bars: "Length", tempo: "Tempo (BPM)", barOption: n=>`${n} bars`, jam: "Use the GuitarJam model", jamHint: "Guide pitch changes with intervals learned from improvisations. Toggle to compare the same idea.", backing: "Listen with chord backing", generate: "Generate three solos", again: "Generate new alternatives", stop: "Stop solo", mute: "Mute", unmute: "Unmute",
-      hint: "4/4 · One chord per bar. Short sequences repeat. The solo uses frets 2–19 in the selected guitar tuning. Tempo and volume are shared with the guitar workspace.",
-      empty: "Build a sequence in the guitar workspace, or select a saved sequence on this page.", ready: "Choose a scale and length, then generate three alternatives.", changed: "The sequence, tuning, or solo settings changed. Generate again with the current inputs.",
-      melodic: "Melodic", flowing: "Flowing", rhythmic: "Rhythmic", melodicHint: "Longer notes and calmer movement.", flowingHint: "More notes and small melodic movements.", rhythmicHint: "Short phrases, rests, and varied durations.",
+      eyebrow: "FROM CHORDS TO PHRASES", title: "Solo workshop", prototype: "v0.8.0",
+      root: "Scale tonic", scale: "Scale / mode", bars: "Length", tempo: "Tempo (BPM)", barOption: n=>`${n} bars`, jam: "Use the GuitarJam model", backing: "Listen with chord backing", generate: "Generate three solos", again: "Generate new alternatives", stop: "Stop solo", mute: "Mute", unmute: "Unmute",
+      empty: "Select a sequence to generate solos.", ready: "", changed: "The sequence, tuning, or solo settings changed. Generate again with the current inputs.",
+      melodic: "Melodic", flowing: "Flowing", rhythmic: "Rhythmic",
       saveSolo: "Save solo", play: "Listen", tab: "Guitar TAB", legend: "Number = fret, r = rest, dash = no new note. Notes follow their event durations until the next event. String 1 is the top row; labels show open-string pitches.",
       note: "Note", rest: "Rest", beat: "Beat", duration: n=>`${n} beats`, barLabel: (n,name)=>`Bar ${n} · ${name}`, summary: (n,bpm,tuning)=>`${n} bars · ${bpm} BPM · ${tuning}`, noteCount: n=>`${n} notes`,
       generated: "Three ideas are ready. Save your favourites before reloading.",
@@ -71,12 +63,10 @@ const SoloWorkspace = (() => {
   };
   function create({ host, prepare, getSnapshot, beforePlay, onTempo, onMute, onSave, saved, onPlayback = () => {} }) {
     host.innerHTML = `<div class="result-heading"><div><p class="eyebrow" data-solo-copy="eyebrow"></p><h2 id="solo-title" data-solo-copy="title"></h2></div><span class="quiet-tag" data-solo-copy="prototype"></span></div>
-      <p class="solo-intro" data-solo-copy="intro"></p>
       <div class="solo-controls"><label><span data-solo-copy="root"></span><select id="solo-root"></select></label><label><span data-solo-copy="scale"></span><select id="solo-scale"></select></label><label><span data-solo-copy="bars"></span><select id="solo-bars"><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option></select></label><label><span data-solo-copy="tempo"></span><input id="solo-tempo" type="number" min="40" max="200" step="1" value="90" inputmode="numeric"></label></div>
       <div class="solo-style">
         <fieldset><legend data-solo-copy="genres"></legend>
           <div id="solo-genres" class="style-choices"></div>
-          <p data-solo-copy="genreHint"></p>
         </fieldset>
         <fieldset><legend data-solo-copy="speed"></legend>
           <div id="solo-speed" class="style-choices">
@@ -84,7 +74,6 @@ const SoloWorkspace = (() => {
             <label><input type="radio" name="solo-speed" value="medium" checked><span data-solo-copy="medium"></span></label>
             <label><input type="radio" name="solo-speed" value="fast" ><span data-solo-copy="fast"></span></label>
           </div>
-          <p data-solo-copy="speedHint"></p>
         </fieldset>
       </div>
       <fieldset class="solo-mood"><legend data-solo-copy="mood"></legend>
@@ -97,21 +86,19 @@ const SoloWorkspace = (() => {
         </div>
       </fieldset>
       <fieldset class="solo-techniques"><legend data-solo-copy="techniques"></legend>
-        <div class="gesture-options"></div><p data-solo-copy="techniqueHint"></p>
+        <div class="gesture-options"></div>
       </fieldset>
       <div class="solo-techniques">
         <label class="checkbox-label"><input type="checkbox" id="solo-jam"><span data-solo-copy="jam"></span></label>
-        <p class="solo-hint" data-solo-copy="jamHint"></p>
       </div>
       <div class="solo-techniques">
         <label class="checkbox-label"><input type="checkbox" id="solo-personal" disabled><span data-solo-copy="personal"></span></label>
-        <p class="solo-hint" data-solo-copy="privateHint"></p>
         <button type="button" id="profile-load" class="button button-secondary" data-solo-copy="importProfile"></button>
         <input hidden type="file" id="profile-file" accept=".json,application/json">
         <p class="solo-hint" id="profile-status" role="status"></p>
       </div>
       <div class="solo-actions"><button id="solo-generate" class="button button-primary" type="button"></button><button id="solo-stop" class="button button-secondary" type="button" disabled data-solo-copy="stop"></button><button id="solo-mute" class="button button-quiet" type="button" aria-pressed="false"></button><label class="checkbox-label"><input type="checkbox" id="solo-backing" checked><span data-solo-copy="backing"></span></label></div>
-      <p class="solo-hint" data-solo-copy="hint"></p><p class="solo-source" id="solo-source"></p><p class="solo-warning" id="solo-warning" hidden></p><p id="solo-message" class="solo-message" role="status" aria-live="polite"></p><p id="solo-play-status" class="solo-play-status" role="status" aria-live="polite"></p><div class="rating-export"><div><strong id="rating-count"></strong><label class="rating-goal"><span id="rating-target"></span><progress max="150" value="0"></progress></label><p data-solo-copy="local"></p></div>
+      <p class="solo-source" id="solo-source"></p><p class="solo-warning" id="solo-warning" hidden></p><p id="solo-message" class="solo-message" role="status" aria-live="polite"></p><p id="solo-play-status" class="solo-play-status" role="status" aria-live="polite"></p><div class="rating-export"><div><strong id="rating-count"></strong><label class="rating-goal"><span id="rating-target"></span><progress max="150" value="0"></progress></label></div>
         <button class="button button-secondary" type="button" id="rating-download" disabled data-solo-copy="exportData"></button>
         <p role="status" id="rating-error"></p>
       </div><div id="solo-results" class="solo-results"></div>`;
@@ -303,7 +290,7 @@ const SoloWorkspace = (() => {
         block.append(node("dt","",label),node("dd","",values[i]));
         grid.append(block);
       });
-      details.append(node("summary","",text("insights")),grid,node("p","solo-hint",text("explain")));
+      details.append(node("summary","",text("insights")),grid);
       return details;
     }
     let ratingRequest = 0;
@@ -449,7 +436,7 @@ const SoloWorkspace = (() => {
       halt.textContent = halt.title = snapshot.language === "tr" ? "Durdur" : "Stop";
       for(const variant of results.variants) {
         const card=node("article","solo-card"), heading=node("div","solo-card-heading"), titles=node("div");
-        titles.append(node("h3","",text(variant.id)),node("p","",text(`${variant.id}Hint`)));
+        titles.append(node("h3","",text(variant.id)));
         const play=node("button","button button-primary",text("play"));play.type="button";play.dataset.soloPlay=variant.id;play.setAttribute("aria-label",`${text(variant.id)} · ${text("play")}`);const actions = node("div","solo-card-actions");
         actions.append(play);
         if (onSave) {
@@ -467,7 +454,7 @@ const SoloWorkspace = (() => {
         }
         heading.append(titles,actions);
         const summary=node("p","solo-card-summary");summary.dataset.soloSummary=variant.id;
-        const details=node("details","solo-tab");details.open=expanded.has(variant.id);details.append(node("summary","",`${text("tab")} · ${text("noteCount",variant.events.filter(event=>event.midi!==null).length)}`),node("p","solo-hint",text(results.speed==="fast"?"fastGrid":"normalGrid")+" "+text("legend")),renderTab(variant));
+        const details=node("details","solo-tab");details.open=expanded.has(variant.id);details.append(node("summary","",`${text("tab")} · ${text("noteCount",variant.events.filter(event=>event.midi!==null).length)}`),renderTab(variant));
         const used = new Set(variant.events.map(e => e.technique).filter(Boolean));
         const key = node("div", "gesture-key");
         if (!used.size) key.textContent = text("plain");

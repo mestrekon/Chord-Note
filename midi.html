@@ -11,9 +11,9 @@
   <link rel="stylesheet" href="./style.css?v=chord1">
   <script src="./chords.js?v=0.8.0" defer></script>
   <script src="./library.js?v=bass1" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=types1">
+  <link rel="stylesheet" href="./studio.css?v=lessons1">
   <script src="./studio-shell.js?v=types1" defer></script>
-  <script src="./tutorial.js?v=layer1" defer></script>
+  <script src="./tutorial.js?v=lessons1" defer></script>
   <script src="./midi.js?v=1" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
 </head>
@@ -53,7 +53,7 @@
           <h1><span class="nav-copy"><span lang="tr">Kaydı notalara dönüştür.</span><span lang="en">Turn recordings into notes.</span></span></h1>
           <p class="intro-copy"><span class="nav-copy"><span lang="tr">Ses veya videondaki notaları çıkar ve müzik programında düzenle.</span><span lang="en">Extract notes from audio or video and edit them in your music software.</span></span></p>
         </div>
-        <button class="read-guide" type="button" data-lesson="midi" aria-expanded="false" aria-controls="field-guide">
+        <button id="guide" class="read-guide" type="button" data-lesson="midi" aria-expanded="false" aria-controls="field-guide">
           <span class="nav-copy"><span lang="tr">Sayfa rehberi</span><span lang="en">Page guide</span></span>
           <svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l13 11L29 3"/></svg>
         </button>
@@ -68,7 +68,7 @@
       <div class="song-file-zone">
         <label for="file"><span class="nav-copy"><span lang="tr">Ses veya video seç</span><span lang="en">Choose audio or video</span></span></label>
         <input type="file" id="file" accept=".mp3,.mp4,.aac,.acc,.m4a,audio/mpeg,audio/aac,audio/mp4,video/mp4" required>
-        <p class="song-field-hint"><span class="nav-copy"><span lang="tr">En fazla 100 MB ve 8 dakika. Dosyan bu cihazda kalır. MP4 için yalnızca ses kanalı işlenir.</span><span lang="en">Up to 100 MB and 8 minutes. Files stay on this device. Only the audio track of MP4 videos is processed.</span></span></p>
+        <p class="song-field-hint"><span class="nav-copy"><span lang="tr">En fazla 100 MB · 8 dakika</span><span lang="en">Up to 100 MB · 8 minutes</span></span></p>
       </div>
       <fieldset class="midi-modes">
         <legend><span class="nav-copy"><span lang="tr">Nota algılama</span><span lang="en">Note detection</span></span></legend>
@@ -87,10 +87,6 @@
       <canvas id="roll" width="1600" height="240" aria-label="MIDI piano roll"></canvas>
       <a class="button button-primary" id="download"><span class="nav-copy"><span lang="tr">MIDI indir</span><span lang="en">Download MIDI</span></span> (.mid)</a>
     </section>
-    <details id="guide" class="help panel song-help"><summary><span class="nav-copy"><span lang="tr">Nasıl daha iyi sonuç alırım?</span><span lang="en">How can I improve the results?</span></span></summary>
-      <div class="song-method"><p><span class="nav-copy"><span lang="tr">En iyi sonuç için tek enstrümanlı, temiz bir kayıt seç. Yoğun mikslerde, davullarda ve üst üste binen seslerde notalar eksik veya hatalı çıkabilir. Enstrümanlar ayrı kanallara ayrılmaz.</span><span lang="en">Use a clean recording of one instrument. Dense mixes, drums and overlapping sounds may produce incorrect or missing notes. Instruments are not separated into tracks.</span></span></p>
-      <p><span class="nav-copy"><span lang="tr">MIDI, sesin yerine nota yüksekliği, süre ve şiddet bilgisini taşır. Zamanlamayı korumak için dosya sabit 120 BPM ile yazılır. Kaydın temposu tahmin edilmez. Biçim desteği tarayıcının ses çözücüsüne bağlıdır.</span><span lang="en">MIDI stores pitch, duration and velocity. A fixed 120 BPM grid preserves timing without estimating the original tempo. Supported codecs depend on your browser.</span></span></p></div>
-    </details>
     </div>
   </main>
   <footer class="site-footer shell">Chord Note · MIDI</footer>

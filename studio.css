@@ -464,13 +464,23 @@ h2 {font-weight:700;font-size:20px}
 #field-guide .spread {display:grid;grid-template-columns:2fr 3fr;gap:5%;align-items:center;border-top:1px solid var(--rule);padding:30px 0}
 #field-guide .spread:nth-of-type(even) {grid-template-columns:3fr 2fr}
 #field-guide .spread:nth-of-type(even) figure {grid-column:1;grid-row:1}
-#field-guide .fretboard-notes,#field-guide .guide-keys {
+#field-guide .guide-notes,#field-guide .guide-keys {
   border-top:1px solid var(--rule);padding:28px 0
 }
-#field-guide .fretboard-notes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 5%}
-#field-guide .fretboard-notes p + p {margin-top:12px}
+#field-guide .guide-notes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 5%}
+#field-guide .guide-notes p + p {margin-top:12px}
+#field-guide .guide-notes section:nth-child(n+3) {padding-top:22px;border-top:1px solid var(--rule)}
+.view-1 .jump-links a:nth-of-type(5) i {background:repeating-radial-gradient(circle at 50% 0,#0000 0 4px,#1c11394d 4px 6px),linear-gradient(135deg,#f7cdff,#8256be)}
+.view-1 .solo-techniques:has(#solo-personal) {display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-top:6px}
+.view-1 #profile-status {font-size:13px;margin:0}
+.view-1 .solo-message:empty,.view-1 #profile-status:empty {display:none}
+.view-1 #solo-draft-summary {margin-top:10px}
+.view-1 .solo-techniques:has(#solo-jam) {margin-bottom:0}
 #field-guide .guide-keys dl {
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:18px 0 0
+}
+@media(min-width:1001px) {
+  .view-4 #field-guide .guide-keys dl {grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 #field-guide .guide-keys kbd {
   display:inline-block;padding:3px 7px;border:1px solid var(--rule);border-radius:6px;
@@ -481,7 +491,7 @@ h2 {font-weight:700;font-size:20px}
   #field-guide .guide-keys dl {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:700px) {
-  #field-guide .fretboard-notes {grid-template-columns:1fr}
+  #field-guide .guide-notes {grid-template-columns:1fr}
 }
 @media(max-width:380px) {
   #field-guide .guide-keys dl {grid-template-columns:1fr}

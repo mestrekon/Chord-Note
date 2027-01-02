@@ -3,28 +3,26 @@
 const soloPageCopy = {
   tr: {
     quickGenre:"Hazır dizi · Tür", quickStart:"Hemen üç solo üret", restoreDraft:"Dizime dön",
-    quickHint:"Akorlar ve tempo türe göre değişir. Kendi dizin korunur.", preview:"Geçici dizi",
+    preview:"Geçici dizi",
     toneLabel:"Gitar türü", soundLabel:"Gitar sesi", saveTitle:"Soloyu kaydet", name:"Solo adı", cancel:"Vazgeç", save:"Kaydet",
     savedSolo:name=>"“"+name+"” kaydedildi. Kaydedilenler → Sololar bölümünden açabilirsin.",
     duplicate:"Bu adda bir solo var. Başka bir ad seç.", limit:"Kitaplık dolu. Önce bir kayıt sil.", write:"Kaydedilemedi. Tarayıcının depolama iznini ve boş alanı kontrol et.",
     title:"Kendi solo atölyen.", eyebrow:"AKORLARINA YENİ BİR SES", intro:"Akor dizini yanında getir. Üç farklı fikri dinle, TAB üzerinde incele ve gitarda dene.",
     pageTitle:"Chord Note | Solo atölyesi", version:"Solo atölyesi", saved:"Kaydedilenler", skip:"Solo üretimine geç", source:"Akor dizisi", back:"Gitar çalışma alanına dön", song:"Şarkı analizi",
     savedSequence:"Kaydedilmiş bir dizi seç", load:"Diziyi kullan", tuning:"Solo gitarının akordu", volume:"Ses düzeyi", choose:"Bir kayıt seç", none:"Kayıtlı progresyon yok", tooLong:"12 akordan uzun",
-    sourceHint:"Ana sayfadan aktardığın dizi veya burada seçtiğin kayıt kullanılır. Eşlik, her akorun kendi kayıtlı seslerini korur. Kayıtlı kitaplığın değiştirilmez.",
-    draft:n=>`${n} akor · bu sekmedeki çalışma kopyası. Kaydedilmiş dizileri aşağıdan seçebilirsin.`, empty:"Henüz çalışma dizisi yok. Ana sayfada oluştur veya aşağıdan kaydedilmiş bir dizi seç.", loaded:name=>`“${name}” çalışma kopyasına yüklendi.`,
+    draft:n=>`${n} akor · çalışma dizisi`, empty:"Çalışma dizisi seçilmedi.", loaded:name=>`“${name}” çalışma kopyasına yüklendi.`,
     transferError:"Geçici çalışma kopyası okunamadı veya saklanamadı. Tarayıcı depolama iznini kontrol et; kaydedilmiş kitaplığın değiştirilmedi.", unavailable:"Dizinin akordu veya akor yorumu geri yüklenemedi. Mevcut çalışma değiştirilmedi.", libraryError:"Kayıtlı kitaplık okunamadı. Mevcut verinin üzerine yazılmadı.", footer:"Merakla tasarlandı. Müzikle gelişiyor."
   },
   en: {
     quickGenre:"Quick start · Genre", quickStart:"Generate three solos", restoreDraft:"Return to my sequence",
-    quickHint:"Chords and tempo follow the genre. Your working sequence stays intact.", preview:"Temporary sequence",
+    preview:"Temporary sequence",
     toneLabel:"Guitar type", soundLabel:"Guitar sound", saveTitle:"Save solo", name:"Solo name", cancel:"Cancel", save:"Save",
     savedSolo:name=>"Saved “"+name+"”. Open it under Saved library → Solos.",
     duplicate:"A solo already has this name. Choose another.", limit:"Library full. Remove an entry first.", write:"Could not save. Check browser storage permissions and free space.",
     title:"Your own solo workshop.", eyebrow:"A NEW VOICE FOR YOUR CHORDS", intro:"Bring your chord sequence. Listen to three ideas, explore their TAB, and try them on your guitar.",
     pageTitle:"Chord Note | Solo workshop", version:"Solo workshop", saved:"Saved library", skip:"Skip to solo generation", source:"Chord sequence", back:"Return to guitar workspace", song:"Song analysis",
     savedSequence:"Choose a saved sequence", load:"Use sequence", tuning:"Solo guitar tuning", volume:"Volume", choose:"Choose an entry", none:"No saved progressions", tooLong:"More than 12 chords",
-    sourceHint:"Use the sequence transferred from the workspace or an entry selected here. Backing keeps each chord's captured pitches. Your saved library is not modified.",
-    draft:n=>`${n} chords · working copy in this tab. You can select saved sequences below.`, empty:"No working sequence yet. Build one on the main page or choose a saved sequence below.", loaded:name=>`“${name}” loaded into the working copy.`,
+    draft:n=>`${n} chords · working sequence`, empty:"No working sequence selected.", loaded:name=>`“${name}” loaded into the working copy.`,
     transferError:"The temporary working copy could not be read or saved. Check browser storage permission; your saved library was not modified.", unavailable:"The tuning or chord interpretation could not be restored. Your current work was not replaced.", libraryError:"The saved library could not be read. Existing data was not overwritten.", footer:"Built with curiosity. Shaped by music."
   }
 };

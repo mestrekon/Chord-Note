@@ -72,21 +72,150 @@ const lessons = {
       ["Keyboard shortcuts","Enter the fretboard","Move between frets and strings","Jump to the start or end of a string","Select or mute a note"]
     ]
   };
-  function fretboardGuide(lang) {
-    const [strings, harmony, shortcuts] = fretboardNotes[lang];
+  const reference = {
+    solo: {
+      tr: [
+        ["Dizini hazırla",
+         "Gitar klavyesinden getirdiğin diziyi kullanabilir veya kayıtlı bir diziyi açabilirsin. Eşlik, akorları kaydettiğin seslerle çalar. Buradaki denemelerin kitaplıktaki diziyi değiştirmez.",
+         "Hazır dizide seçtiğin türe göre akorlar ve tempo değişir. Kendi çalışmana dönmek için “Dizime dön” düğmesine bas."],
+        ["Uzunluk ve hız",
+         "Ölçü 4/4’tür. Her akor bir ölçü sürer. En fazla 12 akor kullanabilir, dizi kadar veya daha uzun bir solo seçebilirsin. Kısa diziler başa döner.",
+         "Solo hızı nota sıklığını değiştirir. Eşliğin temposunu BPM belirler. Tempo ve ses düzeyi gitar klavyesiyle ortaktır. Solo, seçtiğin akortta 2–19. perdeleri kullanır."],
+        ["Üç yorumu karşılaştır",
+         "Melodik yorumda uzun notaları, akıcı yorumda küçük ve sık adımları, ritmik yorumda susları dinle. Birden çok türü karıştırabilir veya tür seçimini boş bırakabilirsin.",
+         "Seçtiğin teknikler uygun notalara uygulanır. GuitarJam, doğaçlamalardan öğrendiği nota aralıklarıyla melodiyi yönlendirir."],
+        ["TAB’ı takip et",
+         "İlk satır 1. teldir. Satır başındaki harf açık telin notasını, sayı perdeyi gösterir. “r” sus işaretidir. Çizgide yeni bir nota başlamaz.",
+         "Bir sütun hızlı soloda çeyrek vuruş, diğer hızlarda yarım vuruştur. Her nota kendi süresi boyunca çalar. Teknik adını açarak nasıl çalındığını görebilirsin."],
+        ["Tercih modeli ve puanlar",
+         "Yerleşik model 18 adaydan üçünü seçer. Teknik seçimin sıralamayı etkileyebilir. “Profil yükle” ile kendi modelini kullanabilirsin. Yeni puanların modele yansıması için yeniden eğitim gerekir.",
+         "Puanların, notalar ve ayarlarla birlikte bu tarayıcıda kalır. Puanı kaldırmak için aynı seçime tekrar bas. Değerlendirmelerini JSON olarak indirebilirsin."],
+        ["Müzikal özellikleri oku",
+         "Ritim entropisi notaların başlangıçları arasındaki sürelerin çeşitliliğini ölçer. Melodik entropi ise notalar arasındaki ses aralıklarına bakar.",
+         "İkisi de bit cinsindendir. Değer yükseldikçe çeşitlilik artar. Aynı dizideki üç yorumun değerlerini dinlerken karşılaştır."]
+      ],
+      en: [
+        ["Prepare a sequence",
+         "Bring a progression from the fretboard or load a saved sequence. The backing uses each chord’s saved pitches. Changes here leave your library entry intact.",
+         "Quick start chooses chords and tempo for the genre. Choose “Return to my sequence” to resume your own draft."],
+        ["Length and speed",
+         "Each chord lasts one bar of 4/4. Use up to 12 chords and choose at least as many bars as chords. Shorter sequences repeat.",
+         "Solo speed controls note density. BPM controls the backing tempo. Tempo and volume are shared with the fretboard. The solo uses frets 2–19 in your chosen tuning."],
+        ["Compare three takes",
+         "Listen for longer notes in Melodic, small frequent steps in Flowing, and rests in Rhythmic. Mix several genres or leave them all unchecked.",
+         "Techniques apply where the notes allow them. GuitarJam guides the melody with pitch intervals learned from improvisations."],
+        ["Follow the TAB",
+         "The top row is string 1. The letter names the open string, numbers mark frets, and “r” marks a rest. A dash means no new note starts there.",
+         "Each column spans a quarter beat at fast speed and half a beat otherwise. Each note plays for its own duration. Open a technique name to see how to play it."],
+        ["Preferences and ratings",
+         "The built-in model picks three of 18 candidates. Techniques can affect ranking. Load a personal profile if you have one. New ratings affect the model after retraining.",
+         "Ratings, notes and settings stay in this browser. Tap a rating again to remove it. Download your ratings as JSON to keep a copy."],
+        ["Read the musical features",
+         "Rhythmic entropy measures the variety of durations between note onsets. Melodic entropy measures the variety of pitch intervals.",
+         "Both are measured in bits. Higher values indicate more variety. Compare these values as you listen to the three takes."]
+      ]
+    },
+    songs: {
+      tr: [
+        ["Ses nasıl incelenir?",
+         "Analiz, kaydı kısa parçalara ayırır. Her parçada FFT ile ölçülen frekanslar 12 nota sınıfında toplanır ve 10 temel akor türüyle karşılaştırılır.",
+         "Zamanlar yaklaşıktır. Vokal, davul ve yoğun eşlik tahmini zorlaştırır. Sessiz veya belirsiz bölümler boş kalabilir. Eşleşme puanı benzerliği gösterir. Kök notayı ve akor türünü elle düzeltebilirsin."],
+        ["Bölüm bölüm kaydet",
+         "Bir diziye en fazla 16 akor kaydedebilirsin. Uzun bir şarkıyı kıta ve nakarat olarak ayır. Gitar klavyesine aktarırken perde konumları ve oktavlar uyarlanır. Dizide her akor dört vuruş sürer.",
+         "Bağlantıdan ses indirilmez. Kaydettiğinde seçili akorlar, dosya adı ve varsa bağlantı bu tarayıcıda saklanır. Ses dosyası ve ham ses verisi saklanmaz."]
+      ],
+      en: [
+        ["How detection works",
+         "The analyzer splits the recording into short windows. It uses an FFT to measure frequencies, groups them into 12 pitch classes and compares them with 10 basic chord types.",
+         "Times are approximate. Vocals, drums and dense mixes make detection harder. Silent or uncertain sections may stay blank. The score measures similarity. You can correct both the root and the chord type."],
+        ["Save in sections",
+         "Save up to 16 chords in one sequence. Split longer songs into sections such as verses and choruses. The app adapts fret positions and octaves for guitar. Each chord plays for four beats.",
+         "The app never downloads audio from the link. Saving keeps the selected chords, filename and optional reference link in this browser. The audio file and raw audio data are discarded."]
+      ]
+    },
+    midi: {
+      tr: [
+        ["Temiz bir kayıtla başla",
+         "Tek enstrümanın net duyulduğu kısa bir bölüm seç. Davullar, kalabalık düzenlemeler ve üst üste binen sesler bazı notaları örtebilir veya fazladan notalara yol açabilir.",
+         "Dosya cihazında işlenir. MP4’ten yalnızca ses kanalı alınır. Hangi ses biçimlerini açabileceğin tarayıcına bağlıdır."],
+        ["MIDI’de ne var?",
+         "MIDI dosyası her notanın yüksekliğini, başlangıcını, süresini ve çalım şiddetini taşır. Farklı enstrümanların notaları aynı kanala yazılır.",
+         "Dosya sabit 120 BPM ile yazılır. Bu değer notaların kayıttaki zamanını korumak için kullanılır. Uygulama parçanın temposunu tahmin etmez."]
+      ],
+      en: [
+        ["Start with a clean recording",
+         "Choose a short passage with one clear instrument. Drums, dense arrangements and overlapping sounds can hide notes or lead to extra detections.",
+         "The file is processed on your device. Only the audio track of an MP4 is used. Format support depends on the audio decoders in your browser."],
+        ["What the MIDI contains",
+         "MIDI carries each note’s pitch, start time, duration and velocity. Instruments are not separated into individual tracks.",
+         "The file uses a fixed 120 BPM grid to preserve the original timing. The app does not estimate the tempo of the performance."]
+      ]
+    },
+    tab: {
+      tr: [
+        ["Perdeleri gir",
+         "0–24 arasında bir perde yaz. 1 veya 2 yazınca ikinci rakamı girebilir ya da Enter ile ilerleyebilirsin. Aynı tele birden çok perde yapıştırmak için sayıları boşlukla ayır.",
+         "Hazır TAB’da her altı satır bir bloktur. Üst satır 1. teldir. Tel adlarını yazman gerekmez. Sesleri seçtiğin akort belirler. Yapıştırılan metnin teknik işaretleri ve özgün süreleri aktarılmaz."],
+        ["Zamanlamayı ayarla",
+         "Tek bir notanın süresini değiştirmek için önce o notayı seç. Aynı sütundaki notalar birlikte başlar. En kısa nota, bir sonraki sütunun ne zaman başlayacağını belirler.",
+         "Boş bir sütun, sekizlik sus kadar sürer. Perde yazarken ve oklarla gezinirken duyduğun önizleme sesini hoparlör menüsündeki “Nota sesi” ayarıyla değiştirebilirsin."],
+        ["İki notayı bağla",
+         "Aynı teldeki iki farklı perde arasındaki + işaretine bas. Yükselirken hammer-on, inerken pull-off eklenir. Bir kez daha basınca slide, sonraki basışta normal çalım gelir.",
+         "Slide süresini ayarlamak için ikinci notayı seç. Kısa ve uzun geçişlerin ritme etkisini dinle."],
+        ["Gamı ve eşliği seç",
+         "İlk, son ve tekrarlanan notalar gamların sırasını etkiler. Melodin birden fazla gama uyabilir. Önerilen akorlar tüm TAB ile ortak seslere göre sıralanır. Her ölçüye ayrı akor atanmaz.",
+         "Önce basit akoru, sonra aynı karttaki varyantları dene. “MIDI indir” tüm TAB sayfalarını tek dosyada birleştirir."]
+      ],
+      en: [
+        ["Enter frets",
+         "Use frets 0–24. After entering 1 or 2, type a second digit or press Enter to move on. Paste several frets on one string by separating them with spaces.",
+         "Each six lines of pasted TAB form a block, with string 1 on top. String names are optional. Your tuning determines the pitches. Technique marks and original durations are not imported from text."],
+        ["Set the timing",
+         "Select a note before changing its length. Notes in the same column start together. The shortest duration sets the start of the next column.",
+         "An empty column is an eighth-note rest. Adjust the preview volume in the speaker menu to control notes heard while typing or moving with the arrow keys."],
+        ["Connect two notes",
+         "Use + between two different frets on the same string. A rising pair gets a hammer-on and a falling pair gets a pull-off. Tap again for a slide, then once more for normal playing.",
+         "Select the second note to adjust slide length. Listen to how short and long slides affect the rhythm."],
+        ["Choose the scale and backing",
+         "First, last and repeated notes affect the ranking. Several scales may fit. Chords are ranked by notes shared across the whole TAB. The app does not assign chords to individual bars.",
+         "Try the basic chord before comparing variations on its card. Download MIDI combines every TAB page in a single file."]
+      ]
+    }
+  };
+
+  const tabShortcuts = [
+    [["← ↑ ↓ →"], "Hücreler arasında gezin", "Move between cells"],
+    [["Space"], "Çal veya durdur", "Play or stop"],
+    [["Q W E R T Y"], "Sırasıyla 1/1, 1/2, 1/4, 1/8, 1/16 ve 1/32", "Whole through 1/32, in order"],
+    [["A"], "Seçili süreyi tüm notalara uygula", "Apply the length to all notes"],
+    [["H","P","S"], "Hammer-on, pull-off, slide", "Hammer-on, pull-off, slide"],
+    [["B","V","M"], "Bend, vibrato, palm mute", "Bend, vibrato, palm mute"],
+    [["N"], "Normal çalım", "Normal playing"],
+    [["K"], "Nota önizlemesini aç veya kapat", "Toggle note preview"],
+    [["Ctrl+Z"], "Son işlemi geri al", "Undo the last edit"],
+    [["Ctrl+S"], "Açık TAB’ı kaydet", "Save the open TAB"]
+  ];
+
+  function guideNotes(page,lang) {
+    const [strings,harmony,shortcuts] = fretboardNotes[lang];
+    const blocks = page==="index" ? [strings,harmony] : reference[page][lang];
     const keys = [["Tab"],["← ↑ ↓ →"],["Home","End"],["Enter",lang==="en" ? "Space" : "Boşluk"]];
-    return `
-      <div class="fretboard-notes">
-        ${[strings,harmony].map(([heading, first, second], i) => `
+    const rows = page==="index" ? keys.map((key,i)=>[key,shortcuts[i+1]]) :
+      page==="tab" ? tabShortcuts.map(([key,tr,en])=>[key,lang==="tr" ? tr : en]) : [];
+    const columns = `
+      <div class="guide-notes">
+        ${blocks.map(([heading,first,second],i)=>`
           <section>
             <span class="folio">0${i+3}</span>
             <h3>${heading}</h3><p>${first}</p><p>${second}</p>
           </section>`).join("")}
-      </div>
+      </div>`;
+    if (!rows.length) return columns;
+    return columns + `
       <section class="guide-keys">
         <h3>${shortcuts[0]}</h3>
-        <dl>${keys.map((row,i)=>`
-          <div><dt>${row.map(key=>`<kbd>${key}</kbd>`).join(" ")}</dt><dd>${shortcuts[i+1]}</dd></div>`).join("")}
+        <dl>${rows.map(([keys,label])=>`
+          <div><dt>${keys.map(key=>`<kbd>${key}</kbd>`).join(" ")}</dt><dd>${label}</dd></div>`).join("")}
         </dl>
       </section>`;
   }
@@ -117,7 +246,7 @@ const lessons = {
         <div><span class="folio">0${i}</span><h3>${heading}</h3><p>${body}</p></div>
         <figure>
           <button type="button" class="plate" aria-expanded="false" aria-label="${en ? 'Zoom screenshot' : 'Ekran görüntüsünü büyüt'} · ${heading}">
-            <img src="./tutorial/${page}-${lang}-${i}.png${page==="index" && i===2 ? "?v=guide2" : ""}" alt="${heading}">
+            <img src="./tutorial/${page}-${lang}-${i}.png?v=lessons1" alt="${heading}">
           </button>
           <figcaption>${caption}</figcaption>
         </figure>
@@ -130,7 +259,7 @@ const lessons = {
         <h2 id="lesson-title">${title} <em>${accent}</em></h2>
         <p class="standfirst">${lead}</p>
         ${spread(first, 1)}${spread(second, 2)}
-        ${page==="index" ? fretboardGuide(lang) : ""}
+        ${guideNotes(page,lang)}
         <aside><strong>${en ? 'Try this' : 'Bir de bunu dene'}</strong><p>${tip}</p></aside>
       </article>`;
     for (const plate of guide.querySelectorAll(".plate")) {
@@ -154,18 +283,16 @@ const lessons = {
     el.addEventListener("click", event => event.stopPropagation());
   }
   trigger.onclick = () => toggle(guide.inert);
-  if (page === "index") {
-    function openFretboardGuide() {
-      toggle(true);
-      trigger.focus({preventScroll:true});
-      window.scrollTo({top:0});
-    }
-    document.querySelector('.jump-links a[href="#guide"]').addEventListener("click", event => {
-      event.preventDefault();
-      openFretboardGuide();
-    });
-    if (location.hash === "#guide") openFretboardGuide();
+  function openPageGuide() {
+    toggle(true);
+    trigger.focus({preventScroll:true});
+    window.scrollTo({top:0});
   }
+  document.querySelector('.jump-links a[href="#guide"]')?.addEventListener("click", event => {
+    event.preventDefault();
+    openPageGuide();
+  });
+  if (location.hash === "#guide") openPageGuide();
   new MutationObserver(() => {
     if (!guide.inert && guide.lang !== document.documentElement.lang) build();
   }).observe(document.documentElement, {attributes:true, attributeFilter:["lang"]});
