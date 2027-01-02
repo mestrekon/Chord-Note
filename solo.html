@@ -15,7 +15,7 @@
   <script src="./library.js?v=bass1" defer></script>
   <script src="./guitar.js?v=0.8.0" defer></script>
   <script src="./workspace-transfer.js?v=0.8.0" defer></script>
-  <script src="./tones.js?v=bass1" defer></script>
+  <script src="./tones.js?v=types1" defer></script>
   <script src="./audio.js?v=0.8.0" defer></script>
   <script src="./guitarjam-model.js?v=0.8.0" defer></script>
   <script src="./solo.js?v=0.8.0" defer></script>
@@ -25,10 +25,10 @@
   <script src="./preference-model.js?v=0.8.0" defer></script>
   <script src="./solo-preference.js?v=0.8.0" defer></script>
   <script src="./solo-feedback.js?v=0.8.0" defer></script>
-  <script src="./solo-ui.js?v=0.8.0-controls3" defer></script>
-  <script src="./solo-page.js?v=bass1" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=bass1">
-  <script src="./studio-shell.js?v=layer1" defer></script>
+  <script src="./solo-ui.js?v=types1" defer></script>
+  <script src="./solo-page.js?v=types1" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=types1">
+  <script src="./studio-shell.js?v=types1" defer></script>
   <script src="./tutorial.js?v=layer1" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
 </head>
@@ -94,8 +94,9 @@
       <p class="solo-hint" data-page-copy="quickHint"></p>
       <p class="solo-hint" id="solo-draft-summary"></p>
       <div class="instrument-options">
+        <label class="tone-picker"><span data-page-copy="toneLabel">Gitar türü</span><select id="guitar-type"></select></label>
+        <label class="tone-picker"><span data-page-copy="soundLabel">Gitar sesi</span><select id="guitar-tone" data-instrument-page="solo"></select></label>
         <label><span data-page-copy="tuning">Solo gitarının akordu</span><select id="solo-tuning"></select></label>
-        <label class="tone-picker"><span data-page-copy="toneLabel">Gitar türü</span><select id="guitar-tone" data-instrument-page="solo"></select></label>
       </div>
       <p class="tone-status" id="tone-status" role="status"></p>
       <label class="solo-volume-control"><span data-page-copy="volume">Ses düzeyi</span><input type="range" id="solo-volume" min="0" max="100" step="1" value="50"><output id="solo-volume-value" for="solo-volume">50%</output></label>

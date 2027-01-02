@@ -18,7 +18,7 @@ const translations = {
     audioMutedHint: "Ses kapalı. Hoparlör simgesinden ses düzeyini artır.", audioZeroHint: "Ses düzeyi 0. Dinlemek için ses düzeyini artır.",
     audioPreparing: "Ses hazırlanıyor…", audioPlaying: count => `${count} tel çalınıyor.`,
     audioErrors: { unsupported: "Bu tarayıcı ses çalmayı desteklemiyor. Güncel bir tarayıcıyla deneyebilirsin.", blocked: "Ses başlatılamadı. Hepsini çal düğmesine tekrar bas; tarayıcının bu sekme için ses iznini kontrol et." },
-    toneLabel:"Gitar türü", savedLibrary: "Kaydedilenler", libraryEyebrow: "MÜZİK DEFTERİN", libraryTitle: "Kayıt kitaplığı", librarySolos:"Sololar", openSolo:"Dinle ve TAB’ı gör", closeLibrary: "Kapat",
+    toneLabel:"Gitar türü", soundLabel:"Gitar sesi", savedLibrary: "Kaydedilenler", libraryEyebrow: "MÜZİK DEFTERİN", libraryTitle: "Kayıt kitaplığı", librarySolos:"Sololar", openSolo:"Dinle ve TAB’ı gör", closeLibrary: "Kapat",
     libraryLocal: "Kayıtlar bu cihaz ve tarayıcıda saklanır. Tarayıcı verilerini temizlemek kayıtları siler; cihazlar arasında eşitlenmez.",
     libraryAll: "Tümü", libraryChords: "Akorlar", libraryProgressions: "Diziler", libraryTabs:"TAB’lar", libraryIdeas:"Melodi fikirleri (yakında)", openTab:"TAB’ı aç", libraryFilters: "Kayıt türü",
     libraryEmpty: "Henüz kayıt yok. Akor analizi bölümünden bir akoru veya progresyon bölümünden dizini kaydet.", libraryFilterEmpty: "Bu türde henüz kayıt yok.",
@@ -30,7 +30,7 @@ const translations = {
     libraryDeleted: name => `“${name}” silindi. Bu oturumda son silme işlemini geri alabilirsin.`, libraryRestored: "Silinen kayıt geri alındı.",
     libraryAppended: name => `“${name}” mevcut dizinin sonuna eklendi.`, libraryAction: (name, action) => `${name}: ${action}`,
     libraryErrors: { read: "Tarayıcı kayıt alanına erişilemiyor. Kayıt için bu siteye depolama izni ver.", format: "Mevcut kayıt verisi okunamıyor. Verinin üzerine yazılmadı.", write: "Kayıt saklanamadı. Tarayıcının depolama iznini ve boş alanını kontrol et.", space: "Kayıt alanı sınırına ulaşıldı. Eski bir kaydı silerek tekrar dene.", limit: "En fazla 100 kayıt saklayabilirsin. Önce bir kaydı sil.", duplicate: "Bu türde aynı adla bir kayıt var. Farklı bir ad yaz.", title: "1–80 karakterlik bir kayıt adı yaz.", missing: "Bu kayıt başka bir sekmede kaldırılmış olabilir. Liste güncellendi.", unavailable: "Bu kaydın akort veya akor yorumu yüklenemedi. Kayıt değiştirilmedi.", full: "Bu progresyon 16 akor sınırını aşıyor. Mevcut diziden birkaç akor kaldırıp tekrar dene." },
-    tuningLabel: "Gitar akordu", tuningOrder: "6. telden 1. tele", tuningHint: "Akort değişince seçili perdeler korunur; sesler yeniden hesaplanır.",
+    tuningLabel: "Gitar akordu", tuningOrder: () => `${stringCount()}. telden 1. tele`, tuningHint: "Akort değişince seçili perdeler korunur; sesler yeniden hesaplanır.",
     tuningChanged: name => `Akort: ${name}. Seçili perde konumları korundu.`,
     exampleTuningHint: "Örnek şekiller ve diziler, aynı sesleri verecek şekilde seçilen akort için uyarlanır.",
     progressionEyebrow: "AKORLARI BİR ARAYA GETİR", progressionTitle: "Akor progresyonu", progressionIntro: "Klavyede bir akor oluştur, diziye ekle ve akorlar arasındaki ilişkileri keşfet.",
@@ -88,11 +88,11 @@ const translations = {
     parentNames: {major:"Majör", melodicMinor:"Melodik minör", harmonicMinor:"Harmonik minör"}, parentScale: (root, name, number) => `${root} ${name} · ${number}. mod`,
     helpAnalysis: "Akorun kökü ve en pes notası farklı olabilir: C/E, basında E olan C majördür. Eksik sesler ayrıca belirtilir. Kökü çalınmayan akorlar tahmin edilmez; iki farklı ses genellikle bir aralık olarak gösterilir.",
     helpTitle: "Küçük bir klavye rehberi",
-    helpStrings: "Üstte 1. tel, altta 6. tel bulunur. Sağ üstten akort seç; tel adları ve perdeler güncellenir. Her telde aynı anda tek nota seçilir. Seçili perdeye tekrar tıklamak teli susturur.",
+    helpStrings: "1. tel üstte, en kalın tel alttadır. Sağ üstten akort seç; tel adları ve perdeler güncellenir. Her telde aynı anda tek nota seçilir. Seçili perdeye tekrar tıklamak teli susturur.",
     helpFrets: "0 açık teldir. 12 ve 24. perdeler bir ve iki oktav yükseltir. ♯ / ♭ nota yazımını değiştirir. Akor paneli aralığa uygun harfleri kullanır: C♯ majörde E♯, Cdim7 içinde B♭♭ görülebilir.",
     helpKeyboard: "Klavye: Tab ile alana gir, yön tuşlarıyla perdeler arasında ilerle, Home / End ile telin başına / sonuna git. Enter veya Space ile seç.",
     footer: "Merakla tasarlandı. Müzikle gelişiyor.", local: "Tamamen tarayıcında çalışır.",
-    string: number => `${number}. tel`, fret: number => `${number}. perde`, count: number => `${number} / 6 tel`,
+    string: number => `${number}. tel`, fret: number => `${number}. perde`, count: number => `${number} / ${stringCount()} tel`,
     muteString: number => `${number}. teli sustur`, openString: (number, note) => `${number}. tel, açık ${note}`,
     fretLabel: (number, fret, note) => `${number}. tel, ${fret}. perde, ${note}`,
     changed: (number, note) => note ? `${number}. tel: ${note}.` : `${number}. tel susturuldu.`,
@@ -114,7 +114,7 @@ const translations = {
     audioMutedHint: "Sound is muted. Use the speaker control to raise the volume.", audioZeroHint: "Volume is 0. Increase the volume to listen.",
     audioPreparing: "Preparing audio…", audioPlaying: count => `Playing ${count} ${count === 1 ? "string" : "strings"}.`,
     audioErrors: { unsupported: "Audio playback is unavailable in this browser. Try a current browser.", blocked: "Could not start audio. Press Play all again and check this tab’s browser sound permission." },
-    toneLabel:"Guitar type", savedLibrary: "Saved library", libraryEyebrow: "YOUR MUSIC NOTEBOOK", libraryTitle: "Saved music", librarySolos:"Solos", openSolo:"Listen and view TAB", closeLibrary: "Close",
+    toneLabel:"Guitar type", soundLabel:"Guitar sound", savedLibrary: "Saved library", libraryEyebrow: "YOUR MUSIC NOTEBOOK", libraryTitle: "Saved music", librarySolos:"Solos", openSolo:"Listen and view TAB", closeLibrary: "Close",
     libraryLocal: "Saved in this browser on this device. Clearing browser data removes your library; it does not sync between devices.",
     libraryAll: "All", libraryChords: "Chords", libraryProgressions: "Sequences", libraryTabs:"TABs", libraryIdeas:"Melody ideas (coming soon)", openTab:"Open TAB", libraryFilters: "Saved item type",
     libraryEmpty: "Nothing saved yet. Save a chord from Chord analysis or a sequence from Chord progression.", libraryFilterEmpty: "No saved items of this type yet.",
@@ -126,7 +126,7 @@ const translations = {
     libraryDeleted: name => `“${name}” deleted. You can undo the last deletion during this session.`, libraryRestored: "Deleted item restored.",
     libraryAppended: name => `“${name}” appended to the current sequence.`, libraryAction: (name, action) => `${name}: ${action}`,
     libraryErrors: { read: "Browser storage is unavailable. Allow storage for this site to save items.", format: "Existing saved data could not be read. It has not been overwritten.", write: "Could not save. Check browser storage permissions and available space.", space: "Storage limit reached. Delete an old item and try again.", limit: "You can keep up to 100 saved items. Delete one first.", duplicate: "An item of this type already has that name. Choose a different name.", title: "Enter a name with 1–80 characters.", missing: "This item may have been removed in another tab. The list has been refreshed.", unavailable: "The saved tuning or chord interpretation could not be restored. The item has not been changed.", full: "Adding this progression would exceed 16 chords. Remove some current steps and try again." },
-    tuningLabel: "Guitar tuning", tuningOrder: "String 6 to string 1", tuningHint: "Changing tuning keeps the selected frets and recalculates their pitches.",
+    tuningLabel: "Guitar tuning", tuningOrder: () => `String ${stringCount()} to string 1`, tuningHint: "Changing tuning keeps the selected frets and recalculates their pitches.",
     tuningChanged: name => `Tuning: ${name}. Selected fret positions preserved.`,
     exampleTuningHint: "Example shapes and sequences adapt to the selected tuning while retaining the same pitches.",
     progressionEyebrow: "CONNECT YOUR CHORDS", progressionTitle: "Chord progression", progressionIntro: "Build a chord on the fretboard, add it to a sequence, and explore how the chords relate.",
@@ -184,11 +184,11 @@ const translations = {
     parentNames: {major:"Major", melodicMinor:"Melodic minor", harmonicMinor:"Harmonic minor"}, parentScale: (root, name, number) => `${root} ${name} · Mode ${number}`,
     helpAnalysis: "The root and lowest note can differ: C/E is C major with E in the bass. Omitted tones are listed explicitly. Rootless chords are not inferred; two different pitches usually display an interval.",
     helpTitle: "A little fretboard guide",
-    helpStrings: "String 1 is at the top, string 6 at the bottom. Choose a tuning at the top right to update string labels and frets. Select one note per string. Pick a selected fret again to mute that string.",
+    helpStrings: "String 1 is at the top and the thickest string is at the bottom. Choose a tuning at the top right to update string labels and frets. Select one note per string. Pick a selected fret again to mute that string.",
     helpFrets: "0 is an open string. Frets 12 and 24 raise a note by one and two octaves. ♯ / ♭ changes note spelling. The chord panel uses interval-aware letters: E♯ in C♯ major, or B♭♭ in Cdim7.",
     helpKeyboard: "Keyboard: Tab into the board, use arrow keys to move between frets, and Home / End for the start / end of a string. Press Enter or Space to select.",
     footer: "Built with curiosity. Shaped by music.", local: "Runs entirely in your browser.",
-    string: number => `String ${number}`, fret: number => `Fret ${number}`, count: number => `${number} / 6 strings`,
+    string: number => `String ${number}`, fret: number => `Fret ${number}`, count: number => `${number} / ${stringCount()} strings`,
     muteString: number => `Mute string ${number}`, openString: (number, note) => `String ${number}, open ${note}`,
     fretLabel: (number, fret, note) => `String ${number}, fret ${fret}, ${note}`,
     changed: (number, note) => note ? `String ${number}: ${note}.` : `String ${number} muted.`,
@@ -204,7 +204,7 @@ const state = {
   accidental: "sharp",
   showNotes: true,
   audioMuted: false, audioVolume: .5, audioError: null,
-  tuningId: "standard",
+  tuningId: "standard", bassTuningId: "standard",
   analysisChoice: null,
   currentChord: null, loadedInterpretation: null,
   chordViewLimit: 6,
@@ -228,6 +228,7 @@ try {
   if (typeof saved?.audioVolume === "number" && Number.isFinite(saved.audioVolume) && saved.audioVolume >= 0 && saved.audioVolume <= 1) state.audioVolume = saved.audioVolume;
   if (Number.isInteger(saved?.progressionTempo) && saved.progressionTempo >= 40 && saved.progressionTempo <= 200) state.progressionTempo = saved.progressionTempo;
   if (typeof saved?.progressionLoop === "boolean") state.progressionLoop = saved.progressionLoop;
+  if (Tunings.some(tuning => tuning.id === saved?.bassTuningId)) state.bassTuningId = saved.bassTuningId;
   if (Tunings.some(tuning => tuning.id === saved?.tuningId)) state.tuningId = saved.tuningId;
 } catch { /* Missing, blocked, or malformed storage: use the defaults. */ }
 
@@ -314,7 +315,9 @@ function t(key, ...args) {
 
 function savePreferences() {
   try {
-    localStorage.setItem("bfgchord.preferences", JSON.stringify({ language: state.language, accidental: state.accidental, showNotes: state.showNotes, showScale: state.showScale, tuningId: state.tuningId, audioMuted: state.audioMuted, audioVolume: state.audioVolume, progressionTempo: state.progressionTempo, progressionLoop: state.progressionLoop }));
+    localStorage.setItem("bfgchord.preferences", JSON.stringify({ language: state.language, accidental: state.accidental, showNotes: state.showNotes, showScale: state.showScale,
+      tuningId: bassMode ? otherBoard.tuningId : state.tuningId,
+      bassTuningId: bassMode ? state.tuningId : otherBoard.tuningId, audioMuted: state.audioMuted, audioVolume: state.audioVolume, progressionTempo: state.progressionTempo, progressionLoop: state.progressionLoop }));
   } catch { /* A storage restriction does not affect the workspace. */ }
 }
 
@@ -346,10 +349,11 @@ function buildFretboard() {
   }
   fragment.append(header);
   Guitar.strings.forEach((string, index) => {
+    if (index < firstString()) return;
     const row = makeElement("div", "string-row");
     row.style.setProperty("--string-thickness", `${1 + index * .3}px`);
     const rail = makeElement("div", "string-rail");
-    const number = makeElement("span", "string-number", string.number);
+    const number = makeElement("span", "string-number", string.number - firstString());
     number.setAttribute("aria-hidden", "true");
     rail.append(number, makePositionButton(index, null, "string-control mute-control", "×"), makePositionButton(index, 0, "string-control open-control", string.name));
     row.append(rail);
@@ -378,8 +382,29 @@ function readPosition(button) {
 }
 
 const instrumentPicker = document.querySelector("#guitar-tone");
-instrumentPicker.addEventListener("change", updateSummary);
-instrumentPicker.addEventListener("tonechange", updateSummary);
+// Keep six-slot chord snapshots compatible with the library. Bass uses the
+// four low strings, and its hidden slots are always muted, even for presets.
+let bassMode = false;
+let otherBoard = {selection:createSelection(), tuningId:state.bassTuningId, focus:{stringIndex:2,fret:0}};
+function firstString() { return bassMode ? 2 : 0; }
+function stringCount() { return Guitar.strings.length - firstString(); }
+function syncBoardInstrument() {
+  const bass = instrumentPicker.value === "bass";
+  if (bass === bassMode) return;
+  const {selection,tuningId,focus} = state;
+  Object.assign(state,otherBoard);
+  otherBoard = {selection,tuningId,focus};
+  bassMode = bass;
+  document.body.classList.toggle("bass-board",bass);
+  state.analysisChoice = state.loadedInterpretation = state.scaleChoice = null;
+  state.audioError = null;
+  buildFretboard();
+}
+instrumentPicker.addEventListener("tonechange", () => {
+  syncBoardInstrument();
+  updateTuningControls();
+  updateSummary();
+});
 function soundingOctave(note) {
   return note.octave + (GuitarTones.tones[instrumentPicker.value]?.octave ?? 0);
 }
@@ -391,7 +416,7 @@ function updateBoard() {
   elements.board.classList.toggle("hide-note-names", !state.showNotes);
   elements.board.querySelectorAll("button[data-string]").forEach(button => {
     const { stringIndex, fret } = readPosition(button);
-    const number = Guitar.strings[stringIndex].number;
+    const number = Guitar.strings[stringIndex].number - firstString();
     const note = getNote(stringIndex, fret, state.accidental, state.tuningId);
     const scale = state.showScale ? state.activeScale : null;
     const scaleIndex = note && scale ? scale.pitchClasses.indexOf(note.pitchClass) : -1;
@@ -419,10 +444,10 @@ function updateSummary() {
   elements.clear.disabled = summary.notes.length === 0;
   const fragment = document.createDocumentFragment();
   // Reading a guitar shape conventionally goes from low E to high E.
-  for (let index = Guitar.strings.length - 1; index >= 0; index--) {
+  for (let index = Guitar.strings.length - 1; index >= firstString(); index--) {
     const note = getNote(index, state.selection[index], state.accidental, state.tuningId);
     const card = makeElement("li", `note-card${note ? "" : " is-muted"}`);
-    card.append(makeElement("span", "note-string", t("string", Guitar.strings[index].number)));
+    card.append(makeElement("span", "note-string", t("string", Guitar.strings[index].number - firstString())));
     const name = makeElement("span", "note-name", note?.name ?? "×");
     if (note) name.append(makeElement("sub", "", soundingOctave(note)));
     card.append(name, makeElement("span", "note-position", note ? note.fret === 0 ? t("open") : t("fret", note.fret) : t("muted")));
@@ -1105,7 +1130,8 @@ function updateTuningControls() {
   });
   elements.tuningSelect.replaceChildren(options);
   elements.tuningSelect.value = state.tuningId;
-  const openNotes = getTuning(state.tuningId).midi.map(midi => Guitar.noteNames[state.accidental][midi % 12]).reverse();
+  document.getElementById("tuning-order").textContent = t("tuningOrder");
+  const openNotes = getTuning(state.tuningId).midi.slice(firstString()).map(midi => Guitar.noteNames[state.accidental][midi % 12]).reverse();
   elements.tuningNotes.textContent = openNotes.join(" · ");
   elements.tuningNotes.setAttribute("aria-label", `${t("tuningOrder")}: ${openNotes.join(", ")}`);
 }
@@ -1166,7 +1192,10 @@ function setSelection(selection, message, interpretation = null) {
   if (sequencePlayer.active()) sequencePlayer.stop();
   audioPlayer.stop();
   state.audioError = null;
-  state.selection = [...selection];
+  state.selection = bassMode ? bassShape(selection,state.tuningId,interpretation?.root) : [...selection];
+  if (bassMode && interpretation && getSelectionSummary(selection,state.accidental,state.tuningId).pitchClasses.length>4) {
+    interpretation=null;
+  }
   state.loadedInterpretation = interpretation;
   state.analysisChoice = interpretation?.id ?? null;
   state.scaleChoice = null;
@@ -1190,9 +1219,10 @@ elements.board.addEventListener("click", event => {
   state.focus = { stringIndex, fret };
   updateBoard();
   updateSummary();
-  announce(t("changed", Guitar.strings[stringIndex].number, getNote(stringIndex, nextFret, state.accidental, state.tuningId)?.label));
+  const note = getNote(stringIndex, nextFret, state.accidental, state.tuningId);
+  announce(t("changed", Guitar.strings[stringIndex].number - firstString(), note ? soundingLabel(note) : undefined));
   if (nextFret === null) audioPlayer.stopString(stringIndex + 1);
-  else playNotes([getNote(stringIndex, nextFret, state.accidental, state.tuningId)]);
+  else playNotes([note]);
 });
 
 elements.board.addEventListener("keydown", event => {
@@ -1207,7 +1237,7 @@ elements.board.addEventListener("keydown", event => {
     case "ArrowRight": column = Math.min(Guitar.fretCount, column + 1); break;
     case "ArrowLeft": column = Math.max(-1, column - 1); break;
     case "ArrowDown": stringIndex = Math.min(5, stringIndex + 1); break;
-    case "ArrowUp": stringIndex = Math.max(0, stringIndex - 1); break;
+    case "ArrowUp": stringIndex = Math.max(firstString(), stringIndex - 1); break;
     case "Home": column = 0; break;
     case "End": column = Guitar.fretCount; break;
     default: return; // Native button behavior handles Enter and Space.
@@ -1226,7 +1256,7 @@ document.querySelector("#load-example").addEventListener("click", () => {
   setSelection(adaptStandardShape(exampleShapes.em, state.tuningId), t("exampleLoaded"));
 });
 document.querySelector("#open-strings").addEventListener("click", () => {
-  setSelection(Guitar.strings.map(() => 0), t("opened"));
+  setSelection(Guitar.strings.map((_,i) => i<firstString() ? null : 0), t("opened"));
 });
 elements.clear.addEventListener("click", () => {
   setSelection(createSelection(), t("cleared"));
@@ -1372,7 +1402,10 @@ window.addEventListener("pagehide", () => { sequencePlayer.stop({ reset: true })
 
 elements.progressionPlay.addEventListener("click", () => {
   state.audioError = null;
-  sequencePlayer.start(getProgressionPlaybackSteps(state.progression, state.accidental), state.progressionTempo);
+  const entries = bassMode ? state.progression.map(entry=>({
+    ...entry, selection:bassShape(entry.selection,entry.tuningId,entry.chord.root)
+  })) : state.progression;
+  sequencePlayer.start(getProgressionPlaybackSteps(entries, state.accidental), state.progressionTempo);
 });
 elements.progressionStop.addEventListener("click", () => sequencePlayer.stop());
 elements.progressionLoop.addEventListener("click", () => {
@@ -1489,7 +1522,8 @@ document.querySelectorAll("[data-progression]").forEach(button => {
     const example = progressionExamples[button.dataset.progression];
     if (state.progression.length + example.length > progressionLimit) return;
     const entries = example.map(([standardSelection, templateId]) => {
-      const selection = adaptStandardShape(standardSelection, state.tuningId);
+      const shape = adaptStandardShape(standardSelection, state.tuningId);
+      const selection = bassMode ? bassShape(shape,state.tuningId) : shape;
       const result = ChordAnalyzer.analyze(getSelectedNotes(selection, state.accidental, state.tuningId));
       const chord = result.candidates.find(candidate => candidate.template.id === templateId);
       return progressionEntry(selection, chord);
@@ -1581,7 +1615,8 @@ if (new URLSearchParams(location.search).get("from") === "solo") {
   address.searchParams.delete("from");
   try { history.replaceState(null, "", `${address.pathname}${address.search}${address.hash}`); } catch { /* Cosmetic URL cleanup must not prevent restoration. */ }
 }
-buildFretboard();
+if (instrumentPicker.value==="bass") syncBoardInstrument();
+else buildFretboard();
 render();
 if (location.hash === "#saved-library") {
   if (new URLSearchParams(location.search).get("view") === "tabs") library.filter = "tab";

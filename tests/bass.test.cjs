@@ -45,3 +45,47 @@ test("bass TAB MIDI exports the fingered program and sounding notes without chan
   }
   assert.equal(steps[0].voices[0].midi,64);
 });
+
+test("instrument changes remember valid sounds independently across reloads", () => {
+  const saved = new Map();
+  const storage = {getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
+  const open = () => GuitarTones.create({storage,page:"board",notify(){}});
+  const first=open();
+  first.select("nylon");
+  first.chooseInstrument("electric");
+  assert.equal(first.selected(),"drive");
+  first.select("dist");
+  first.chooseInstrument("bass");
+  assert.equal(first.selected(),"bass");
+  const next=open();
+  next.chooseInstrument("acoustic");
+  assert.equal(next.selected(),"nylon");
+  next.chooseInstrument("electric");
+  assert.equal(next.selected(),"dist");
+});
+
+test("declining bass samples preserves the board and plays the correct octave offline", async () => {
+  const bank = GuitarTones.create({storage:{getItem:()=>null,setItem(){}},ask:()=>false,notify(){}});
+  bank.select("bass");
+  const render = await bank.prepare({},midi=>midi);
+  assert.equal(bank.selected(),"bass");
+  assert.deepEqual([40,45,50,55].map(render),[28,33,38,43]);
+});
+
+test("four-string voicings keep inversions and chord tones across every tuning", () => {
+  const src=require("node:fs").readFileSync(require.resolve("../guitar.js"),"utf8");
+  const {bassShape,getSelectedNotes,Tunings}=require("node:vm").runInNewContext(
+    src+"\n({bassShape,getSelectedNotes,Tunings})");
+  for (const {id} of Tunings) {
+    for (const input of [[0,1,0,2,3,0],[0,0,0,2,3,null],[0,1,0,2,0,null],[2,1,2,1,3,null],[1,2,3,4,5,6]]) {
+      const output=bassShape(input,id);
+      assert.equal(output[0],null);
+      assert.equal(output[1],null);
+      const pitches=shape=>[...new Set(getSelectedNotes(shape,"sharp",id).sort((a,b)=>a.midi-b.midi).map(n=>n.pitchClass))];
+      const before=pitches(input), after=pitches(output);
+      assert.equal(after[0],before[0]);
+      assert.equal(after.length,Math.min(4,before.length));
+      assert.ok(after.every(p=>before.includes(p)));
+    }
+  }
+});

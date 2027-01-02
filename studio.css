@@ -446,12 +446,12 @@ body .work-sheet :is(select,.board-scale-trigger,.solo-controls input):focus-vis
 body .work-sheet .solo-controls input[aria-invalid=true] {border-color:#efbca4}
 body select option {color:#e9e9ef;background-color:var(--option-bg)}
 body select option:checked {color:var(--tint);background-color:var(--option-active)}
-.workspace-toolbar {display:grid;grid-template-columns:1fr repeat(2,minmax(170px,200px)) auto;gap:14px}
+.workspace-toolbar {display:grid;grid-template-columns:1fr repeat(3,minmax(162px,190px)) auto;gap:14px}
 .workspace-toolbar :is(.tuning,.tone-picker) {width:100%;min-width:0}
 .workspace-toolbar select {width:100%}
 .workspace-toolbar .display-controls {align-self:end;gap:14px}
 .workspace-toolbar .section-heading {align-self:center}
-.instrument-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.instrument-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
 body .instrument-options label,.workspace-toolbar :is(.tuning-content,.tone-picker),
 body .solo-controls label,body .solo-source-controls label {
   display:grid;align-content:end;gap:6px;min-width:0;margin:0;font-size:12px;line-height:1.35;color:var(--muted)
@@ -481,18 +481,31 @@ body #solo-speed label:has(:checked),body .song-table tr.is-selected {
 body #solo-speed label {font-size:14px}
 .view-4 .tab-controls label:has(select) {display:grid;gap:6px;font-size:12px}
 .view-4 .tab-controls select {margin:0}
-@media(max-width:1180px) {
-  .workspace-toolbar {grid-template-columns:repeat(2,minmax(0,1fr)) auto}
-  .workspace-toolbar .section-heading {grid-column:1/-1}
+body .work-sheet #guitar-tone:disabled {
+  color:var(--muted);cursor:default;background-image:none;padding-right:10px;opacity:.86
+}
+.bass-board .selected-notes {grid-template-columns:repeat(4,minmax(0,1fr))}
+/* This example needs five distinct notes at once. */
+.bass-board [data-example="emSharp11"] {display:none}
+@media(max-width:1320px) {
+  .workspace-toolbar {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .workspace-toolbar .section-heading {grid-column:1/3;grid-row:1}
+  .workspace-toolbar .display-controls {grid-column:3;grid-row:1;justify-self:end}
 }
 @media(max-width:900px) {
   .solo-style {grid-template-columns:minmax(0,1fr)}
   .solo-controls {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:700px) {
-  .workspace-toolbar {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .workspace-toolbar .display-controls {grid-column:1/-1;justify-content:space-between;width:100%}
+  .workspace-toolbar,.instrument-options {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workspace-toolbar .section-heading,.instrument-options label:last-child {grid-column:1/-1}
+  .workspace-toolbar .display-controls {grid-column:auto;grid-row:auto;justify-content:space-between;width:100%}
   .workspace-toolbar,.instrument-options,.solo-controls {gap:10px}
+  .bass-board .selected-notes {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:580px) {
+  .workspace-toolbar .tuning,.workspace-toolbar .display-controls {grid-column:1/-1}
+  body .work-sheet #guitar-tone:not(.solo-choice) {font-size:12px;padding-left:7px;padding-right:22px}
   body .work-sheet :is(select,.board-scale-trigger):not(.solo-choice) {font-size:13px;padding-left:9px;padding-right:26px}
   #solo-mood,.gesture-options {grid-template-columns:repeat(2,minmax(0,1fr))}
   #solo-mood label:first-child {grid-column:1/-1}

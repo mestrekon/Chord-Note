@@ -162,7 +162,7 @@ function createTabEditor({input,tuning,clear,tr}) {
     if (e.target.closest("input,textarea,select,option,label,summary,a,#quick-save,#tab-volume,[contenteditable=true]")) return;
     if (e.detail && !window.getSelection()?.toString()) focusCell();
   });
-  for(const id of ["tab-tone","tuning","scales"]) {
+  for(const id of ["guitar-type","tab-tone","tuning","scales"]) {
     $(id).addEventListener("change",()=>queueMicrotask(focusCell));
   }
   $("tab-bpm").addEventListener("keydown",e=>{

@@ -4,7 +4,7 @@ const soloPageCopy = {
   tr: {
     quickGenre:"Hazır dizi · Tür", quickStart:"Hemen üç solo üret", restoreDraft:"Dizime dön",
     quickHint:"Akorlar ve tempo türe göre değişir. Kendi dizin korunur.", preview:"Geçici dizi",
-    toneLabel:"Gitar türü", saveTitle:"Soloyu kaydet", name:"Solo adı", cancel:"Vazgeç", save:"Kaydet",
+    toneLabel:"Gitar türü", soundLabel:"Gitar sesi", saveTitle:"Soloyu kaydet", name:"Solo adı", cancel:"Vazgeç", save:"Kaydet",
     savedSolo:name=>"“"+name+"” kaydedildi. Kaydedilenler → Sololar bölümünden açabilirsin.",
     duplicate:"Bu adda bir solo var. Başka bir ad seç.", limit:"Kitaplık dolu. Önce bir kayıt sil.", write:"Kaydedilemedi. Tarayıcının depolama iznini ve boş alanı kontrol et.",
     title:"Kendi solo atölyen.", eyebrow:"AKORLARINA YENİ BİR SES", intro:"Akor dizini yanında getir. Üç farklı fikri dinle, TAB üzerinde incele ve gitarda dene.",
@@ -17,7 +17,7 @@ const soloPageCopy = {
   en: {
     quickGenre:"Quick start · Genre", quickStart:"Generate three solos", restoreDraft:"Return to my sequence",
     quickHint:"Chords and tempo follow the genre. Your working sequence stays intact.", preview:"Temporary sequence",
-    toneLabel:"Guitar type", saveTitle:"Save solo", name:"Solo name", cancel:"Cancel", save:"Save",
+    toneLabel:"Guitar type", soundLabel:"Guitar sound", saveTitle:"Save solo", name:"Solo name", cancel:"Cancel", save:"Save",
     savedSolo:name=>"Saved “"+name+"”. Open it under Saved library → Solos.",
     duplicate:"A solo already has this name. Choose another.", limit:"Library full. Remove an entry first.", write:"Could not save. Check browser storage permissions and free space.",
     title:"Your own solo workshop.", eyebrow:"A NEW VOICE FOR YOUR CHORDS", intro:"Bring your chord sequence. Listen to three ideas, explore their TAB, and try them on your guitar.",
@@ -118,11 +118,9 @@ document.querySelector("#quick-start").addEventListener("click",()=>{
   quickDraft={...soloPageState.draft,bpm,scaleId,keyId:null,steps};
   lastPattern=pattern;
   restoreButton.hidden=false;
-  const picker=document.querySelector("#guitar-tone");
-  if (previousTone===null) previousTone=picker.value;
-  if (picker.value!=="bass") {
-    picker.value=tone;
-    picker.dispatchEvent(new Event("change"));
+  if (!toneBank.hasPreference()) {
+    previousTone ??= document.querySelector("#guitar-tone").value;
+    toneBank.restore(tone);
   }
   soloPageState.message=null;
   renderSoloPage();
@@ -133,9 +131,7 @@ function endQuickStart(){
   quickDraft=null;
   restoreButton.hidden=true;
   if(previousTone!==null){
-    const picker=document.querySelector("#guitar-tone");
-    picker.value=previousTone;
-    picker.dispatchEvent(new Event("change"));
+    if (!toneBank.hasPreference()) toneBank.restore(previousTone);
     previousTone=null;
   }
 }

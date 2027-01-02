@@ -5,11 +5,18 @@
 const GuitarTones = (() => {
   const acoustic = [40,43,46,49,52,55,58,61,64,67,70,73,76,79,82];
   const electric = [36,40,41,45,48,50,52,55,59,61,64,67,71,72,74,77,80,82,85];
+  const instruments = {
+    acoustic: {tr:"Akustik", en:"Acoustic", sounds:["steel","nylon"]},
+    electric: {tr:"Elektro", en:"Electric", sounds:["drive","dist"]},
+    bass: {tr:"Bas gitar", en:"Bass guitar", sounds:["bass"]},
+    synth: {tr:"Sentez", en:"Synth", sounds:["synth"]}
+  };
+  const instrumentFor = id => Object.keys(instruments).find(key => instruments[key].sounds.includes(id));
   const tones = {
-    steel: {tr:"Akustik", en:"Acoustic", roots:acoustic, size:"0.72"},
-    nylon: {tr:"Klasik", en:"Classical", roots:acoustic, size:"0.72"},
-    drive: {tr:"Elektro · Overdrive", en:"Electric · Overdrive", roots:electric, size:"0.91"},
-    dist: {tr:"Elektro · Distortion", en:"Electric · Distortion", roots:electric, size:"0.91"},
+    steel: {tr:"Metal telli", en:"Steel strings", roots:acoustic, size:"0.72"},
+    nylon: {tr:"Naylon telli (Klasik)", en:"Nylon (Classical)", roots:acoustic, size:"0.72"},
+    drive: {tr:"Overdrive", en:"Overdrive", roots:electric, size:"0.91"},
+    dist: {tr:"Distortion", en:"Distortion", roots:electric, size:"0.91"},
     bass: {tr:"Bas gitar", en:"Bass guitar", roots:[28,29,30,31,32,33,34,35,36,37,38,39], octave:-1, size:"0.77"},
     synth: {tr:"Sentez · çevrimdışı", en:"Synth · offline"}
   };
@@ -40,24 +47,43 @@ const GuitarTones = (() => {
     const preference = page ? key + "." + page : key;
     const preferred = read(preference) ?? read(key);
     let current = Object.hasOwn(tones,preferred) ? preferred : "steel";
+    const last = new Map([[instrumentFor(current),current]]);
+    let userChoice = Object.hasOwn(tones,preferred);
     const banks = new Map();
     const allowed = new Set();
+    let offlineBass = false;
     function select(id, persist = true) {
       if (!Object.hasOwn(tones,id)) throw new RangeError("tone");
       current = id;
-      if (persist) write(preference,id);
+      offlineBass = false;
+      if (persist) {
+        const family = instrumentFor(id);
+        userChoice = true;
+        last.set(family,id);
+        write(preference,id);
+        write(preference+"."+family,id);
+      }
       notify("");
     }
+    function chooseInstrument(family) {
+      const {sounds} = instruments[family];
+      const previous = last.get(family) ?? read(preference+"."+family);
+      select(sounds.includes(previous) ? previous : sounds[0]);
+    }
+    // A cancelled bass download must not replace the four-string board mid-note.
     async function prepare(context, fallback, savedTone) {
       const id = savedTone ?? current, tone = tones[id];
       if (!tone.roots) return fallback;
+      const offline = tone.octave ? (midi,rate)=>fallback(midi+12*tone.octave,rate) : fallback;
+      if (id==="bass" && offlineBass) return offline;
       if (banks.has(id)) return banks.get(id);
       const permission = key + (id==="drive" ? ".pack2." : ".pack1.") + id;
       if (!allowed.has(id) && read(permission)!=="yes") {
         if (!ask(tone)) {
-          if (!savedTone) select("synth");
+          if (id==="bass") offlineBass=true;
+          else if (!savedTone) select("synth");
           notify("declined");
-          return fallback;
+          return offline;
         }
         write(permission,"yes");
         allowed.add(id);
@@ -91,29 +117,45 @@ const GuitarTones = (() => {
         return render;
       } catch {
         banks.delete(id);
-        if (savedTone || current === id) { if (!savedTone) select("synth"); notify("failed"); }
-        return fallback;
+        if (savedTone || current === id) { if (!savedTone && id!=="bass") select("synth"); notify("failed"); }
+        return offline;
       }
     }
-    return {select, prepare, selected:()=>current};
+    return {select, chooseInstrument, prepare, selected:()=>current, hasPreference:()=>userChoice};
   }
 
   function bind(picker, status, stop, compact = false) {
-    let message = "";
+    const family = document.getElementById("guitar-type");
+    for (const key of Object.keys(instruments)) family.add(new Option("",key));
+    let message = "", previous;
     const tr = () => document.documentElement.lang === "tr";
     const copy = {
       loading:["Gitar kayıtları yükleniyor…","Loading guitar recordings…"],
       failed:["Kayıtlar yüklenemedi. Sentez sesi kullanılıyor.","Could not load samples. Using synth audio."],
-      declined:["İndirme iptal edildi. Sentez sesi seçildi.","Download cancelled. Synth selected."]
+      declined:["İndirme iptal edildi. Sentez sesi kullanılıyor.","Download cancelled. Using synth audio."]
     };
     function update() {
-      const changed = picker.value !== bank.selected();
-      picker.value = bank.selected();
-      for (const option of picker.options) {
-        const label = tones[option.value][tr()?"tr":"en"];
-        option.textContent = compact ? (option.value==="synth" ? label.split(" · ")[0] : label.split(" · ").at(-1)) : label;
+      const id = bank.selected(), key = instrumentFor(id), lang = tr() ? "tr" : "en";
+      for (const option of family.options) option.textContent = instruments[option.value][lang];
+      family.value = key;
+      const sounds = instruments[key].sounds;
+      if (picker.options[0]?.value !== sounds[0]) {
+        picker.replaceChildren(...sounds.map(sound=>new Option("",sound)));
       }
-      if (changed) picker.dispatchEvent(new Event("tonechange"));
+      for (const option of picker.options) {
+        const sound = option.value;
+        let label = tones[sound][lang];
+        if (sound==="bass") label = tr() ? "Standart" : "Standard";
+        if (sound==="synth") label = tr() ? "Çevrimdışı" : "Offline";
+        if (compact && sound==="nylon") label = tr() ? "Naylon telli" : "Nylon";
+        option.textContent = label;
+      }
+      picker.value = id;
+      picker.disabled = sounds.length===1;
+      if (previous!==id) {
+        previous=id;
+        picker.dispatchEvent(new Event("tonechange"));
+      }
       status.textContent = message ? copy[message][tr()?0:1] : "";
     }
     const bank = create({
@@ -129,11 +171,11 @@ const GuitarTones = (() => {
       },
       notify:value=>{message=value;update();}
     });
-    for (const id of Object.keys(tones)) picker.add(new Option("",id));
+    family.addEventListener("change",()=>{stop();bank.chooseInstrument(family.value);});
     picker.addEventListener("change",()=>{stop();bank.select(picker.value);});
     update();
-    return {update, prepare:bank.prepare, restore:id=>bank.select(id,false)};
+    return {update, prepare:bank.prepare, hasPreference:bank.hasPreference, restore:id=>bank.select(id,false)};
   }
-  return {create, sampler, bind, tones};
+  return {create, sampler, bind, tones, instruments, instrumentFor};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = GuitarTones;

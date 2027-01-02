@@ -41,13 +41,15 @@
     const pitches=find("pitch-classes").textContent.trim();
     const chord=find("chord-name").textContent.trim();
     find("now-chord").textContent=chord || (pitches && pitches!=="â€”" ? pitches : tr?"Gitar klavyesi":"Fretboard");
-    find("now-tone").textContent=find("guitar-tone").selectedOptions[0]?.textContent || "";
+    const type = find("guitar-type").selectedOptions[0]?.textContent;
+    const tone = find("guitar-tone");
+    find("now-tone").textContent = tone.disabled ? type : type+" · "+tone.selectedOptions[0].textContent;
     for(const id of ["audio-play","audio-stop"]) find(id).title=find(id).textContent.trim();
   };
   const observer = new MutationObserver(sync);
   for (const id of ["pitch-classes","chord-name","guitar-tone"]) {
     observer.observe(find(id),{childList:true,characterData:true,subtree:true});
   }
-  find("guitar-tone").addEventListener("change",sync);
+  find("guitar-tone").addEventListener("tonechange",sync);
   sync();
 })();

@@ -368,7 +368,7 @@ const SoloWorkspace = (() => {
         } finally { file.value=""; load.disabled=false; }
       });
       host.querySelector("#rating-download").addEventListener("click",()=>ratings(()=>SoloFeedback.download()));
-      document.querySelector("#guitar-tone").addEventListener("change",()=>ratings());
+      document.querySelector("#guitar-tone").addEventListener("tonechange",()=>ratings());
       window.addEventListener("storage",e=>{if(e.key==="chordnote.ratingChanged" || e.key===null) ratings();});
     }
     function downloads(variant) {

@@ -119,6 +119,45 @@ function restoreChordSnapshot(snapshot) {
     pitchClasses: getSelectionSummary(snapshot.selection, snapshot.accidental, snapshot.tuningId).pitchClasses };
 }
 
+// Assign distinct chord tones to the low four strings. Keep the original
+// lowest pitch class and prefer a small fretting span over a low position.
+// The two unused slots preserve the existing library and tuning format.
+function bassShape(selection, tuningId = "standard", root = null) {
+  if (selection[0] === null && selection[1] === null) return [...selection];
+  const notes = getSelectedNotes(selection,"sharp",tuningId).sort((a,b)=>a.midi-b.midi);
+  const tones = [...new Set(notes.map(n=>n.pitchClass))];
+  const fifth = ((root ?? tones[0])+7)%12;
+  if (tones.length>4 && tones.indexOf(fifth)>0) tones.splice(tones.indexOf(fifth),1);
+  const wanted = tones.slice(0,4);
+  if (root !== null && tones.includes(root) && !wanted.includes(root)) wanted[3]=root;
+  const tuning = getTuning(tuningId).midi;
+  const shape = createSelection();
+  let best, cost = Infinity;
+  function fit(string, remaining, lowest) {
+    if (!remaining.length) {
+      const frets = shape.filter(f=>f>0);
+      const top = Math.max(0,...frets);
+      const score = (top-Math.min(top,...frets))*5 + top + frets.length;
+      if (score<cost) { best=[...shape]; cost=score; }
+      return;
+    }
+    if (string-1<remaining.length) return;
+    fit(string-1,remaining,lowest);
+    for (const pitch of remaining) {
+      if (lowest===null && pitch!==wanted[0]) continue;
+      for (let fret=(pitch-tuning[string]%12+12)%12;fret<=Guitar.fretCount;fret+=12) {
+        const midi=tuning[string]+fret;
+        if (lowest!==null && midi<=lowest) continue;
+        shape[string]=fret;
+        fit(string-1,remaining.filter(p=>p!==pitch),lowest ?? midi);
+        shape[string]=null;
+      }
+    }
+  }
+  fit(5,wanted,null);
+  return best;
+}
+
 function getProgressionPlaybackSteps(entries, accidental = "sharp") {
   return entries.map(entry => ({ id: entry.id, notes: getSelectedNotes(entry.selection, accidental, entry.tuningId) }));
 }
