@@ -112,10 +112,74 @@ h2 {font-weight:700;font-size:20px}
 .tuning-order {margin-right:8px}
 .tuning-info {display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:12px;padding:12px 22px 0;color:var(--muted)}
 .board-instruction {padding:10px 22px 0}
-.board-scale-controls {margin:14px 22px 0;padding:10px 14px;gap:12px 18px}
+.scale-roll {
+  container:scales / inline-size;display:flex;flex-direction:column;
+  margin:14px 22px 0;background:#121215;border:1px solid var(--line);border-radius:12px;
+  --roll-time:380ms;--roll-curve:cubic-bezier(.25,.75,.25,1)
+}
+.scale-roll:has(#board-scale-select[aria-expanded=true]) {position:relative;z-index:21}
+.scale-roll-panel {display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--roll-time) var(--roll-curve)}
+.scale-roll-window {min-height:0;overflow:clip}
+.scale-roll-window:has(.board-scale-menu:not([hidden])) {overflow:visible}
+.scale-roll-panel[inert] {grid-template-rows:0fr}
+.scale-roll-toggle {
+  order:1;position:relative;display:flex;align-items:center;justify-content:center;gap:12px;
+  height:32px;padding:0;border:0;border-radius:11px;color:#aeb6b4;
+  /* A narrow highlight passes over the rolling edge in either direction. */
+  background:linear-gradient(transparent 33%,#0004 37%,#414449 47%,#1d1e21 61%,transparent 67%) 0 0 / 100% 300%;
+  transition:background-position var(--roll-time) ease-in-out;
+}
+.scale-roll-toggle::before,.scale-roll-toggle::after {
+  content:"";width:min(22%,120px);height:1px;background:linear-gradient(90deg,transparent,#ffffff38)
+}
+.scale-roll-toggle::after {transform:scaleX(-1)}
+.scale-roll-toggle:is(:hover,:focus-visible) {color:var(--tint)}
+.scale-roll-toggle:focus-visible {outline:2px solid var(--tint);outline-offset:-3px}
+.scale-roll-toggle svg {transition:transform var(--roll-time) var(--roll-curve)}
+.scale-roll-toggle[aria-expanded=false] {background-position:0 100%}
+.scale-roll-toggle[aria-expanded=false] svg {transform:rotate(180deg)}
+.board-scale-controls {
+  display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;
+  grid-template-areas:"picker rings suggestion add";gap:10px 18px;
+  margin:0;padding:12px 14px 0;border:none;background:transparent;
+  transform-origin:50% 0;transition:transform var(--roll-time) var(--roll-curve),opacity var(--roll-time)
+}
+.scale-roll-panel[inert] .board-scale-controls {
+  transform:perspective(550px) translateY(-35%) rotateX(-55deg);opacity:0
+}
+@media(prefers-reduced-motion:reduce) {.scale-roll {--roll-time:0s}}
+.board-scale-controls .checkbox-label {grid-area:rings}
+.board-scale-picker {grid-area:picker}
+.board-scale-suggestion {grid-area:suggestion;justify-content:space-between}
+.board-scale-status {overflow-wrap:normal;text-wrap:pretty}
+.board-scale-suggestion .board-quick-select {border-color:var(--option-line);color:var(--tint)}
+.board-scale-controls #quick-add {grid-area:add}
+@container scales (max-width:1040px) {
+  .board-scale-controls {grid-template-columns:minmax(245px,.9fr) auto minmax(0,1.1fr) auto}
+  .scale-roll .board-scale-picker {display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  .scale-roll .board-scale-trigger {width:100%}
+}
+@container scales (max-width:840px) {
+  .board-scale-controls {
+    grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"picker rings" "suggestion add";
+  }
+  .scale-roll .board-scale-picker {display:flex;gap:12px}
+  .board-scale-picker #board-scale-label {flex:none}
+  .board-scale-controls .checkbox-label {justify-self:end}
+  .board-scale-controls #quick-add {justify-self:end}
+}
+@container scales (max-width:620px) {
+  .scale-roll .board-scale-picker {display:grid;gap:4px}
+}
+@container scales (max-width:460px) {
+  .board-scale-controls {grid-template-areas:"picker picker" "rings add" "suggestion suggestion"}
+  .board-scale-controls .checkbox-label {justify-self:start}
+  .board-scale-suggestion {flex-wrap:wrap;gap:6px}
+  .board-scale-status {flex:1 1 144px}
+  .board-scale-suggestion .board-quick-select {font-size:13px;padding-inline:12px;margin-left:auto}
+}
 .board-scale-picker {display:flex;align-items:center;gap:12px;max-width:100%}
 .board-scale-trigger {width:262px}
-.board-scale-suggestion {flex:1 1 110px}
 .board-scale-suggestion:has(.board-scale-status:empty):has(button[hidden]) {display:none}
 #quick-add {margin-left:auto}
 .fret-cell,.string-row:nth-child(even) .fret-cell {border-color:#39393f;background:#101013}
@@ -251,8 +315,8 @@ h2 {font-weight:700;font-size:20px}
   .workspace-toolbar {gap:12px}
   .workspace-toolbar .tone-picker,.workspace-toolbar .tuning {flex:1 1 168px;min-width:0}
   .workspace-toolbar select {width:100%}
-  .board-scale-controls {margin:12px 14px 0;gap:6px 12px}
-  .board-scale-suggestion {flex-basis:100%}
+  .scale-roll {margin:12px 14px 0}
+  .board-scale-controls {gap:6px 12px}
   #quick-add {font-size:13px;padding-inline:12px}
   .transport:not([hidden]) {gap:4px;padding:5px;bottom:calc(var(--dock) + 6px);max-width:calc(100% - 12px)}
   .transport .solo-choice {width:110px;padding-inline:6px 18px}
@@ -260,7 +324,6 @@ h2 {font-weight:700;font-size:20px}
   .now {max-width:100%;gap:7px}
   .now span {font-size:11px}
   .now strong {font-size:13px}
-  .board-scale-picker {flex-basis:100%}
   .version {display:none}
   .display-controls {margin-left:0}
 }
@@ -282,7 +345,7 @@ h2 {font-weight:700;font-size:20px}
 @media(max-width:380px){
   .brand {font-size:18px}
   .workspace-toolbar .section-heading {flex-wrap:wrap}
-  .board-scale-controls {padding:9px}
+  .board-scale-controls {padding:9px 9px 0}
 }
 
 .view-3 {--ridge:#0c243c;--wash:#174c78;--tint:#94d6ff}

@@ -45,8 +45,8 @@
   <script src="./studio-audio.js?v=bass1" defer></script>
   <script src="./solo-audio.js?v=0.8.0" defer></script>
   <script src="./solo-ui.js?v=types1" defer></script>
-  <script src="./script.js?v=types1" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=types1">
+  <script src="./script.js?v=roll1" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=roll1">
   <script src="./studio-shell.js?v=types1" defer></script>
   <script src="./tutorial.js?v=layer1" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
@@ -131,20 +131,30 @@
       </div>
       <div class="tuning-info"><span class="tuning-notes" id="tuning-notes">E · A · D · G · B · E</span><span class="tuning-order" id="tuning-order" data-i18n="tuningOrder">6. telden 1. tele</span><p class="tuning-hint" id="tuning-hint" data-i18n="tuningHint">Akort değişince seçili perdeler korunur; sesler yeniden hesaplanır.</p></div>
       <p class="board-instruction" id="board-instruction" data-i18n="boardHint">Bir perdeye tıkla. Açık tel için tel adına, susturmak için × işaretine dokun.</p>
-      <div class="board-scale-controls">
-        <div class="board-scale-picker">
-          <span id="board-scale-label" data-i18n="boardScale">Klavyedeki gam / mod</span>
-          <button type="button" class="board-scale-trigger" id="board-scale-select" aria-labelledby="board-scale-label board-scale-value" aria-expanded="false" aria-haspopup="dialog" aria-controls="board-scale-menu"><span id="board-scale-value">Otomatik · seçili notalara göre</span></button>
-          <div class="board-scale-menu" id="board-scale-menu" role="dialog" aria-label="Gam / mod ara ve seç" hidden>
-            <label class="sr-only" for="board-scale-search" data-i18n="searchModes">Gam / mod ara</label>
-            <input id="board-scale-search" type="search" role="combobox" autocomplete="off" spellcheck="false" placeholder="Örn. A harmonik, Dorian, F# minör" aria-expanded="false" aria-autocomplete="list" aria-controls="board-scale-options" aria-describedby="board-scale-search-status">
-            <p class="scale-search-status" id="board-scale-search-status" role="status"></p>
-            <div class="board-scale-options" id="board-scale-options" role="listbox" aria-label="Gam ve modlar"></div>
+      <div class="scale-roll">
+        <button class="scale-roll-toggle" id="scale-roll-toggle" type="button" aria-expanded="true" aria-controls="scale-roll-panel">
+          <span class="sr-only" data-i18n="boardScale">Klavyedeki gam / mod</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 15 7-7 7 7"/></svg>
+        </button>
+        <div class="scale-roll-panel" id="scale-roll-panel">
+          <div class="scale-roll-window">
+            <div class="board-scale-controls">
+              <div class="board-scale-picker">
+                <span id="board-scale-label" data-i18n="boardScale">Klavyedeki gam / mod</span>
+                <button type="button" class="board-scale-trigger" id="board-scale-select" aria-labelledby="board-scale-label board-scale-value" aria-expanded="false" aria-haspopup="dialog" aria-controls="board-scale-menu"><span id="board-scale-value">Otomatik · seçili notalara göre</span></button>
+                <div class="board-scale-menu" id="board-scale-menu" role="dialog" aria-label="Gam / mod ara ve seç" hidden>
+                  <label class="sr-only" for="board-scale-search" data-i18n="searchModes">Gam / mod ara</label>
+                  <input id="board-scale-search" type="search" role="combobox" autocomplete="off" spellcheck="false" placeholder="Örn. A harmonik, Dorian, F# minör" aria-expanded="false" aria-autocomplete="list" aria-controls="board-scale-options" aria-describedby="board-scale-search-status">
+                  <p class="scale-search-status" id="board-scale-search-status" role="status"></p>
+                  <div class="board-scale-options" id="board-scale-options" role="listbox" aria-label="Gam ve modlar"></div>
+                </div>
+              </div>
+              <label class="checkbox-label"><input id="show-scale-board" type="checkbox"><span data-i18n="modeRings">Mod halkaları</span></label>
+              <div class="board-scale-suggestion"><p class="board-scale-status" id="board-scale-status"></p><button type="button" class="button button-secondary board-quick-select" id="select-suggested-scale" aria-describedby="board-scale-status" hidden>Bu modu seç</button></div>
+              <button type="button" class="button button-secondary quick-add" id="quick-add" disabled data-i18n="addProgression">Diziye ekle</button>
+            </div>
           </div>
         </div>
-        <label class="checkbox-label"><input id="show-scale-board" type="checkbox"><span data-i18n="modeRings">Mod halkaları</span></label>
-        <div class="board-scale-suggestion"><p class="board-scale-status" id="board-scale-status"></p><button type="button" class="button button-secondary board-quick-select" id="select-suggested-scale" aria-describedby="board-scale-status" hidden>Bu modu seç</button></div>
-        <button type="button" class="button button-secondary quick-add" id="quick-add" disabled data-i18n="addProgression">Diziye ekle</button>
       </div>
       <div class="fretboard-scroll" id="fretboard-scroll" tabindex="0" role="region" aria-label="Gitar klavyesi, yatay kaydırılabilir" aria-describedby="board-instruction keyboard-help">
         <div class="fretboard" id="fretboard"></div>

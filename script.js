@@ -212,7 +212,7 @@ const state = {
   progressionTempo: 90,
   progressionLoop: false,
   scaleRoot: "all", scaleFamily: "all", scaleChoice: null, pinnedScale: null, activeScale: null, showScale: false, showAllScales: false,
-  scaleMenuOpen: false, scaleQuery: "", scaleMenuIds: [], scaleMenuCursor: 0,
+  scaleCollapsed: false, scaleMenuOpen: false, scaleQuery: "", scaleMenuIds: [], scaleMenuCursor: 0,
   focus: { stringIndex: 0, fret: 0 }
 };
 
@@ -223,6 +223,7 @@ try {
   if (saved?.language === "tr" || saved?.language === "en") state.language = saved.language;
   if (saved?.accidental === "sharp" || saved?.accidental === "flat") state.accidental = saved.accidental;
   if (typeof saved?.showNotes === "boolean") state.showNotes = saved.showNotes;
+  if (typeof saved?.scaleCollapsed === "boolean") state.scaleCollapsed = saved.scaleCollapsed;
   if (typeof saved?.showScale === "boolean") state.showScale = saved.showScale;
   if (typeof saved?.audioMuted === "boolean") state.audioMuted = saved.audioMuted;
   if (typeof saved?.audioVolume === "number" && Number.isFinite(saved.audioVolume) && saved.audioVolume >= 0 && saved.audioVolume <= 1) state.audioVolume = saved.audioVolume;
@@ -315,7 +316,7 @@ function t(key, ...args) {
 
 function savePreferences() {
   try {
-    localStorage.setItem("bfgchord.preferences", JSON.stringify({ language: state.language, accidental: state.accidental, showNotes: state.showNotes, showScale: state.showScale,
+    localStorage.setItem("bfgchord.preferences", JSON.stringify({ language: state.language, accidental: state.accidental, showNotes: state.showNotes, showScale: state.showScale, scaleCollapsed:state.scaleCollapsed,
       tuningId: bassMode ? otherBoard.tuningId : state.tuningId,
       bassTuningId: bassMode ? state.tuningId : otherBoard.tuningId, audioMuted: state.audioMuted, audioVolume: state.audioVolume, progressionTempo: state.progressionTempo, progressionLoop: state.progressionLoop }));
   } catch { /* A storage restriction does not affect the workspace. */ }
@@ -1289,6 +1290,20 @@ elements.scaleResults.addEventListener("click", event => {
 elements.selectSuggestedScale.addEventListener("click", () => {
   if (state.activeScale && !state.pinnedScale) chooseScale(state.activeScale.id);
 });
+const rollToggle = document.querySelector("#scale-roll-toggle");
+const rollPanel = document.querySelector("#scale-roll-panel");
+function updateScaleRoll() {
+  rollToggle.setAttribute("aria-expanded", String(!state.scaleCollapsed));
+  rollPanel.inert = state.scaleCollapsed;
+}
+updateScaleRoll();
+rollToggle.addEventListener("click", () => {
+  if (state.scaleMenuOpen) setScaleMenuOpen(false);
+  state.scaleCollapsed = !state.scaleCollapsed;
+  updateScaleRoll();
+  savePreferences();
+});
+
 elements.boardScale.addEventListener("click", () => setScaleMenuOpen(!state.scaleMenuOpen));
 elements.boardScale.addEventListener("keydown", event => {
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
