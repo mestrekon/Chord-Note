@@ -31,7 +31,7 @@
   </script>
   <link rel="icon" href="./chord-note.svg?v=1">
   <!-- Bump all asset versions together when publishing to avoid mixed cached releases. -->
-  <link rel="stylesheet" href="./style.css?v=chord1">
+  <link rel="stylesheet" href="./style.css?v=notes1">
   <script src="./chords.js?v=0.8.0" defer></script>
   <script src="./scales.js?v=0.8.0" defer></script>
   <script src="./progressions.js?v=0.8.0" defer></script>
@@ -45,8 +45,8 @@
   <script src="./studio-audio.js?v=bass1" defer></script>
   <script src="./solo-audio.js?v=0.8.0" defer></script>
   <script src="./solo-ui.js?v=types1" defer></script>
-  <script src="./script.js?v=roll1" defer></script>
-  <link rel="stylesheet" href="./studio.css?v=roll1">
+  <script src="./script.js?v=notes1" defer></script>
+  <link rel="stylesheet" href="./studio.css?v=notes1">
   <script src="./studio-shell.js?v=types1" defer></script>
   <script src="./tutorial.js?v=layer1" defer></script>
   <script src="./intro.js?v=chord1" defer></script>
@@ -164,15 +164,25 @@
       <div class="workspace-actions"><div class="action-group"><button class="button button-primary" type="button" id="load-example"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="7" r="1" fill="currentColor"/><circle cx="13" cy="13" r="1" fill="currentColor"/><circle cx="10" cy="10" r="1" fill="currentColor"/></svg><span data-i18n="example">Örnek şekil</span></button><button class="button button-secondary" type="button" id="open-strings" data-i18n="openAll">Telleri aç</button></div><button class="button button-quiet" type="button" id="clear-selection"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 5v4h4M4.5 8A6 6 0 1 1 4 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="clear">Temizle</span></button></div>
     </section>
 
-    <div class="results-layout">
-      <section class="selection-panel panel" aria-labelledby="selection-title">
-        <div class="result-heading"><h2 id="selection-title" data-i18n="yourNotes">Seçtiğin notalar</h2><span class="count-badge" id="selection-count">0 / 6 tel</span></div>
-        <div class="selection-empty" id="selection-empty"><span class="empty-symbol" aria-hidden="true">♩</span><div><p data-i18n="emptyTitle">İlk notayla başla.</p><span data-i18n="emptyCopy">Klavyeden bir perde seç veya örnek şekli yükle.</span></div></div>
-        <ol class="selected-notes" id="selected-notes" aria-label="Seçilen notalar" hidden></ol>
-        <div class="selection-facts"><div><span class="small-label" data-i18n="pitchClasses">BENZERSİZ NOTALAR</span><p id="pitch-classes">—</p></div><div><span class="small-label" data-i18n="lowestNote">EN PES NOTA</span><p id="lowest-note">—</p></div></div>
-      </section>
-      <section class="analysis-panel panel" aria-labelledby="analysis-title">
-        <div class="result-heading"><h2 id="analysis-title" data-i18n="analysisTitle">Akor analizi</h2><span class="match-badge" id="match-badge" hidden></span></div>
+    <section class="analysis-panel panel" aria-labelledby="analysis-title">
+      <div class="analysis-heading">
+        <h2 id="analysis-title" data-i18n="analysisTitle">Akor analizi</h2>
+        <details class="selection-summary">
+          <summary>
+            <span class="selection-caption">
+              <span id="selection-title" data-i18n="yourNotes">Seçtiğin notalar</span>
+              <span id="selection-count">0 / 6 tel</span>
+              <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 5 5 5-5"/></svg>
+            </span>
+            <span class="selected-notes" id="selected-notes" role="list" aria-labelledby="selection-title"></span>
+          </summary>
+          <div class="selection-facts">
+            <div><span data-i18n="pitchClasses">Benzersiz notalar</span><p id="pitch-classes">—</p></div>
+            <div><span data-i18n="lowestNote">En pes nota</span><p id="lowest-note">—</p></div>
+          </div>
+        </details>
+        <span class="match-badge" id="match-badge" hidden></span>
+      </div>
         <div class="analysis-empty" id="analysis-empty"><span class="analysis-empty-symbol" aria-hidden="true">♬</span><p id="analysis-message">Bir akor şekli oluştur.</p><span id="analysis-message-detail">Seçtiğin notaların olası akor adları ve aralıkları burada görünecek.</span></div>
         <div id="analysis-content" hidden>
           <div class="alternatives-section" id="alternatives-section" hidden><div class="chord-options-heading"><p class="small-label" data-i18n="alternativesTitle">OLASI ADLAR · İNCELEMEK İÇİN SEÇ</p><div class="segmented" id="chord-view-controls" role="group" aria-label="Gösterilen yorum sayısı"><button type="button" data-chord-limit="4" aria-pressed="false">4</button><button type="button" data-chord-limit="6" aria-pressed="true">6</button></div></div><p class="chord-options-count" id="chord-alternatives-count"></p><div class="chord-alternatives" id="chord-alternatives" role="group" aria-label="Olası akor adları"></div><p class="chord-options-hint" data-i18n="chordOptionHint">Bilinen akorlar önce, ardından ek seslerle açıklanan yorumlar. Her nota kümesi 4–6 farklı yorum vermeyebilir.</p></div>
@@ -188,7 +198,6 @@
         <div class="analysis-examples"><span data-i18n="examplesTitle">Keşfet:</span><button type="button" data-example="c">C</button><button type="button" data-example="am7">Am7</button><button type="button" data-example="cmaj7">Cmaj7</button><button type="button" data-example="cOverE">C/E</button><button type="button" data-example="c13">C13</button><button type="button" data-example="cOverSharpF">C/F♯</button><button type="button" data-example="cdim7">Cdim7</button><button type="button" data-example="emSharp11">Em(add9,♯11)</button></div>
         <p class="example-tuning-hint" data-i18n="exampleTuningHint">Örnek şekiller ve diziler, aynı sesleri verecek şekilde seçilen akort için uyarlanır.</p>
       </section>
-    </div>
 
     <section class="progression-panel panel" id="progression" aria-labelledby="progression-title">
       <div class="result-heading"><div><p class="eyebrow" data-i18n="progressionEyebrow">AKORLARI BİR ARAYA GETİR</p><h2 id="progression-title" data-i18n="progressionTitle">Akor progresyonu</h2></div><span class="count-badge" id="progression-count">0 / 16</span></div>

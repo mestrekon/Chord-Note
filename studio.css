@@ -20,8 +20,8 @@ main.shell > .saved-library {margin-top:0;border:0;border-radius:0}
   position:relative;display:flow-root;background:var(--panel);
   min-height:calc(100svh - var(--dock) - var(--player));
 }
-.work-sheet > .panel,.work-sheet > .results-layout > .panel {border:0;border-radius:0;margin-top:0}
-.work-sheet > .panel + .panel,.work-sheet > .results-layout,.work-sheet > .results-layout + .panel {
+.work-sheet > .panel {border:0;border-radius:0;margin-top:0}
+.work-sheet > .panel + .panel {
   margin-top:0;border-top:1px solid var(--line)
 }
 @media (prefers-reduced-motion: reduce), print {
@@ -95,7 +95,7 @@ h2 {font-weight:700;font-size:20px}
 :is(.solo-source-controls,.solo-controls,.tuning-content,.tone-picker,.solo-files,.scale-controls,.progression-key-picker) select,
 .board-scale-trigger,.song-form>input,.board-scale-menu input {border-color:#393940;background-color:#111114;border-radius:9px;min-height:42px}
 .board-scale-controls,.quick-start,.song-file-zone,.solo-card,.library-card,.scale-result,
-.scale-detail,.scale-note,.note-card,.progression-card,.progression-toolbar,.progression-playback,
+.scale-detail,.scale-note,.progression-card,.progression-toolbar,.progression-playback,
 .style-choices label,.gesture-options label,.song-table th,.board-scale-menu,.audio-volume-panel {background-color:#121215;border-color:var(--line)}
 .style-choices label:has(:checked),.gesture-options label:has(:checked),.scale-result[aria-pressed=true],
 .scale-picker-option.is-active,.scale-picker-option:hover,.song-table tr.is-selected {background:#153329;color:var(--accent);border-color:#317155}
@@ -287,7 +287,6 @@ h2 {font-weight:700;font-size:20px}
   :root {--sidebar:202px}
   .site-header.shell {padding-inline:9px}
   .destinations>.button,.destinations>.page-switch {padding-inline:9px;gap:9px}
-  .results-layout {grid-template-columns:minmax(0,1fr)}
   .workspace-toolbar .section-heading {width:100%}
   .board-scale-picker {display:grid;flex:1 1 230px;gap:4px}
   .board-scale-trigger {width:100%}
@@ -547,7 +546,7 @@ body #solo-speed label {font-size:14px}
 body .work-sheet #guitar-tone:disabled {
   color:var(--muted);cursor:default;background-image:none;padding-right:10px;opacity:.86
 }
-.bass-board .selected-notes {grid-template-columns:repeat(4,minmax(0,1fr))}
+.bass-board .selection-summary {width:min(236px,100cqi)}
 /* This example needs five distinct notes at once. */
 .bass-board [data-example="emSharp11"] {display:none}
 @media(max-width:1320px) {
@@ -564,7 +563,6 @@ body .work-sheet #guitar-tone:disabled {
   .workspace-toolbar .section-heading,.instrument-options label:last-child {grid-column:1/-1}
   .workspace-toolbar .display-controls {grid-column:auto;grid-row:auto;justify-content:space-between;width:100%}
   .workspace-toolbar,.instrument-options,.solo-controls {gap:10px}
-  .bass-board .selected-notes {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:580px) {
   .workspace-toolbar .tuning,.workspace-toolbar .display-controls {grid-column:1/-1}

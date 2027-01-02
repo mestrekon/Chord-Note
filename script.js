@@ -54,7 +54,7 @@ const translations = {
     selected: "Seçili nota", open: "Açık tel", muted: "Susturulmuş", scrollHint: "24 perde için yatay kaydır",
     example: "Örnek şekil", openAll: "Telleri aç", clear: "Temizle", yourNotes: "Seçtiğin notalar",
     emptyTitle: "İlk notayla başla.", emptyCopy: "Klavyeden bir perde seç veya örnek şekli yükle.",
-    pitchClasses: "BENZERSİZ NOTALAR", lowestNote: "EN PES NOTA",
+    pitchClasses: "Benzersiz notalar", lowestNote: "En pes nota",
     analysisTitle: "Akor analizi", intervalTitle: "KÖKE GÖRE NOTALAR VE ARALIKLAR", alternativesTitle: "OLASI ADLAR · İNCELEMEK İÇİN SEÇ", alternativesLabel: "Olası akor adları",
     chordViews: "Gösterilen yorum sayısı", chordOptionCount: (visible, total) => `${visible} / ${total} farklı yorum · kısa adlar önce`,
     chordOptionHint: "Bilinen akorlar önce, ardından ek seslerle açıklanan yorumlar. Her nota kümesi 4–6 farklı yorum vermeyebilir.",
@@ -150,7 +150,7 @@ const translations = {
     selected: "Selected note", open: "Open string", muted: "Muted", scrollHint: "Scroll horizontally for all 24 frets",
     example: "Try a shape", openAll: "Open all strings", clear: "Clear", yourNotes: "Your selected notes",
     emptyTitle: "Start with a single note.", emptyCopy: "Pick a fret on the board or try the example shape.",
-    pitchClasses: "UNIQUE NOTES", lowestNote: "LOWEST NOTE",
+    pitchClasses: "Unique notes", lowestNote: "Lowest note",
     analysisTitle: "Chord analysis", intervalTitle: "NOTES AND INTERVALS FROM THE ROOT", alternativesTitle: "POSSIBLE NAMES · SELECT TO EXPLORE", alternativesLabel: "Possible chord names",
     chordViews: "Number of visible interpretations", chordOptionCount: (visible, total) => `${visible} / ${total} distinct interpretations · short names first`,
     chordOptionHint: "Known chords first, followed by composed interpretations with added tones. Some note sets have fewer than 4–6 distinct readings.",
@@ -250,7 +250,7 @@ const elements = {
   saveChord: document.querySelector("#save-chord"), saveProgression: document.querySelector("#save-progression"),
   tuningSelect: document.querySelector("#tuning-select"), tuningNotes: document.querySelector("#tuning-notes"),
   board: document.querySelector("#fretboard"), scroll: document.querySelector("#fretboard-scroll"),
-  selectedNotes: document.querySelector("#selected-notes"), empty: document.querySelector("#selection-empty"),
+  selectedNotes: document.querySelector("#selected-notes"),
   count: document.querySelector("#selection-count"), pitches: document.querySelector("#pitch-classes"),
   bass: document.querySelector("#lowest-note"), status: document.querySelector("#status-message"),
   showNotes: document.querySelector("#show-notes"), clear: document.querySelector("#clear-selection"),
@@ -440,18 +440,21 @@ function updateBoard() {
 function updateSummary() {
   const summary = getSelectionSummary(state.selection, state.accidental, state.tuningId);
   elements.count.textContent = t("count", summary.notes.length);
-  elements.empty.hidden = summary.notes.length > 0;
-  elements.selectedNotes.hidden = summary.notes.length === 0;
   elements.clear.disabled = summary.notes.length === 0;
   const fragment = document.createDocumentFragment();
   // Reading a guitar shape conventionally goes from low E to high E.
   for (let index = Guitar.strings.length - 1; index >= firstString(); index--) {
     const note = getNote(index, state.selection[index], state.accidental, state.tuningId);
-    const card = makeElement("li", `note-card${note ? "" : " is-muted"}`);
-    card.append(makeElement("span", "note-string", t("string", Guitar.strings[index].number - firstString())));
+    const card = makeElement("span", `note-card${note ? "" : " is-muted"}`);
+    const string = t("string", Guitar.strings[index].number - firstString());
+    const position = !note ? t("muted") : note.fret === 0 ? t("open") : t("fret",note.fret);
+    card.title = [string, note && soundingLabel(note), position].filter(Boolean).join(" · ");
+    card.setAttribute("role", "listitem");
+    card.setAttribute("aria-label", card.title);
+    card.append(makeElement("span", "note-string", string));
     const name = makeElement("span", "note-name", note?.name ?? "×");
     if (note) name.append(makeElement("sub", "", soundingOctave(note)));
-    card.append(name, makeElement("span", "note-position", note ? note.fret === 0 ? t("open") : t("fret", note.fret) : t("muted")));
+    card.append(name, makeElement("span", "note-position", note ? position : "—"));
     fragment.append(card);
   }
   elements.selectedNotes.replaceChildren(fragment);
@@ -1168,7 +1171,6 @@ function updateLanguage() {
   });
   document.querySelector("#accidental-control").setAttribute("aria-label", t("accidentalLabel"));
   elements.scroll.setAttribute("aria-label", t("boardRegion"));
-  elements.selectedNotes.setAttribute("aria-label", t("yourNotes"));
   elements.showNotes.checked = state.showNotes;
   updateTuningControls();
   updateScaleControls();
